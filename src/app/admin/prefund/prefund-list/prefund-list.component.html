@@ -80,7 +80,7 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -178,8 +178,9 @@
       <div class="flex gap-2 items-center w-full">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [showIcon]="true" appendTo="body" [maxDate]="maxToDate" dateFormat="dd-mm-yy"
-            [ngModel]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
+          <p-calendar [showIcon]="true" appendTo="body" [maxDate]="maxFromDate"
+            dateFormat="dd-mm-yy" [(ngModel)]="queryModel.fromDate"
+            (onSelect)="setMaxToDate($event)">
             <ng-template pTemplate="footer" styleClass="w-full">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
@@ -188,8 +189,7 @@
         <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
           <p-calendar [showIcon]="true" appendTo="body" styleClass="w-full" dateFormat="dd-mm-yy"
-            [ngModel]="queryModel.toDate" (ngModelChange)="queryModel.toDate = $event"
-            [maxDate]="maxToDate" [minDate]="minToDate">
+            [(ngModel)]="queryModel.toDate" [maxDate]="maxToDate" [minDate]="minToDate">
             <ng-template pTemplate="footer">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>

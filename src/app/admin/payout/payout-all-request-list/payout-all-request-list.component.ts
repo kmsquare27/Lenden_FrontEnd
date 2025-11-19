@@ -4,7 +4,12 @@ import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import {
+  EMONEY_STATUS,
+  EMONEY_STATUS_STYLE,
+  formatNumberWithFourDecimals,
+  getOnlyStatusList,
+} from 'src/app/shared/common/common.constant';
 import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -15,6 +20,7 @@ import { saveAs } from 'file-saver';
 import { Subject, takeUntil } from 'rxjs';
 import { PayoutService } from '../payout.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-payout-all-request-list',
@@ -45,7 +51,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   minFromDate: any;
   maxToDate: any = new Date();
   minToDate: any;
-  emoneyStatus = EMONEY_STATUS;
+  emoneyStatus: any = [];
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
 
   unsubscribe$ = new Subject<void>();
@@ -62,6 +68,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.getBankList();
     this.getList();
+    this.emoneyStatus = getOnlyStatusList(true);
   }
 
   ngOnDestroy(): void {
@@ -107,8 +114,9 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
 
   protected getList() {
     this.isLoading = true;
-  this.queryModel.userType = UserType.Merchant;
-    this.emoneyService.queryPayoutAll(this.queryModel).subscribe({
+    this.queryModel.userType = UserType.Merchant;
+    const payload = this.buildQueryPayload();
+    this.emoneyService.queryPayoutAll(payload).subscribe({
       next: (res: any) => {
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
@@ -116,7 +124,9 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
         this.requestList = [...res.body.data.data];
         this.isLoading = false;
       },
-      error: (err: any) => { this.isLoading = false; },
+      error: (err: any) => {
+        this.isLoading = false;
+      },
     });
   }
 
@@ -138,16 +148,10 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
+    // Keep datepicker values as Date objects for UI display; do not convert to strings here
     if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
+      this.queryModel.fromDate = new Date(this.queryModel.fromDate as any);
+      this.queryModel.toDate = new Date(this.queryModel.toDate as any);
     }
 
     if (!this.isFilterEmpty()) {
@@ -177,12 +181,13 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
       this.queryModel.fromAccountNumber ||
       this.queryModel.routingNumber ||
       this.queryModel.amount ||
+      this.queryModel.status ||
       (this.queryModel.fromDate && this.queryModel.toDate)
     );
   }
 
   getEmoneyStatus(value: any) {
-    return this.emoneyStatus.find((el) => el.value == value)?.label ?? '';
+    return this.emoneyStatus.find((el: any) => el.value == value)?.label ?? '';
   }
 
   getEmoneyStatusClass(value: any): string {
@@ -191,7 +196,8 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   }
 
   exportReport() {
-    this.emoneyService.exportRequestHistory(this.queryModel).subscribe({
+    const payload = this.buildQueryPayload();
+    this.emoneyService.exportRequestHistory(payload).subscribe({
       next: (res: any) => {
         this.downloadFile(res);
         if (res.body.responseCode !== 'S100000') {
@@ -201,13 +207,21 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
           );
         }
       },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.responseMessage,
-          err.responseCode
-        );
-      },
+      error: (err: any) => {},
     });
+  }
+
+  private buildQueryPayload(): any {
+    const payload: any = { ...this.queryModel };
+    if (payload.fromDate) {
+      const d = new Date(payload.fromDate);
+      payload.fromDate = format(d, 'yyyy-MM-dd');
+    }
+    if (payload.toDate) {
+      const d = new Date(payload.toDate);
+      payload.toDate = format(d, 'yyyy-MM-dd');
+    }
+    return payload;
   }
 
   downloadFile(res: any) {
@@ -219,9 +233,9 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
     saveAs(file);
   }
 
-
-    getBankList() {
-      this.payoutService.getBankList()
+  getBankList() {
+    this.payoutService
+      .getBankList()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res) => {
@@ -241,5 +255,5 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
           console.error('Error loading banks:', err);
         },
       });
-    }
+  }
 }
