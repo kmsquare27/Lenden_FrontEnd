@@ -13,6 +13,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { SettlementConfigurationService } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.service';
 import { ReconciliationService } from '../../reconciliation/reconciliation.service';
 import { SettlementConfigRateCardDetailsComponent } from '../../transaction/settlement-configuration/settlement-config-rate-card-details/settlement-config-rate-card-details.component';
+import { format } from 'date-fns';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -141,11 +142,11 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     // Format dates for API if they exist
     if (apiQuery.fromDate) {
       const fromDate = new Date(apiQuery.fromDate);
-      apiQuery.fromDate = fromDate.toISOString().split('T')[0];
+      apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
     }
     if (apiQuery.toDate) {
       const toDate = new Date(apiQuery.toDate);
-      apiQuery.toDate = toDate.toISOString().split('T')[0];
+      apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
     }
 
     // Call appropriate service method based on route type (same response shape)

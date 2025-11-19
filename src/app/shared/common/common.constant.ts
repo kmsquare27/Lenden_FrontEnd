@@ -241,3 +241,20 @@ export const getUserTypesAsOptions = (filterOut: UserType[] = []) => {
       value: UserType[key as keyof typeof UserType],
     }));
 };
+
+export const getOnlyStatusList = (noCheckerMakerFailed?: boolean) => {
+  if (noCheckerMakerFailed) {
+    return EMONEY_STATUS.filter(
+      (status) =>
+        status.value !== '2' && status.value !== '3' && status.value !== '6'
+    ).map((status) => ({
+      label: status.label,
+      value: Number(status.value),
+    }));
+  }
+
+  return EMONEY_STATUS.map((status) => ({
+    label: status.label,
+    value: Number(status.value),
+  }));
+};

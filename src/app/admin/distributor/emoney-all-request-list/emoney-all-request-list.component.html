@@ -4,8 +4,8 @@
       <h3>Distributor E-Money Requests</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm" type="button"
-        (click)="op.toggle($event)"></button>
+      <button pButton icon="pi pi-filter" label="Filter" class="p-button-outlined p-button-sm"
+        type="button" (click)="op.toggle($event)"></button>
       <button class="btn btn-success mx-2" type="button" (click)="onDownloadRequest()">
         <i class="pi pi-download"></i> Request Download
       </button>
@@ -13,9 +13,10 @@
   </section>
 
   <!-- Data Table -->
-  <p-table [value]="isLoading ? [] : requestList" [lazy]="true" [lazyLoadOnInit]="false" [loading]="isLoading"
-    [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
+  <p-table [value]="isLoading ? [] : requestList" [lazy]="true" [lazyLoadOnInit]="false"
+    [loading]="isLoading" [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
+    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
     [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
@@ -36,7 +37,7 @@
         <th>Second Level Approver</th>
         <th>Second Level Action Date</th>
         <th>Second Level Remarks</th>
-        <th class="text-center">Action</th>
+        <th class="text-center" alignFrozen="right" pFrozenColumn>Action</th>
       </tr>
     </ng-template>
     <ng-template pTemplate="body" let-i="rowIndex" let-request>
@@ -61,9 +62,9 @@
           <ng-container *ngIf="request?.uploadedDocumentList?.length > 0;else noDocs">
             <button pButton pRipple type="button"
               [icon]="isDocumentsDownloading(request) ? 'pi pi-spin pi-spinner' : 'pi pi-file-export'"
-              [label]="getDocumentCountText(request)" [pTooltip]="getDownloadTooltip(request)" tooltipPosition="top"
-              class="p-button-rounded p-button-secondary p-button-text" (click)="downloadAllDocuments(request)"
-              [disabled]="isDocumentsDownloading(request)">
+              [label]="getDocumentCountText(request)" [pTooltip]="getDownloadTooltip(request)"
+              tooltipPosition="top" class="p-button-rounded p-button-secondary p-button-text"
+              (click)="downloadAllDocuments(request)" [disabled]="isDocumentsDownloading(request)">
             </button>
           </ng-container>
           <ng-template #noDocs>
@@ -102,7 +103,8 @@
         </td>
         <td class="min-w-[150px]" alignFrozen="right" pFrozenColumn>
           <div class="flex justify-center items-center gap-2">
-            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details" tooltipPosition="top"
+            <button pButton pRipple type="button" icon="pi pi-eye" pTooltip="View Details"
+              tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised"
               [routerLink]="['/admin/distributor/e-money/details']"
               [state]="{ selectedRequest: request, showStatusUpdateAction: false }"></button>
@@ -114,7 +116,8 @@
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
       <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]" [class.min-w-[150px]]="j > 1">
+        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]"
+          [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -139,13 +142,15 @@
   <ng-template pTemplate>
     <div class="flex flex-col gap-2 w-full">
       <div class="w-full">
-        <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank" [filter]="true"
-          styleClass="w-full" optionLabel="label" optionValue="value" [showClear]="true"></p-dropdown>
+        <p-dropdown [options]="bankList" [(ngModel)]="queryModel.bankName" placeholder="Select Bank"
+          [filter]="true" styleClass="w-full" optionLabel="label" optionValue="value"
+          [showClear]="true"></p-dropdown>
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="userIdentity">User Identity</label>
         <input pInputText placeholder="User Identity" id="userIdentity" type="text" maxlength="30"
-          [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event" pKeyFilter="int" />
+          [ngModel]="queryModel.userIdentity" (ngModelChange)="queryModel.userIdentity = $event"
+          pKeyFilter="int" />
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="tnxRefNo">Transaction Ref No</label>
@@ -154,15 +159,15 @@
       </div>
       <div class="flex flex-col w-full">
         <label htmlFor="toAccountNumber">To Account Number</label>
-        <input pInputText placeholder="To Account Number" id="toAccountNumber" type="text" maxlength="50"
-          [ngModel]="queryModel.toAccountNumber" (ngModelChange)="queryModel.toAccountNumber = $event"
-          pKeyFilter="int" />
+        <input pInputText placeholder="To Account Number" id="toAccountNumber" type="text"
+          maxlength="50" [ngModel]="queryModel.toAccountNumber"
+          (ngModelChange)="queryModel.toAccountNumber = $event" pKeyFilter="int" />
       </div>
       <div class="flex gap-2 items-center w-full">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [showIcon]="true" appendTo="body" dateFormat="dd-mm-yy" [(ngModel)]="queryModel.fromDate"
-            (onSelect)="setMaxToDate($event)">
+          <p-calendar [showIcon]="true" appendTo="body" dateFormat="dd-mm-yy"
+            [(ngModel)]="queryModel.fromDate" (onSelect)="setMaxToDate($event)">
             <ng-template pTemplate="footer" styleClass="w-full">
               <ng-container *ngTemplateOutlet="calendarFooter"></ng-container>
             </ng-template>
@@ -191,7 +196,8 @@
         <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
           (click)="onReset(op, $event)">
         </button>
-        <button pButton label="Apply" class="p-button-primary p-button-sm" (click)="onFilter(op, $event)">
+        <button pButton label="Apply" class="p-button-primary p-button-sm"
+          (click)="onFilter(op, $event)">
         </button>
       </div>
     </div>
@@ -232,7 +238,8 @@
     <button pButton type="button" (click)="setDays(31)" class="p-button-outlined p-button-sm">
       Last 30 days
     </button>
-    <button pButton type="button" (click)="resetCalenders()" class="p-button-text p-button-danger p-button-sm">
+    <button pButton type="button" (click)="resetCalenders()"
+      class="p-button-text p-button-danger p-button-sm">
       Clear
     </button>
   </div>
