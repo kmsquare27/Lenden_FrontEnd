@@ -1,68 +1,141 @@
 <div class="col-12">
-  <div class="card" *ngIf="editForm">
-    <div class="card-title">
-      <h3>{{ isEditMode ? "Edit" : "Create" }} UN Sanctioned User</h3>
-    </div>
+  <div class="card min-h-screen">
+    <section class="user-list-header flex justify-between items-center mb-2">
+      <div class="user-list-header__title text-left text-xl">
+        <h3>Sanction Screening Edit</h3>
+      </div>
+      <button *ngIf="hasSanctionResponse()" pButton type="button" label="View Response" class="p-button-outlined p-button-sm"
+          (click)="openSanctionResponseDialog()"></button>
+    </section>
+   
+
     <div class="col-12">
-      <form [formGroup]="editForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
+      <form [formGroup]="editForm" (ngSubmit)="saveFormData()" class="form-container">
+        <div class="p-fluid p-form grid d-flex flex-column align-items-center col-lg-8 col-md-12 col-sm-12">
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="unSanction?.name">
+            <label for="name">Name <span class="text-danger">*</span></label>
+            <input pInputText id="name" type="text" formControlName="name" readonly />
+          </div>
+
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="nid">NID Number</label>
-            <input pInputText id="nid" type="text" placeholder="Enter NID Number" formControlName="nid" />
-            <small
-              *ngIf="editForm.hasError('atLeastOneRequired') && (editForm.get('nid')?.touched || editForm.get('phoneNumber')?.touched)"
-              class="p-error">
-              Either NID Number or Mobile Number is required
+            <label for="nid">NID Number <span class="text-danger">*</span></label>
+            <input pInputText id="nid" type="text" formControlName="nid" readonly />
+            <small class="p-error d-block mt-1" *ngIf="getFieldError('nid')">
+              {{ getFieldError('nid') }}
             </small>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="phoneNumber">Mobile Number</label>
-            <input pInputText id="phoneNumber" type="text" placeholder="Enter Phone Number"
-              formControlName="phoneNumber" />
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex">
-            <div class="w-50 me-2">
-              <label for="unscrStartDate">UNSCR Start Date</label>
-              <p-calendar formControlName="unscrStartDate" [showButtonBar]="true" [hideOnDateTimeSelect]="true"
-                [touchUI]="false" [showIcon]="true" class="custom-calendar"></p-calendar>
-            </div>
-
-            <div class="w-50">
-              <label for="unscrEndDate">UNSCR End Date</label>
-              <p-calendar formControlName="unscrEndDate" [showButtonBar]="true" [hideOnDateTimeSelect]="true"
-                [touchUI]="false" [showIcon]="true" class="custom-calendar"></p-calendar>
-            </div>
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label>Status <span class="text-danger">*</span></label>
-            <div class="d-flex align-items-center">
-              <p-radioButton name="status" [value]="true" formControlName="status"
-                inputId="activeStatus"></p-radioButton>
-              <label for="activeStatus" class="ms-2">Apply Sanction</label>
-
-              <p-radioButton name="status" [value]="false" formControlName="status" inputId="inactiveStatus"
-                class="ms-3"></p-radioButton>
-              <label for="inactiveStatus" class="ms-2">Revoke Sanction</label>
-            </div>
-            <small *ngIf="editForm.get('status')?.invalid && editForm.get('status')?.touched" class="p-error">
-              Status is required
+            <label for="phoneNumber">Mobile Number <span class="text-danger">*</span></label>
+            <input pInputText id="phoneNumber" type="text" formControlName="phoneNumber" readonly />
+            <small class="p-error d-block mt-1" *ngIf="getFieldError('phoneNumber')">
+              {{ getFieldError('phoneNumber') }}
             </small>
           </div>
 
-          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button class="btn btn-outline-secondary m-1" (click)="previousState()">
-              Cancel
-            </button>
-            <button [disabled]="!isFormValidForSubmission() || isSaving" class="btn btn-primary m-1" type="button"
-              (click)="saveFormData()">
-              Submit
-            </button>
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="currentSanctionState">Current Sanction State</label>
+            <input pInputText id="currentSanctionState" type="text" [value]="sanctionStateDescription || '-'"
+              readonly />
           </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+            <label for="sanctionState">Decision <span class="text-danger">*</span></label>
+            <p-dropdown id="sanctionState" formControlName="sanctionState" [options]="availableStateOptions"
+              optionLabel="description" optionValue="code" placeholder="Select decision" [showClear]="false"
+              [disabled]="isSanctionStateReadOnly()"></p-dropdown>
+            <small class="p-error d-block mt-1" *ngIf="getFieldError('sanctionState')">
+              {{ getFieldError('sanctionState') }}
+            </small>
+            <small class="decision-hint" *ngIf="getDecisionHint()">
+              {{ getDecisionHint() }}
+            </small>
+          </div>
+
+          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="showRemarksOptions()">
+            <label for="remarksOption">Remarks Options</label>
+            <p-dropdown id="remarksOption" formControlName="remarksOption" [options]="availableRemarksOptions"
+              optionLabel="value" optionValue="key" placeholder="Select remark option" [showClear]="true"></p-dropdown>
+          </div>
+
+          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
+            <label for="remarks">Remarks <span class="text-danger" *ngIf="hasRemarksHint()">*</span></label>
+            <textarea id="remarks" pInputTextarea formControlName="remarks" rows="4"
+              placeholder="Enter remarks (max 500 characters)" class="p-inputtextarea w-100"></textarea>
+            <small class="p-error d-block mt-1" *ngIf="getFieldError('remarks')">
+              {{ getFieldError('remarks') }}
+            </small>
+          </div>
+        </div>
+
+        <div class="m-3 col-lg-8 col-md-12 col-sm-12 text-center">
+          <button class="btn btn-outline-danger m-1" type="button" (click)="previousState()" [disabled]="isSaving">
+            Cancel
+          </button>
+          <button class="btn btn-primary m-1" type="submit" [disabled]="!canSubmit()">
+            {{ isSaving ? 'Saving...' : 'Submit' }}
+          </button>
         </div>
       </form>
     </div>
+
+    <p-dialog [(visible)]="displaySanctionResponseDialog" [modal]="true" [style]="{ width: '900px', maxHeight: '90vh' }"
+      [header]="'Sanction Screening Response'" [draggable]="false" [resizable]="true" [maximizable]="true"
+      (onHide)="closeSanctionResponseDialog()">
+      <div class="sanction-response-container">
+        <div class="sanction-response-header">
+          <h4 class="sanction-response-title">Details</h4>
+          <button pButton type="button" class="p-button-text p-button-sm"
+            [label]="isSanctionResponseRawView ? 'Table View' : 'Raw View'"
+            (click)="toggleSanctionResponseView()"></button>
+        </div>
+
+        <ng-container *ngIf="!isSanctionResponseRawView; else rawViewDialog">
+          <div *ngIf="getSanctionResponseRows().length > 0; else noSanctionDataDialog"
+            class="sanction-response-table-wrapper">
+            <table class="sanction-response-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Sanction Type</th>
+                  <th>Sanction Name</th>
+                  <th>Nationality</th>
+                  <th>Date of Birth</th>
+                  <th>Listed By</th>
+                  <th>Match %</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of getSanctionResponseRows(); let i = index">
+                  <td>{{ i + 1 }}</td>
+                  <td>{{ item.sanctionType || '-' }}</td>
+                  <td>{{ item.sanctionName || '-' }}</td>
+                  <td>{{ item.nationality || '-' }}</td>
+                  <td>{{ item.dob || '-' }}</td>
+                  <td>{{ item.listedBy || '-' }}</td>
+                  <td>
+                    <span [ngClass]="getMatchBadgeClass(item.matched)">
+                      {{ formatMatchedValue(item.matched) }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </ng-container>
+
+        <ng-template #rawViewDialog>
+          <pre class="sanction-response-json">
+             {{ sanctionScreeningResponseRaw || (sanctionScreeningResponse | json) }}
+          </pre>
+        </ng-template>
+
+        <ng-template #noSanctionDataDialog>
+          <div class="sanction-response-empty">
+            No sanction screening data available.
+          </div>
+        </ng-template>
+      </div>
+    </p-dialog>
   </div>
 </div>

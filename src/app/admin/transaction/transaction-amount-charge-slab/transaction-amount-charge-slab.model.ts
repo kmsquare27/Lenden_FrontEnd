@@ -8,6 +8,9 @@ export interface ITransactionAmountChargeSlab {
   chargeSelector?: any;
   percentageCharge?: any;
   transactionFeatureCode?: any;
+
+  senderGroupCode?: any;
+  receiverGroupCode?: any;
 }
 
 export class ITransactionAmountChargeSlabFilter extends QueryModel {
@@ -16,4 +19,6 @@ export class ITransactionAmountChargeSlabFilter extends QueryModel {
   transactionFeatureName?: any | null;
   transactionFeatureCode?: any | null;
   userType?: any | null;
+  senderGroup?: any | null;
+  receiverGroup?: any | null;
 }

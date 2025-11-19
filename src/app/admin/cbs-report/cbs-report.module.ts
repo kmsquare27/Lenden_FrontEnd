@@ -39,6 +39,7 @@ import { TrailBalanceFormComponent } from './trail-balance/trail-balance-form/tr
 import { TrailBalanceListComponent } from './trail-balance/trail-balance-list/trail-balance-list.component';
 import { StatisticalDashboardComponent } from './statistical-dashboard/statistical-dashboard.component';
 import { ReportDownloadComponent } from './report-download/report-download.component';
+import { DownloadConfirmationModalModule } from 'src/app/components/download-confirmation-modal';
 
 @NgModule({
   declarations: [
@@ -84,6 +85,7 @@ import { ReportDownloadComponent } from './report-download/report-download.compo
     CheckboxModule,
     TooltipModule,
     ButtonModule,
+    DownloadConfirmationModalModule,
   ],
   providers: [DatePipe, KeyToLabelPipe],
 })

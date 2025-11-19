@@ -1,0 +1,121 @@
+<div class="p-fluid">
+  <!-- Non-Date Fields in 2 columns -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" *ngIf="nonDateParameters.length > 0">
+    <div
+      *ngFor="let param of nonDateParameters"
+    >
+      <label
+        [for]="param.parameterKey"
+        class="block font-medium mb-2"
+      >
+        {{ param.parameterDisplayName }}
+        <span *ngIf="param.isMandatory" class="text-red-500">*</span>
+      </label>
+
+      <!-- Dropdown Field -->
+      <ng-container *ngIf="param.hasDropdown">
+        <p-dropdown
+          [id]="param.parameterKey"
+          [ngModel]="filterValues[param.parameterKey]"
+          (ngModelChange)="onValueChange(param, $event)"
+          [options]="param.dropdownOptionDtoList"
+          optionLabel="displayText"
+          optionValue="value"
+          [placeholder]="'Select ' + param.parameterDisplayName"
+          [disabled]="isFieldDisabled(param) || loadingDependencies[param.parameterKey]"
+          [showClear]="true"
+          [filter]="param.dropdownOptionDtoList.length > 5"
+          filterBy="displayText"
+          styleClass="w-full"
+        >
+        </p-dropdown>
+        
+        <!-- Loading indicator for dependent fields -->
+        <small
+          *ngIf="loadingDependencies[param.parameterKey]"
+          class="text-muted mt-1"
+        >
+          <i class="pi pi-spin pi-spinner"></i> Loading options...
+        </small>
+      </ng-container>
+
+      <!-- Input Field -->
+      <ng-container *ngIf="!param.hasDropdown">
+        <!-- Number Field -->
+        <input
+          *ngIf="param.parameterDataType === 'Integer'"
+          [id]="param.parameterKey"
+          type="text"
+          pInputText
+          pKeyFilter="pint"
+          [ngModel]="filterValues[param.parameterKey]"
+          (ngModelChange)="onValueChange(param, $event)"
+          [disabled]="isFieldDisabled(param)"
+          [placeholder]="'Enter ' + param.parameterDisplayName"
+          class="w-full"
+        />
+
+        <!-- Text Field -->
+        <input
+          *ngIf="param.parameterDataType === 'String'"
+          [id]="param.parameterKey"
+          type="text"
+          pInputText
+          [ngModel]="filterValues[param.parameterKey]"
+          (ngModelChange)="onValueChange(param, $event)"
+          [disabled]="isFieldDisabled(param)"
+          [placeholder]="'Enter ' + param.parameterDisplayName"
+          class="w-full"
+        />
+      </ng-container>
+    </div>
+  </div>
+
+  <!-- Date Fields in single row -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" *ngIf="dateParameters.length > 0">
+    <div
+      *ngFor="let param of dateParameters"
+    >
+      <label
+        [for]="param.parameterKey"
+        class="block font-medium mb-2"
+      >
+        {{ param.parameterDisplayName }}
+        <span *ngIf="param.isMandatory" class="text-red-500">*</span>
+      </label>
+
+      <!-- Date Field -->
+      <p-calendar
+        [id]="param.parameterKey"
+        [ngModel]="filterValues[param.parameterKey]"
+        (ngModelChange)="onValueChange(param, $event)"
+        [disabled]="isFieldDisabled(param)"
+        [showIcon]="true"
+        [showButtonBar]="true"
+        dateFormat="dd-mm-yy"
+        [placeholder]="'Select ' + param.parameterDisplayName"
+        appendTo="body"
+        styleClass="w-full"
+      >
+      </p-calendar>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex flex-wrap justify-end mt-4">
+    <button
+      type="button"
+      class="btn btn-outline-secondary m-1"
+      (click)="onReset()"
+    >
+      Reset
+    </button>
+    <button
+      type="button"
+      class="btn btn-outline-primary m-1"
+      (click)="onApply()"
+    >
+      Apply
+    </button>
+  </div>
+</div>

@@ -6,38 +6,46 @@ import { UserDetailsComponent } from './user-details/user-details.component';
 import { UserProfileComponent } from '../account/user-profile/user-profile.component';
 import { UserRoleFormComponent } from './user-role-form/user-role-form.component';
 import { DevicelistComponent } from './devicelist/devicelist.component';
+import { CustomerActivityLogComponent } from '../customer/customer-activity-log/customer-activity-log.component';
 
 const routes: Routes = [
   {
     path: '',
     component: UserManagementComponent,
-    data: { breadcrumb: 'List' },
+    data: { breadcrumb: 'Admin User Management' },
+  },
+  {
+    path: 'activity-log/list',
+    component: CustomerActivityLogComponent,
+    data: {
+      breadcrumb: 'User Activity Log',
+      breadcrumbParent: 'System Settings',
+    },
   },
   {
     path: 'create',
     component: UserFormComponent,
-    data: { breadcrumb: 'Create' },
   },
   {
     path: 'edit/:id',
     component: UserFormComponent,
-    data: { breadcrumb: 'Edit' },
   },
   {
     path: 'edit/:id/role',
     component: UserRoleFormComponent,
-    data: { breadcrumb: 'Roles' },
   },
   {
     path: 'details/:id',
     component: UserDetailsComponent,
-    data: { breadcrumb: 'Details' },
   },
-  { path: 'device/list', component: DevicelistComponent },
+  {
+    path: 'device/list',
+    component: DevicelistComponent,
+    data: { breadcrumb: 'Device Control', breadcrumbParent: 'System Settings' },
+  },
   {
     path: 'profile',
     component: UserProfileComponent,
-    data: { breadcrumb: 'Profile' },
   },
   { path: '**', redirectTo: '' },
 ];

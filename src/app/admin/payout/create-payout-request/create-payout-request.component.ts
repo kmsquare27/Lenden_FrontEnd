@@ -1,27 +1,32 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import {
-  Component,
-  ViewChild,
-  ElementRef,
   ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  ViewChild,
 } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import {
-  FormGroup,
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
-import { Router, ActivatedRoute } from '@angular/router';
+  distinctUntilChanged,
+  filter,
+  map,
+  startWith,
+  takeUntil,
+} from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { environment } from 'src/environments/environment';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { MessageService } from 'primeng/api';
-import { IMerchantRegisteredFilter } from '../payout.model';
+import {
+  IMerchantApiResponse,
+  INewMerchantRegistered,
+} from '../../merchant/merchant-registered/merchant-registered.model';
 import { MerchantService } from '../../merchant/merchant.service';
+import { IMerchantRegisteredFilter } from '../payout.model';
 import { PayoutService } from '../payout.service';
-import { INewMerchantRegistered } from '../../merchant/merchant-registered/merchant-registered.model';
-import { IMerchantApiResponse } from '../../merchant/merchant-registered/merchant-registered.model';
-import { HttpErrorResponse } from '@angular/common/http';
 const { v4: uuidv4 } = require('uuid');
 // First, define an interface for the branch structure
 interface Branch {
@@ -34,7 +39,7 @@ interface Branch {
   templateUrl: './create-payout-request.component.html',
   styleUrls: ['./create-payout-request.component.scss'],
 })
-export class CreatePayoutRequestComponent {
+export class CreatePayoutRequestComponent implements OnDestroy {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;
   ngAfterViewInit() {
     if (this.fileInput) {
@@ -50,42 +55,28 @@ export class CreatePayoutRequestComponent {
   bankList: { label: string; value: string }[] = [];
   branchList: Branch[] = [];
   bank: any;
-  reqDetails: any;
-  reqId: any;
   merchantPayoutForm: FormGroup | any;
-  emoneyDetails: any;
-  isEditMode = false;
   image: any;
   merchantList: any = [];
   maxDate: Date;
-  isPurposeDisabled: boolean = true;
-  purposeDefaultValue: string = 'default';
-  disableSubmitButton: boolean = true;
 
   uploadedFiles: any[] = [];
   payloadDocuments: any[] = [];
   baseUrl = environment.baseUrl;
 
-  purposeList = [
-    // { label: 'Salary', value: 'Salary' },
-    // { label: 'Supplier', value: 'Supplier' },
-    // { label: 'Stipend', value: 'Stipend' },
-    // { label: 'Donation', value: 'Donation' },
-    // { label: 'Random', value: 'Random' },
-    // { label: 'Mobile Recharge', value: 'Mobile Recharge' },
-    { label: 'Others', value: 'Others' },
-  ];
   bankInfo: string | null = null;
+  userBanklist: any = null;
+  isLoading = false;
+  prevPayoutOtherBank = false;
+  private destroy$ = new Subject<void>();
 
   constructor(
     private fb: FormBuilder,
     private router: Router,
-    private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private fileService: FileService,
     private eMoneyService: EmoneyService,
     private payoutService: PayoutService,
-    private messageService: MessageService,
     private merchantService: MerchantService,
     private cd: ChangeDetectorRef
   ) {
@@ -94,33 +85,148 @@ export class CreatePayoutRequestComponent {
 
   ngOnInit(): void {
     this.getRegisteredMerchantList();
-    this.fetchBankList();
     this.initializeForm();
-    // this.merchantIdentity = this.authService.getLoggedInuserInfo.merchantIdentity;
-    this.reqId = this.activatedRoute.snapshot.params['id'] ?? null;
-    if (this.reqId != null) {
-      this.isEditMode = true;
-      this.getDetails(this.reqId);
-    }
+    this.setupReactiveEffects();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   onPayoutOtherBankToggle(): void {
     const isOtherBank = this.merchantPayoutForm.get('payoutOtherBank')?.value;
-    if (!isOtherBank) {
-      this.merchantPayoutForm.patchValue({
-        bankName: '',
-        branchName: '',
-        routingNumber: '',
-        accountName: '',
-        accountNumber: '',
-      });
-    }
-
+    this.updateOtherBankValidators(isOtherBank);
     // Trigger Angular change detection
     this.cd.detectChanges();
   }
 
+  // Setup reactive effects for form value changes
+  private setupReactiveEffects(): void {
+    // Watch payoutOtherBank
+    this.merchantPayoutForm
+      .get('payoutOtherBank')
+      ?.valueChanges.pipe(distinctUntilChanged(), takeUntil(this.destroy$))
+      .subscribe((payoutOtherBank: boolean) => {
+        // Effect: When toggling from false -> true, clear bank fields
+        if (payoutOtherBank && !this.prevPayoutOtherBank) {
+          this.merchantPayoutForm.patchValue(
+            {
+              bankName: '',
+              branchName: '',
+              withdrawalBranchName: '',
+              routingNumber: '',
+              accountNumber: '',
+              accountName: '',
+            },
+            { emitEvent: false }
+          );
+          this.branchList = [];
+        }
+        // Effect: When payoutOtherBank is false and user has bank info, populate it
+        else if (!payoutOtherBank && this.userBanklist?.bankInfo) {
+          const info = this.userBanklist.bankInfo;
+          this.merchantPayoutForm.patchValue(
+            {
+              bankName: info.bankName || '',
+              branchName: info.bankBranchName || '',
+              withdrawalBranchName: info.bankBranchName || '',
+              routingNumber: info.routingNumber || '',
+              accountNumber: info.bankAccountNo || '',
+              accountName: info.bankAccountName || '',
+            },
+            { emitEvent: false }
+          );
+        }
+
+        // Fetch bank list only when payoutOtherBank is true
+        if (payoutOtherBank && this.bankList.length === 0) {
+          this.fetchBankList();
+        }
+
+        this.prevPayoutOtherBank = payoutOtherBank;
+      });
+
+    // Watch bankName changes when payoutOtherBank is true
+    const payoutOtherBank$: Observable<boolean> = this.merchantPayoutForm
+      .get('payoutOtherBank')
+      ?.valueChanges.pipe(
+        startWith(
+          this.merchantPayoutForm.get('payoutOtherBank')?.value ?? false
+        ),
+        map((val) => val ?? false)
+      )!;
+
+    const bankName$: Observable<string> = this.merchantPayoutForm
+      .get('bankName')
+      ?.valueChanges.pipe(
+        startWith(this.merchantPayoutForm.get('bankName')?.value ?? ''),
+        map((val) => val ?? '')
+      )!;
+
+    combineLatest([payoutOtherBank$, bankName$])
+      .pipe(
+        filter((values) => values[0] === true),
+        map((values) => values[1]),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((selectedBankName: string) => {
+        // Effect: When bank changes, clear branch and routing
+        if (selectedBankName) {
+          this.merchantPayoutForm.patchValue(
+            {
+              branchName: '',
+              withdrawalBranchName: '',
+              routingNumber: '',
+            },
+            { emitEvent: false }
+          );
+          this.fetchBranchList(selectedBankName);
+        } else {
+          this.branchList = [];
+        }
+      });
+
+    // Watch branchName to compute routingNumber
+    const withdrawalBranchName$: Observable<string> = this.merchantPayoutForm
+      .get('withdrawalBranchName')
+      ?.valueChanges.pipe(
+        startWith(
+          this.merchantPayoutForm.get('withdrawalBranchName')?.value ?? ''
+        ),
+        map((val) => val ?? '')
+      )!;
+
+    combineLatest([payoutOtherBank$, withdrawalBranchName$])
+      .pipe(
+        filter((values) => values[0] === true),
+        map((values) => values[1]),
+        distinctUntilChanged(),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((selectedBranchName: string) => {
+        if (selectedBranchName && this.branchList.length > 0) {
+          const branch = this.branchList.find(
+            (b: Branch) => b.branchName === selectedBranchName
+          );
+          if (branch?.routingNumber) {
+            this.merchantPayoutForm.patchValue(
+              {
+                routingNumber: branch.routingNumber,
+              },
+              { emitEvent: false }
+            );
+          }
+        }
+      });
+  }
+
   fetchBankList() {
+    // Only fetch if bankList is empty
+    if (this.bankList.length > 0) {
+      return;
+    }
     this.payoutService.getBankList().subscribe(
       (response: any) => {
         if (response.responseCode === 'S100000') {
@@ -129,11 +235,10 @@ export class CreatePayoutRequestComponent {
             value: bankObj.bankName,
           }));
         } else {
-          console.error('Error: Failed to fetch bank list');
         }
       },
       (error) => {
-        console.error('Error fetching bank list:', error);
+        this.alertService.showErrorMessage(error);
       }
     );
   }
@@ -163,22 +268,6 @@ export class CreatePayoutRequestComponent {
     });
   }
 
-  getDetails(id: any) {
-    this.eMoneyService.find(id).subscribe({
-      next: (res: any) => {
-        this.emoneyDetails = res.body.data;
-        this.merchantPayoutForm.patchValue(this.emoneyDetails);
-        this.purposeDefaultValue = this.emoneyDetails.purposeList;
-      },
-      error: (err: any) => {
-        this.alertService.showAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
-  }
-
   initializeForm() {
     this.merchantPayoutForm = this.fb.group({
       id: [''],
@@ -191,15 +280,15 @@ export class CreatePayoutRequestComponent {
       routingNumber: [''],
       fromAccountNumber: [''],
       withdrawalBranchName: [''],
-      withdrawalDate: [new Date().toISOString().split('T')[0]],
+      withdrawalDate: [null, Validators.required],
       requestedChannel: ['WEB', Validators.required],
       transactionNumber: [uuidv4() as string],
       referenceNo: [''],
-      amount: ['', Validators.required],
+      amount: ['', [Validators.required, Validators.min(1)]],
       remarks: [''],
       transactionCode: ['PAYOUT', Validators.required],
       featureCode: ['PAYOUT_M', Validators.required],
-      userIdentity: [''],
+      userIdentity: ['', Validators.required],
       status: [''],
       instituteCode: [''],
       isEditable: [''],
@@ -213,6 +302,35 @@ export class CreatePayoutRequestComponent {
       fromBankName: [''],
       portalIdentity: [''],
       // purposeList: [[], Validators.required],
+    });
+    this.updateOtherBankValidators(false);
+  }
+
+  private updateOtherBankValidators(isOtherBank: boolean): void {
+    const bankNameControl = this.merchantPayoutForm.get('bankName');
+    const branchControl = this.merchantPayoutForm.get('withdrawalBranchName');
+    const routingControl = this.merchantPayoutForm.get('routingNumber');
+    const accountNameControl = this.merchantPayoutForm.get('accountName');
+    const accountNumberControl = this.merchantPayoutForm.get('accountNumber');
+
+    const controls = [
+      bankNameControl,
+      branchControl,
+      routingControl,
+      accountNameControl,
+      accountNumberControl,
+    ];
+
+    controls.forEach((control) => {
+      if (!control) {
+        return;
+      }
+      if (isOtherBank) {
+        control.setValidators([Validators.required]);
+      } else {
+        control.clearValidators();
+      }
+      control.updateValueAndValidity({ emitEvent: false });
     });
   }
 
@@ -241,28 +359,37 @@ export class CreatePayoutRequestComponent {
     this.clearBankData();
     const selectedUserId = this.merchantPayoutForm.get('userIdentity')?.value;
     if (selectedUserId) {
+      // Fetch user bank info
       this.merchantService.getUserBank(selectedUserId).subscribe({
         next: (response: any) => {
-          console.log('Received Bank response:', response);
-
           if (response?.data) {
-            // Directly assign the data array
-            if (
-              response.data.bankInfo.bankName == null ||
-              response.data.bankInfo.bankName == ''
-            ) {
+            this.userBanklist = response.data;
+            const bankInfo = response.data.bankInfo;
+            const payoutOtherBank =
+              this.merchantPayoutForm.get('payoutOtherBank')?.value;
+
+            // Only auto-populate if payoutOtherBank is false
+            if (!payoutOtherBank && bankInfo?.bankName) {
+              this.merchantPayoutForm.patchValue({
+                bankName: bankInfo.bankName || '',
+                branchName: bankInfo.bankBranchName || '',
+                withdrawalBranchName: bankInfo.bankBranchName || '',
+                routingNumber: bankInfo.routingNumber || '',
+                accountNumber: bankInfo.bankAccountNo || '',
+                accountName: bankInfo.bankAccountName || '',
+              });
+            } else if (!bankInfo?.bankName) {
               this.alertService.showAlertMessage(
                 'E000122R',
                 'No bank info found'
               );
-            } else {
-              this.setBankData(response.data.bankInfo);
-              console.log('Mapped branches for dropdown:', this.branchList);
             }
           }
         },
         error: (error: HttpErrorResponse) => {
-          console.error('Error fetching branches:', error);
+          this.alertService.showErrorMessage(
+            error.error?.responseMessage || 'Error fetching bank info'
+          );
         },
       });
     }
@@ -275,36 +402,47 @@ export class CreatePayoutRequestComponent {
       branchName: '',
       routingNumber: '',
       accountName: '',
-      toAccountNumber: '',
+      accountNumber: '',
       withdrawalBranchName: '',
     });
   }
 
   onBankNameChange() {
+    // This is handled by reactive effects now, but keeping for template compatibility
     const bank = this.merchantPayoutForm.get('bankName')?.value;
-    console.log('Selected bank:', bank);
     if (bank) {
-      this.payoutService.getBranches(bank).subscribe(
-        (response: any) => {
-          console.log('Received branches response:', response);
-          if (response?.data) {
-            this.branchList = response.data;
-            console.log('Mapped branches for dropdown:', this.branchList);
-          }
-        },
-        (error) => {
-          console.error('Error fetching branches:', error);
-        }
-      );
+      this.fetchBranchList(bank);
     }
   }
 
+  private fetchBranchList(bankName: string) {
+    if (!bankName) {
+      this.branchList = [];
+      return;
+    }
+    this.payoutService.getBranches(bankName).subscribe(
+      (response: any) => {
+        if (response?.data) {
+          this.branchList = response.data;
+        } else {
+          this.branchList = [];
+        }
+      },
+      (error) => {
+        this.alertService.showErrorMessage(error);
+        this.branchList = [];
+      }
+    );
+  }
+
   onBranchChange(event: any) {
-    if (event.value) {
-      const selectedBranch = event.value;
+    if (event?.value) {
+      const selectedBranch = this.branchList.find(
+        (branch) => branch.branchName === event.value
+      );
       this.merchantPayoutForm.patchValue({
-        withdrawalBranchName: selectedBranch.branchName,
-        routingNumber: selectedBranch.routingNumber,
+        withdrawalBranchName: event.value,
+        routingNumber: selectedBranch?.routingNumber || '',
       });
     }
   }
@@ -357,62 +495,74 @@ export class CreatePayoutRequestComponent {
 
   submit() {
     this.logInvalidFields(this.merchantPayoutForm);
+    this.merchantPayoutForm.markAllAsTouched();
     if (this.merchantPayoutForm.valid) {
-      if (this.isEditMode) {
-        this.eMoneyService
-          .updateRequest(this.merchantPayoutForm.value)
-          .subscribe(
-            (res) => {
-              if (res?.responseCode.startsWith('S')) {
-                this.router.navigate(['/admin', 'emoney']);
-                this.alertService.showSuccessMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
-              } else {
-                this.router.navigate(['/admin', 'emoney']);
-                this.alertService.showAlertMessage(
-                  res?.responseMessage,
-                  res.responseCode
-                );
-              }
-            },
-            (err) => {
-              this.alertService.showAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            }
-          );
-      } else {
-        this.merchantPayoutForm.patchValue({
-          uploadedDocumentList: this.payloadDocuments,
-        });
-        this.eMoneyService
-          .createDistributorPayoutRequest(this.merchantPayoutForm.value)
-          .subscribe(
-            (res) => {
-              if (res.responseCode.startsWith('S')) {
-                this.router.navigate([
-                  '/admin/payout',
-                  'merchant-all-payout-request',
-                ]);
-                this.alertService.showSuccessMessage(res.responseMessage);
-              } else {
-                this.alertService.showAlertMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
-              }
-            },
-            (err) => {
-              this.alertService.showAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            }
-          );
+      const formData = this.merchantPayoutForm.value;
+      const isOtherBank = formData.payoutOtherBank;
+      const bankName = formData.bankName;
+      const branchName = formData.withdrawalBranchName || formData.branchName;
+
+      // Validation: If payoutOtherBank is true, bankName and branchName must be provided
+      if (isOtherBank && (!bankName || !branchName)) {
+        this.alertService.showWarningMessage(
+          "If you don't have personal bank info, please use payout with another bank."
+        );
+        return;
       }
+
+      // Validation: If payoutOtherBank is false, bankName must exist
+      if (!isOtherBank && !bankName) {
+        this.alertService.showWarningMessage(
+          "If you don't have personal bank info, please use payout with another bank."
+        );
+        return;
+      }
+
+      // Format bankName for submission when payoutOtherBank is true
+      let formattedData = { ...formData };
+      if (isOtherBank && bankName && branchName) {
+        formattedData.bankName =
+          bankName +
+          ' - ' +
+          branchName +
+          ' - ' +
+          (formData.accountName || '') +
+          ' - ' +
+          (formData.accountNumber || '');
+      }
+
+      formattedData.uploadedDocumentList = this.payloadDocuments;
+      this.isLoading = true;
+
+      this.eMoneyService
+        .createDistributorPayoutRequest(formattedData)
+        .subscribe(
+          (res) => {
+            this.isLoading = false;
+            if (res.responseCode.startsWith('S')) {
+              // Reset form to defaults
+              this.merchantPayoutForm.reset();
+              this.initializeForm();
+              this.alertService.showSuccessMessage(res.responseMessage);
+              this.router.navigate([
+                '/admin/payout',
+                'merchant-all-payout-request',
+              ]);
+            } else {
+              this.alertService.showAlertMessage(
+                res.responseMessage,
+                res.responseCode
+              );
+            }
+          },
+          (err) => {
+            this.isLoading = false;
+            this.alertService.showAlertMessage(
+              err.error.responseMessage,
+              err.error.responseCode
+            );
+          }
+        );
     }
   }
 

@@ -16,9 +16,9 @@ import { SharedModule } from '../../shared/shared.module';
 import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
 import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-all-request-list.component';
 import { DynamicDialogModule } from 'primeng/dynamicdialog';
-import { DialogService } from 'primeng/dynamicdialog';
 import { InputTextareaModule } from 'primeng/inputtextarea';
 import { PayoutDetailsComponent } from './payout-details/payout-details.component';
+import { PayoutFirstLevelListComponent } from './payout-first-level-list/payout-first-level-list.component';
 
 @NgModule({
   declarations: [
@@ -31,6 +31,7 @@ import { PayoutDetailsComponent } from './payout-details/payout-details.componen
     PayoutPendingListComponent,
     CreatePayoutRequestComponent,
     PayoutAllRequestListComponent,
+    PayoutFirstLevelListComponent,
     PayoutDetailsComponent
   ],
   imports: [

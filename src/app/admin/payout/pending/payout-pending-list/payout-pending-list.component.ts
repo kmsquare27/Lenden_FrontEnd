@@ -6,10 +6,12 @@ import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { UserType } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.model';
 import { IEmoneyRequestFilter } from 'src/app/admin/emoney/emoney.model';
 import { EmoneyService } from 'src/app/admin/emoney/emoney.service';
 import { HttpClient } from '@angular/common/http';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { PayoutService } from '../../payout.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -53,7 +55,7 @@ export class PayoutPendingListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-    private http: HttpClient
+        private payoutService: PayoutService,
   ) {}
 
   ngOnInit(): void {
@@ -67,9 +69,39 @@ export class PayoutPendingListComponent implements OnInit {
     this.minFromDate = new Date(this.queryModel.fromDate);
   }
 
+  setMaxToDate(event?: any) {
+    const value = this.queryModel.fromDate;
+    if (event) {
+      this.queryModel.toDate = null;
+    }
+
+    if (!value) {
+      return;
+    }
+
+    this.maxToDate = new Date();
+    this.minToDate = new Date(value);
+  }
+
+  setDays(days: number) {
+    const to = new Date();
+    const from = new Date();
+    from.setDate(to.getDate() - days);
+    this.queryModel.fromDate = from;
+    this.queryModel.toDate = to;
+    this.setMaxToDate();
+  }
+
+  resetCalenders() {
+    this.queryModel.fromDate = null;
+    this.queryModel.toDate = null;
+    this.maxToDate = new Date();
+    this.minToDate = new Date();
+  }
+
   protected getList() {
     this.isLoading = true;
-    this.queryModel.userType = 2;
+  this.queryModel.userType = UserType.Merchant;
 
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
@@ -106,11 +138,7 @@ export class PayoutPendingListComponent implements OnInit {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.bankName ||
-      this.queryModel.userIdentity ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
+    if (!this.isFilterEmpty()) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -119,11 +147,26 @@ export class PayoutPendingListComponent implements OnInit {
   }
 
   protected onReset(op: OverlayPanel, event: Event) {
+    if (this.isFilterEmpty()) {
+      return; // nothing to reset
+    }
     this.maxFromDate = new Date();
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
     op.hide();
+  }
+
+  isFilterEmpty(): boolean {
+    return !(
+      this.queryModel.bankName ||
+      this.queryModel.userIdentity ||
+      this.queryModel.tnxRefNo ||
+      this.queryModel.fromAccountNumber ||
+      this.queryModel.routingNumber ||
+      this.queryModel.amount ||
+      (this.queryModel.fromDate && this.queryModel.toDate)
+    );
   }
 
   // Public method to refresh data (can be called from template)
@@ -210,10 +253,10 @@ export class PayoutPendingListComponent implements OnInit {
   }
 
   getBankList() {
-    this.emoneyService.bankList().subscribe({
+    this.payoutService.getBankList().subscribe({
       next: (res) => {
-        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankList = res.body.data.map((bank: any) => ({
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.bankList = res.data.map((bank: any) => ({
             label: bank.bankName,
             value: bank.bankName,
           }));

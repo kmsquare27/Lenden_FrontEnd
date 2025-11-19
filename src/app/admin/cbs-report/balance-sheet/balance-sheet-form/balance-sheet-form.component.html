@@ -5,7 +5,8 @@
         <h3>Balance Sheet</h3>
       </div>
       <div class="user-list-header__action text-right">
-        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!isExportable" (click)="downloadXlsx()">
+        <button class="btn btn-primary m-1" *ngIf="isResponse" [disabled]="!isExportable"
+          (click)="downloadXlsx()">
           Export
         </button>
       </div>
@@ -15,8 +16,8 @@
         <div class="form-inline-row">
           <div class="form-group">
             <label htmlFor="endDate" class="mb-1">End Date<span class="required">*</span></label>
-            <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxFromDate" formControlName="endDate"
-              (onSelect)="onDateSelect($event)"></p-calendar>
+            <p-calendar [showIcon]="true" inputId="endDate" [maxDate]="maxFromDate"
+              formControlName="toDate" (onSelect)="onDateSelect($event)"></p-calendar>
           </div>
           <button class="btn btn-primary" type="button" [disabled]="balanceSheetForm.invalid"
             (click)="searchBalanceSheet()">
@@ -39,19 +40,21 @@
                   <tr>
                     <th>GL Code</th>
                     <th>Name</th>
+                    <th>Type</th>
                     <th class="text-center">Balance</th>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-asset>
-                  <tr>
+                  <tr [ngClass]="{'font-weight-bold': isHeaderRow(asset)}">
                     <td>{{ asset.row[0] }}</td>
                     <td>{{ asset.row[1] }}</td>
+                    <td>{{ asset.row[4] }}</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(asset.row[3]) }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr class="total-row">
-                    <td colspan="2">Total Assets</td>
+                    <td colspan="3">Total Assets</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(totalAsset) }}</td>
                   </tr>
                 </ng-template>
@@ -102,19 +105,21 @@
                   <tr>
                     <th>GL Code</th>
                     <th>Name</th>
+                    <th>Type</th>
                     <th>Balance</th>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-liability>
-                  <tr>
+                  <tr [ngClass]="{'font-weight-bold': isHeaderRow(liability)}">
                     <td>{{ liability.row[0] }}</td>
                     <td>{{ liability.row[1] }}</td>
+                    <td>{{ liability.row[4] }}</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(liability.row[3]) }}</td>
                   </tr>
                 </ng-template>
                 <ng-template pTemplate="footer">
                   <tr class="total-row">
-                    <td colspan="2">Total Liabilities</td>
+                    <td colspan="3">Total Liabilities</td>
                     <td class='text-right'>{{ formatNumberWithFourDecimals(totalLiability) }}</td>
                   </tr>
                   <!--                <tr class="total-row">-->

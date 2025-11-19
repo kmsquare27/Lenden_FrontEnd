@@ -19,6 +19,8 @@
           <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
             <div class="form-group m-1 col-12 w-100" *ngIf="config.showStatusFilter">
               <label htmlFor="kycStatus">KYC Status</label>
+              <!-- TODO: Uncomment below line in options array to enable KYC_REVERTED option -->
+              <!-- { label: 'Reverted', value: kycStatus.KYC_REVERTED } -->
               <p-dropdown id="kycStatus" [options]="[
                       {
                         label: 'Not Submitted',
@@ -26,8 +28,7 @@
                       },
                       { label: 'Submitted', value: kycStatus.KYC_SUBMITTED },
                       { label: 'Approved', value: kycStatus.KYC_APPROVED },
-                      { label: 'Rejected', value: kycStatus.KYC_REJECTED },
-                      { label: 'Reverted', value: kycStatus.KYC_REVERTED }
+                      { label: 'Rejected', value: kycStatus.KYC_REJECTED }
                     ]" [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value" placeholder="Select Status"
                 [filter]="true">
               </p-dropdown>
@@ -102,6 +103,8 @@
           <td class="min-w-[120px]">{{ customer.nid }}</td>
           <td class="min-w-[120px]">{{ customer.dob | date }}</td>
           <td class="min-w-[120px]">
+            <!-- TODO: Uncomment below line in ngClass to enable KYC_REVERTED styling -->
+            <!-- , 'bg-orange-100 text-orange-800': customer.userLevel === 'KYC_REVERTED' -->
             <span [ngClass]="{
                 'bg-green-100 text-green-800':
                   customer.userLevel === 'KYC_APPROVED',
@@ -110,9 +113,7 @@
                 'bg-blue-100 text-blue-800':
                   customer.userLevel === 'KYC_SUBMITTED',
                 'bg-red-100 text-red-800':
-                customer.userLevel === 'KYC_REJECTED',
-                'bg-orange-100 text-orange-800':
-                customer.userLevel === 'KYC_REVERTED'
+                customer.userLevel === 'KYC_REJECTED'
                }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
               {{ customer.userLevel }}
             </span>
@@ -192,7 +193,7 @@
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Revert" class="p-button-warning" *ngIf="selectedCustomer?.userLevel !== 'KYC_REVERTED'" (click)="onRevert()" [disabled]="!remarks"></button>
+      <!-- <button pButton label="Revert" class="p-button-warning" *ngIf="selectedCustomer?.userLevel !== 'KYC_REVERTED'" (click)="onRevert()" [disabled]="!remarks"></button> -->
       <button pButton label="Reject" class="p-button-danger" *ngIf="selectedCustomer?.userLevel !== 'KYC_REJECTED'" (click)="onReject()" [disabled]="!remarks"></button>
       <button pButton label="Approve" class="p-button-success" (click)="onApprove()" [disabled]="!remarks"></button>
     </div>

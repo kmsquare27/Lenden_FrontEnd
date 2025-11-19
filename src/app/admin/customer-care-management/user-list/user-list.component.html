@@ -35,7 +35,7 @@
           </td>
           <td class="min-w-[150px]">{{ user.nid || '--' }}</td>
           <td class="min-w-[120px]">
-            <app-date-time-display [date]="user.dob" [showTime]="false"></app-date-time-display>
+            <app-date-time-display [date]="user.dob" displayMode="date-only"></app-date-time-display>
           </td>
           <td class="min-w-[120px]">
             <span [ngClass]="getKycStatusClasses(user.userLevel)"
@@ -72,7 +72,7 @@
 <ng-template #noData>
   <div class="h-[400px] flex flex-col items-center justify-center">
     <i class="fi fi-tr-audit text-[2.5rem] mb-2"></i>
-    <h3 class="text-base font-medium">Search for a Distributor, DSR, Agent, Customer, Merchant &
+    <h3 class="text-base font-medium">Search for a Distributor, DSO, Agent, Customer, Merchant &
       PRA</h3>
     <span class="text-muted text-sm">Enter a phone number to view KYC information</span>
   </div>

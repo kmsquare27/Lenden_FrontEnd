@@ -1,107 +1,348 @@
-<div
-  *ngIf="selectedRequest"
-  class="bg-white p-6 rounded-lg shadow-md max-w-3xl mx-auto mt-6"
->
-  <h2 class="text-3xl font-semibold text-gray-800 mb-4">Request Details</h2>
+<div class="col-12" *ngIf="selectedRequest">
+  <div class="bg-white p-6 rounded-lg shadow-md max-w-5xl mx-auto">
+  <h3 class="text-3xl font-semibold text-gray-800 mb-4">
+    Refund Request Details
+  </h3>
+    <!-- Request Information -->
+    <div class="space-y-6">
+      <!-- Basic Information -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Basic Information</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">User Identity</span>
+              <span class="text-lg text-gray-900 font-medium">{{ selectedRequest?.userIdentity || '--' }}</span>
+            </div>
 
-  <div class="space-y-4">
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Bank Name:</p>
-      <p class="text-gray-600">{{ selectedRequest.bankName }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">From Account:</p>
-      <p class="text-gray-600">{{ selectedRequest.fromAccountNumber || "" }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">To Account:</p>
-      <p class="text-gray-600">{{ selectedRequest.toAccountNumber }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Transaction Reference Number:</p>
-      <p class="text-gray-600">{{ selectedRequest.tnxRefNo }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Transaction Amount (BDT):</p>
-      <p class="text-gray-600">
-        {{ formatNumberWithFourDecimals(selectedRequest.amount) | currency : "BDT " }}
-      </p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Deposit Date:</p>
-      <p class="text-gray-600">{{ selectedRequest.depositeDate | date }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">User Name:</p>
-      <p class="text-gray-600">{{ selectedRequest.userName }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Portal Identity:</p>
-      <p class="text-gray-600">{{ selectedRequest.portalIdentity }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Approved By:</p>
-      <p class="text-gray-600">{{ selectedRequest.approvedBy }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Branch Name:</p>
-      <p class="text-gray-600">{{ selectedRequest.branchName }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Account Name:</p>
-      <p class="text-gray-600">{{ selectedRequest.accountName }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Routing Number:</p>
-      <p class="text-gray-600">{{ selectedRequest.routingNumber }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Withdrawal Date:</p>
-      <p class="text-gray-600">{{ selectedRequest.withdrawalDate }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Transaction Number:</p>
-      <p class="text-gray-600">{{ selectedRequest.transactionNumber }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Reference Number:</p>
-      <p class="text-gray-600">{{ selectedRequest.referenceNo }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Approved Date:</p>
-      <p class="text-gray-600">{{ selectedRequest.approvedDate | date }}</p>
-    </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">User ID:</p>
-      <p class="text-gray-600">{{ selectedRequest.userIdentity }}</p>
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">User Name</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.userName || '--' }}</span>
+            </div>
+
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Feature Code</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.featureCode || '--' }}</span>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Reference</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.tnxRefNo || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+              <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount) }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Status</span>
+              <span [ngClass]="getEmoneyStatusClass(selectedRequest.status)" class="px-3 py-1 text-xs font-medium rounded-full inline-block w-fit">
+                {{ getEmoneyStatus(selectedRequest.status) }}
+              </span>
+            </div>
+<!--
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Portal Identity</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.portalIdentity || '--' }}</span>
+            </div> -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank Details -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Bank Details</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Bank</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.bankName || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Routing Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.routingNumber || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Institute Code</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.instituteCode || '--' }}</span>
+            </div>
+
+          </div>
+
+          <div class="space-y-4">
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">To Account Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.toAccountNumber || '--' }}</span>
+            </div> -->
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Branch Name</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.branchName || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Account Name</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.accountName || '--' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transaction Details -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Transaction Details</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Account Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.fromAccountNumber || '--' }}</span>
+            </div>
+
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">From Bank Name</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.fromBankName || '--' }}</span>
+            </div> -->
+
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Branch</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.depositBranchName || '--' }}</span>
+            </div> -->
+
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Date</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.depositeDate | date: 'MMM d, y, h:mm a' }}</span>
+            </div> -->
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Request Date</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.createdDate | date: 'MMM d, y, h:mm a' }}</span>
+            </div>
+
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.transactionNumber || '--' }}</span>
+            </div> -->
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Code</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.transactionCode || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Request ID</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.requestId || '--' }}</span>
+            </div>
+
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Reference Number</span>
+              <span class="text-base text-gray-900 font-mono">{{ selectedRequest?.referenceNo || '--' }}</span>
+            </div> -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Approval Information -->
+      <div class="bg-gray-50 p-6 rounded-lg"
+        *ngIf="selectedRequest?.firstLevelApprovedBy || selectedRequest?.firstLevelActionDate || selectedRequest?.firstLevelComments || selectedRequest?.secondLevelApprovedBy || selectedRequest?.secondLevelActionDate || selectedRequest?.secondLevelComments">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">
+          Approval Information
+        </h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- First Level Approval -->
+          <div class="space-y-4"
+            *ngIf="selectedRequest?.firstLevelApprovedBy || selectedRequest?.firstLevelActionDate || selectedRequest?.firstLevelComments">
+            <h5 class="text-md font-semibold text-gray-700 mb-3">First Level Approval</h5>
+
+            <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.firstLevelApprovedBy">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.firstLevelApprovedBy }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.firstLevelActionDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ selectedRequest?.firstLevelActionDate | date: 'MMM d, y' }}</span>
+                <span class="text-sm text-gray-500">{{ selectedRequest?.firstLevelActionDate | date: 'h:mm a' }}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.firstLevelComments">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Comments</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.firstLevelComments }}</span>
+            </div>
+          </div>
+
+          <!-- Second Level Approval -->
+          <div class="space-y-4"
+            *ngIf="selectedRequest?.secondLevelApprovedBy || selectedRequest?.secondLevelActionDate || selectedRequest?.secondLevelComments">
+            <h5 class="text-md font-semibold text-gray-700 mb-3">Second Level Approval</h5>
+
+            <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.secondLevelApprovedBy">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.secondLevelApprovedBy }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.secondLevelActionDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ selectedRequest?.secondLevelActionDate | date: 'MMM d, y' }}</span>
+                <span class="text-sm text-gray-500">{{ selectedRequest?.secondLevelActionDate | date: 'h:mm a' }}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.secondLevelComments">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Comments</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.secondLevelComments }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Additional Information -->
+      <div class="bg-gray-50 p-6 rounded-lg">
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Additional Information</h4>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Remarks</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.remarks || '--' }}</span>
+            </div>
+
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Maker Comments</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.makerComments || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Checker Comments</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.checkerComments || '--' }}</span>
+            </div> -->
+
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Purpose</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.purposeList || '--' }}</span>
+            </div> -->
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Created By</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.createdBy || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Created Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ selectedRequest?.createdDate | date: 'MMM d, y' }}</span>
+                <span class="text-sm text-gray-500">{{ selectedRequest?.createdDate | date: 'h:mm a' }}</span>
+              </div>
+            </div>
+
+            <!-- <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved By</span>
+              <span class="text-base text-gray-900">{{ selectedRequest?.approvedBy || '--' }}</span>
+            </div>
+
+            <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.approvedDate">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Approved Date</span>
+              <div class="flex flex-col items-start">
+                <span class="text-base text-gray-900">{{ selectedRequest?.approvedDate | date: 'MMM d, y' }}</span>
+                <span class="text-sm text-gray-700">{{ selectedRequest?.approvedDate | date: 'h:mm a' }}</span>
+              </div>
+            </div> -->
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Checker Comments:</p>
-      <p class="text-gray-600">
-        {{ selectedRequest.checkerComments || "No comments provided" }}
-      </p>
+    <!-- Action Buttons - Sticky Footer -->
+    <div class="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 mt-8 py-2 flex justify-center space-x-4">
+      <button
+        pButton
+        pRipple
+        type="button"
+        label="Back"
+        icon="pi pi-arrow-left"
+        class="p-button-outlined p-button-secondary p-button-sm"
+        (click)="goBack()"
+      ></button>
+      <button
+        *ngIf="showStatusUpdateAction"
+        pButton
+        pRipple
+        type="button"
+        label="Approve or Reject"
+        icon="fi fi-rs-memo-circle-check"
+        class="p-button-primary p-button-sm"
+        (click)="updateRequestStatus()"
+      ></button>
     </div>
-    <div class="flex justify-between">
-      <p class="font-medium text-gray-700">Remarks:</p>
-      <p class="text-gray-600">
-        {{ selectedRequest.remarks || "No remarks provided" }}
-      </p>
-    </div>
-  </div>
-
-  <div class="mt-6 flex justify-between space-x-4">
-    <button
-      class="px-6 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-all"
-      [routerLink]="['/admin/payout/pending']"
-    >
-      Back to Payout Pending List
-    </button>
-    <button
-      class="px-6 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-all"
-      [routerLink]="['/admin/payout/merchant-all-payout-request']"
-    >
-      Back to All Payout Request List
-    </button>
   </div>
 </div>
+
+<!-- Status Update Dialog -->
+<p-dialog
+  [(visible)]="displayDialog"
+  [style]="{ width: '90vw', maxWidth: '550px' }"
+  header="Request Status Update"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
+  [closeOnEscape]="true"
+  [dismissableMask]="true"
+>
+  <div class="p-fluid">
+    <div class="request-info mb-2 border-round surface-ground bg-gray-50 p-3 rounded">
+      <div class="grid gap-2">
+        <div class="col-12">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Transaction Ref</span>
+              <span class="font-bold">{{ selectedRequest?.tnxRefNo }}</span>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="flex flex-col space-y-2">
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
+              <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount) }}</span>
+            </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="remarks" class="font-medium required-field">Remarks <span class="text-red-500">*</span></label>
+      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
+        placeholder="Please enter your remarks here..." class="w-full" maxlength="300"></textarea>
+      <small class="text-gray-500">{{remarks.length}} / 300</small>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-content-end gap-2">
+      <button
+        pButton
+        label="Reject"
+        class="p-button-danger p-button-sm"
+        (click)="onReject()"
+        [disabled]="!remarks.trim()"
+      ></button>
+      <button
+        pButton
+        label="Approve"
+        class="p-button-primary p-button-sm"
+        (click)="onApprove()"
+        [disabled]="!remarks.trim()"
+      ></button>
+    </div>
+  </ng-template>
+</p-dialog>

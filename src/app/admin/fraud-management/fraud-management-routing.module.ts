@@ -12,6 +12,7 @@ const routes: Routes = [
     component: FraudRuleListComponent,
     data: {
       defaultSort: 'id,' + ASC,
+      breadcrumb: 'All Rules',
     },
   },
   {
@@ -25,6 +26,7 @@ const routes: Routes = [
   {
     path: 'suspicious-list',
     component: SuspiciousWalletListComponent,
+    data: { breadcrumb: 'Suspicious Wallets' },
   },
   {
     path: 'suspicious-wallet-details/:id',

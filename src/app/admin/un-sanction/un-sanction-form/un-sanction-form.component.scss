@@ -1,9 +1,115 @@
-.form-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+
+.user-list-header {
+    margin-bottom: 1rem;
+
+    &__title {
+        h3 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+    }
+}
+
+/* Card Styles */
+.card {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
 }
 
 
+.decision-hint {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.75rem;
+    color: #6b7280;
+}
 
+.sanction-response-container {
+    padding: 0.5rem 0 0;
+}
 
+.sanction-response-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.sanction-response-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #111827;
+}
+
+.sanction-response-table-wrapper {
+    overflow-x: auto;
+}
+
+.sanction-response-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.sanction-response-table th,
+.sanction-response-table td {
+    border: 1px solid #e5e7eb;
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.sanction-response-table th {
+    background-color: #f9fafb;
+    font-weight: 600;
+    color: #374151;
+}
+
+.sanction-response-json {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border-radius: 0.75rem;
+    padding: 1rem;
+    font-size: 0.8125rem;
+    max-height: 320px;
+    overflow: auto;
+    margin: 0;
+}
+
+.sanction-response-empty {
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background-color: #fef3c7;
+    color: #92400e;
+    font-size: 0.875rem;
+}
+
+.match-badge {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: #e5e7eb;
+    color: #111827;
+}
+
+.match-badge-high {
+    background-color: #fee2e2;
+    color: #b91c1c;
+}
+
+.match-badge-medium {
+    background-color: #fef3c7;
+    color: #b45309;
+}
+
+.match-badge-low {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}

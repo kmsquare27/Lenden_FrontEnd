@@ -1,7 +1,6 @@
-
-import { ASC } from "src/app/config/navigation.constants";
-import { TransactionFeatureFormComponent } from "./transaction-feature-form/transaction-feature-form.component";
-import { TransactionFeatureListComponent } from "./transaction-feature-list/transaction-feature-list.component";
+import { ASC } from 'src/app/config/navigation.constants';
+import { TransactionFeatureFormComponent } from './transaction-feature-form/transaction-feature-form.component';
+import { TransactionFeatureListComponent } from './transaction-feature-list/transaction-feature-list.component';
 
 export const TRANSACTION_FEATURE_ROUTES = [
   {
@@ -9,6 +8,8 @@ export const TRANSACTION_FEATURE_ROUTES = [
     component: TransactionFeatureListComponent,
     data: {
       defaultSort: 'id,' + ASC,
+      breadcrumb: 'Transaction Features',
+      breadcrumbParent: 'Transaction Configuration',
     },
   },
   {
@@ -19,4 +20,4 @@ export const TRANSACTION_FEATURE_ROUTES = [
     path: 'edit/:code',
     component: TransactionFeatureFormComponent,
   },
-]
+];

@@ -1,0 +1,54 @@
+<div class="p-2">
+  <form [formGroup]="subTypeForm" (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-2">
+    <div class="field">
+      <label for="typeId" class="block text-sm font-semibold mb-2">
+        Type <span class="text-red-500">*</span>
+      </label>
+      <p-dropdown
+        id="typeId"
+        formControlName="typeId"
+        [options]="typesList"
+        optionLabel="typeName"
+        optionValue="id"
+        placeholder="Select a type"
+        [filter]="true"
+        [showClear]="true"
+        [disabled]="isLoading"
+        styleClass="w-full"
+        [ngClass]="{'ng-invalid': subTypeForm.get('typeId')?.invalid && subTypeForm.get('typeId')?.touched}">
+      </p-dropdown>
+      <small class="p-error block mt-1" *ngIf="getFieldError('typeId')">
+        {{ getFieldError('typeId') }}
+      </small>
+    </div>
+
+    <div class="field">
+      <label for="subTypeName" class="block text-sm font-semibold mb-2">
+        Sub Type Name <span class="text-red-500">*</span>
+      </label>
+      <input pInputText id="subtypeName" formControlName="subtypeName"
+        placeholder="Enter sub type name" class="w-full"
+        [class.ng-invalid]="subTypeForm.get('subtypeName')?.invalid && subTypeForm.get('subtypeName')?.touched" />
+      <small class="p-error block mt-1" *ngIf="getFieldError('subtypeName')">
+        {{ getFieldError('subtypeName') }}
+      </small>
+    </div>
+
+    <div class="field" *ngIf="isEditMode">
+      <label for="subtypeCode" class="block text-sm font-semibold mb-2">
+        Sub Type Code
+      </label>
+      <input pInputText id="subtypeCode" formControlName="subtypeCode"
+        placeholder="Enter sub type code" class="w-full" />
+    </div>
+
+    <div class="flex justify-end gap-2 mt-4">
+      <button pButton type="button" label="Cancel" class="p-button-outlined p-button-secondary p-button-sm"
+        (click)="onCancel()" [disabled]="isSubmitting"></button>
+      <button pButton type="submit"
+        [label]="isSubmitting ? 'Saving...' : (isEditMode ? 'Update' : 'Create')"
+        class="p-button-primary p-button-sm" [disabled]="subTypeForm.invalid || isSubmitting"
+        [loading]="isSubmitting"></button>
+    </div>
+  </form>
+</div>

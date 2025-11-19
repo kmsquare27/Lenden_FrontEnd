@@ -1,0 +1,23 @@
+<div class="card p-4">
+    <h3 class="text-xl mb-3">Configuration Setup</h3>
+    <p class="text-muted mb-4">Choose a configuration to manage.</p>
+
+    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+        <div class="">
+            <button pButton class="w-full p-button !rounded-lg" icon="pi pi-tags"
+                label="Merchant Category" [routerLink]="['./category']"></button>
+        </div>
+        <div class="">
+            <button pButton class="w-full p-button !rounded-lg" icon="pi pi-list"
+                label="Merchant Type" [routerLink]="['./type']"></button>
+        </div>
+        <div class="">
+            <button pButton class="w-full p-button !rounded-lg" icon="pi pi-sitemap"
+                label="Merchant Sub Type" [routerLink]="['./subtype']"></button>
+        </div>
+        <div class="">
+            <button pButton class="w-full p-button !rounded-lg" icon="pi pi-lock"
+                label="Group Feature Permission" [routerLink]="['./group-permission']"></button>
+        </div>
+    </div>
+</div>

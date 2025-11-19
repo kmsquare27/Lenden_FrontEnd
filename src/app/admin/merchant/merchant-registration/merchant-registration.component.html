@@ -161,14 +161,58 @@
         class="flex flex-col gap-8 ml-4"
       >
         <div class="card p-2">
-          <label for="userType" class="font-bold text-lg">User Type</label>
+          <!-- <label for="userType" class="font-bold text-lg">User Type</label>
           <input
             id="userType"
             type="text"
             [value]="'Merchant'"
             class="p-1 border rounded w-fullcursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-400"
             readonly
-          />
+          /> -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col">
+              <label for="userType" class="font-bold text-lg">User Type</label>
+              <input id="userType" type="text" [value]="'Merchant'"
+                class="p-1 border rounded w-full cursor-not-allowed focus:outline-none focus:ring-1 focus:ring-blue-400"
+                readonly />
+            </div>
+
+            <div>
+              <label for="category">Category <span class="text-red-400">*</span></label>
+              <p-dropdown id="category" formControlName="category" [filter]="true" [showClear]="true" [options]="categoryOptions"
+                optionLabel="label" optionValue="value" placeholder="Select Category" (onChange)="onCategoryChange($event.value)"></p-dropdown>
+              <span *ngIf="
+                  basicInfoForm.controls['category'].touched &&
+                  basicInfoForm.controls['category'].hasError('required')
+                " class="text-red-500 text-sm">Please select a Category</span>
+            </div>
+
+            <div>
+              <label for="type">Type <span class="text-red-400">*</span></label>
+              <p-dropdown id="type" formControlName="type" [options]="typeOptions" [filter]="true" [showClear]="true"
+                optionLabel="label" optionValue="value" placeholder="Select Type" (onChange)="onTypeChange($event.value)"></p-dropdown>
+              <span *ngIf="
+                  basicInfoForm.controls['type'].touched &&
+                  basicInfoForm.controls['type'].hasError('required')
+                " class="text-red-500 text-sm">Please select a Type</span>
+            </div>
+
+            <div>
+              <label for="subType">Sub Type <span class="text-red-400">*</span></label>
+              <p-dropdown id="subType" formControlName="subType" [options]="subTypeOptions" [filter]="true" [showClear]="true"
+                optionLabel="label" optionValue="value" placeholder="Select Sub Type"></p-dropdown>
+              <span *ngIf="
+                  basicInfoForm.controls['subType'].touched &&
+                  basicInfoForm.controls['subType'].hasError('required')
+                " class="text-red-500 text-sm">Please select a Sub Type</span>
+            </div>
+
+            <div *ngIf="selectedCategoryCode === 'BRANCH_OFFICE' || selectedCategoryCode === 'COUNTER'">
+              <label for="merchantParentId">Merchant Parent <span class="text-red-400">*</span></label>
+              <p-dropdown id="merchantParentId" formControlName="merchantParentId" [filter]="true" [showClear]="true" [options]="parentOfficeOptions"
+                optionLabel="label" optionValue="value" placeholder="Select Parent Office"></p-dropdown>
+            </div>
+          </div>
         </div>
 
         <div class="p-4 bg-white border rounded shadow-lg">

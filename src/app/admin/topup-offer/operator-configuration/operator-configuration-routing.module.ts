@@ -12,6 +12,7 @@ const routes: Routes = [
   {
     path: 'all',
     component: OperatorConfigurationListComponent,
+    data: { breadcrumb: 'Operator Configuration' },
   },
   {
     path: 'create',

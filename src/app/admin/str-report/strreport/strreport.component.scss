@@ -1,0 +1,36 @@
+.status {
+  &-pending {
+    background-color: #fff0e5;
+    color: #dc5800;
+  }
+
+  &-received {
+    background-color: #e8e5ff;
+    color: #5b46ff;
+  }
+
+  &-resolved {
+    background-color: #dbffe9;
+    color: #007e30;
+  }
+}
+
+.elapsed-time {
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: #4a5568;
+  font-weight: 500;
+
+  &--recent {
+    color: #38a169;
+  }
+
+  &--old {
+    color: #e53e3e;
+  }
+
+  &--very-old {
+    color: #97266d;
+    font-weight: 600;
+  }
+}

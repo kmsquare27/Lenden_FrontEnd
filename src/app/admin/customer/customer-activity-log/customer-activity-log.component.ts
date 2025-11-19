@@ -7,11 +7,6 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICustomerActivityLogFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
-import {
-  ActivityStatusEnum,
-  ActivityTypeEnum,
-} from 'src/app/shared/Entity/customer-activity.enum';
-import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { format } from 'date-fns';
 
 @Component({
@@ -68,8 +63,6 @@ export class CustomerActivityLogComponent {
   minFromDate: any;
   maxToDate: any = new Date();
   minToDate: any;
-  //requestVisible: boolean = false;
-  //responseVisible: boolean = false;
   visible: boolean = false;
   request: any;
   response: any;
@@ -186,20 +179,18 @@ export class CustomerActivityLogComponent {
   }
 
   protected getList() {
-    console.log(this.activityStatusList);
-
-    this.customerService.activityLog(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage;
-        this.queryModel.pageSize = res.body.data.pageSize;
-        this.totalSize = res.body.data.totalItems;
-        this.activityLogs = [...res.body.data.data];
-        console.log(this.activityLogs);
-      },
-      error: (err: any) => {
-        console.log(err);
-      },
-    });
+    this.customerService.activityLog(this.queryModel)
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageSize = res.body.data.pageSize;
+          this.totalSize = res.body.data.totalItems;
+          this.activityLogs = [...res.body.data.data];
+        },
+        error: (err: any) => {
+          console.log(err);
+        }
+      });
   }
 
   protected loadData(event: LazyLoadEvent) {
@@ -211,15 +202,12 @@ export class CustomerActivityLogComponent {
 
   protected onFilter(op: OverlayPanel, event: Event) {
     if (this.queryModel.fromDate && this.queryModel.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
+      // Format dates without timezone conversion
+      const fromDate = new Date(this.queryModel.fromDate);
+      const toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
+      this.queryModel.fromDate = format(fromDate, 'yyyy-MM-dd');
+      this.queryModel.toDate = format(toDate, 'yyyy-MM-dd');
     }
 
     if (
@@ -370,13 +358,18 @@ export class CustomerActivityLogComponent {
     if (this.queryModel.activityStatusCode) {
       payload.status = this.queryModel.activityStatusCode;
     }
-    if (this.queryModel.fromDate) {
+
+    // Handle date range - if no dates selected, default to today
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
       const from = new Date(this.queryModel.fromDate);
-      payload.fromDate = format(from, 'yyyy-MM-dd');
-    }
-    if (this.queryModel.toDate) {
       const to = new Date(this.queryModel.toDate);
+      payload.fromDate = format(from, 'yyyy-MM-dd');
       payload.toDate = format(to, 'yyyy-MM-dd');
+    } else {
+      // Default to today if no date is selected
+      const today = new Date();
+      payload.fromDate = format(today, 'yyyy-MM-dd');
+      payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
     this.customerService.generateDynamicReport(payload).subscribe({

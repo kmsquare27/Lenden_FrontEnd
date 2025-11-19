@@ -137,6 +137,14 @@ export class GlAccountFormComponent implements OnInit {
       usage: glAccountDetails.usage ? glAccountDetails.usage.id : null,
       parentId: glAccountDetails.parentId,
     });
+
+    // Disable fields that should be read-only in edit mode
+    if (this.isEditMode) {
+      this.glAccountForm.get('glCode')?.disable();
+      this.glAccountForm.get('type')?.disable();
+      this.glAccountForm.get('usage')?.disable();
+      this.glAccountForm.get('parentId')?.disable();
+    }
   }
 
   loadData() {
@@ -154,23 +162,26 @@ export class GlAccountFormComponent implements OnInit {
       description: this.glAccountDetails?.description,
     };
 
+    // Use getRawValue() to include disabled form controls
+    const formValue = this.glAccountForm.getRawValue();
+
     this.updatedData = {
-      accountName: this.glAccountForm?.value.name,
-      glCode: this.glAccountForm?.value.glCode,
+      accountName: formValue.name,
+      glCode: formValue.glCode,
       type:
         this.res2.glAccountResponse.body.data.find((item: any) => {
-          return item.type.id === this.glAccountForm.get('type').value;
+          return item.type.id === formValue.type;
         })?.type.value || null,
       usage:
         this.res2.glAccountResponse.body.data.find((item: any) => {
-          return item.usage.id === this.glAccountForm.get('usage').value;
+          return item.usage.id === formValue.usage;
         })?.usage.value || null,
-      status: this.glAccountForm.value.disabled,
-      manualEntry: this.glAccountForm.value.manualEntriesAllowed,
-      description: this.glAccountForm.value.description,
+      status: formValue.disabled,
+      manualEntry: formValue.manualEntriesAllowed,
+      description: formValue.description,
       parent:
         this.res2.glAccountResponse.body.data.find((item: any) => {
-          return item.id === this.glAccountForm.get('parentId').value;
+          return item.id === formValue.parentId;
         })?.name || null,
     };
 
@@ -209,29 +220,18 @@ export class GlAccountFormComponent implements OnInit {
 
   edit() {
     const formData = new GlAccountEditPayload();
+    // Use getRawValue() to include disabled form controls
+    const formValue = this.glAccountForm.getRawValue();
 
     formData.id = this.glAccountDetails?.id;
-    formData.name =
-      this.glAccountForm?.get('name')?.value || this.glAccountDetails?.name;
-    formData.glCode =
-      this.glAccountForm?.get('glCode')?.value || this.glAccountDetails?.glCode;
-    formData.disabled = this.glAccountForm?.get('disabled')?.value
-      ? false
-      : true;
-    formData.manualEntriesAllowed =
-      this.glAccountForm?.get('manualEntriesAllowed')?.value || false;
-    formData.type =
-      this.glAccountForm?.get('type')?.value ||
-      (this.glAccountDetails?.type ? this.glAccountDetails.type.id : null);
-    formData.usage =
-      this.glAccountForm?.get('usage')?.value ||
-      (this.glAccountDetails?.usage ? this.glAccountDetails?.usage.id : null);
-    formData.parentId =
-      this.glAccountForm?.get('parentId')?.value ||
-      (this.glAccountDetails?.parentId
-        ? this.glAccountDetails?.parentId
-        : null);
-    formData.description = this.glAccountForm?.get('description')?.value;
+    formData.name = formValue.name || this.glAccountDetails?.name;
+    formData.glCode = formValue.glCode || this.glAccountDetails?.glCode;
+    formData.disabled = formValue.disabled ? false : true;
+    formData.manualEntriesAllowed = formValue.manualEntriesAllowed || false;
+    formData.type = formValue.type || (this.glAccountDetails?.type ? this.glAccountDetails.type.id : null);
+    formData.usage = formValue.usage || (this.glAccountDetails?.usage ? this.glAccountDetails?.usage.id : null);
+    formData.parentId = formValue.parentId || (this.glAccountDetails?.parentId ? this.glAccountDetails?.parentId : null);
+    formData.description = formValue.description;
 
     this.loadData();
     this.remarksDetails = this.tempRequestService.compareChanges(

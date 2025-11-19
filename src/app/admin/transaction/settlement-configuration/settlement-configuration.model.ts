@@ -43,6 +43,9 @@ export interface ISettlementConfigurationResponse {
 export class ISettlementConfigurationFilter extends QueryModel {
   featureCode?: string;
   configurationName?: string;
+  fromGlAccount?: number;
+  toGlAccount?: number;
+  status?: string;
 }
 
 export enum UserType {

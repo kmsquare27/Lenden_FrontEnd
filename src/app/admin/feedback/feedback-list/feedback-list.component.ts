@@ -18,9 +18,11 @@ import {
 import { FeedbackDetailsComponent } from '../feedback-details/feedback-details.component';
 
 export class IFeedbackFilter extends QueryModel {
+  userIdentity?: string | null;
   fromDate?: any | null;
   toDate?: any | null;
   rating?: any | null;
+  userType?: any | null;
 }
 
 @Component({
@@ -49,6 +51,31 @@ export class FeedbackListComponent {
   maxToDate: any = new Date();
   minToDate: any;
 
+  // Single source of truth for user types
+  private userTypes = [
+    { label: 'Customer', value: 1 },
+    { label: 'Merchant', value: 2 },
+    { label: 'Agent', value: 3 },
+    { label: 'Distributor', value: 4 },
+    { label: 'DSO', value: 5 },
+    { label: 'Self', value: 6 },
+    { label: 'Admin', value: 7 },
+    { label: 'Personal Retail A/C', value: 8 },
+    { label: 'Unregistered User', value: -1 },
+  ];
+
+  // Filter options with "All" option
+  userTypeOptions = [{ label: 'All', value: null }, ...this.userTypes];
+
+  // User type mapping for display (generated from userTypes array)
+  userTypeMap: { [key: number]: string } = this.userTypes.reduce(
+    (map, type) => {
+      map[type.value] = type.label;
+      return map;
+    },
+    {} as { [key: number]: string }
+  );
+
   constructor(
     public router: Router,
     private activatedRoute: ActivatedRoute,
@@ -63,7 +90,7 @@ export class FeedbackListComponent {
     this.activatedRoute.params.subscribe((params) => {
       this.userType = params['userType'];
       this.queryModel = new IFeedbackFilter(0, 10);
-      this.getList();
+      // Remove direct getList() call - let lazy loading handle it
     });
   }
 
@@ -122,7 +149,9 @@ export class FeedbackListComponent {
 
     if (
       (this.queryModel.fromDate && this.queryModel.toDate) ||
-      this.queryModel.rating
+      this.queryModel.rating ||
+      this.queryModel.userType ||
+      this.queryModel.userIdentity
     ) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = 10;
@@ -137,5 +166,9 @@ export class FeedbackListComponent {
     this.queryModel = new IFeedbackFilter(0, 10);
     this.getList();
     op.hide();
+  }
+
+  getUserTypeLabel(userTypeValue: number): string {
+    return this.userTypeMap[userTypeValue] || 'Unknown';
   }
 }

@@ -1,10 +1,18 @@
-import { Directive, ElementRef, Input, Renderer2, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  Input,
+  Renderer2,
+  AfterViewInit,
+  OnDestroy,
+  ChangeDetectorRef,
+} from '@angular/core';
 import { ClipboardService } from 'ngx-clipboard';
 import { Subject, timer } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Directive({
-  selector: '[appTruncateCopy]'
+  selector: '[appTruncateCopy]',
 })
 export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
   @Input('appTruncateCopy') text!: string;
@@ -50,7 +58,11 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
     this.renderer.addClass(this.copyIcon, 'transition-opacity');
     this.renderer.addClass(this.copyIcon, 'duration-200');
     this.renderer.addClass(this.copyIcon, 'ease-in-out');
-    this.renderer.setAttribute(this.copyIcon, 'aria-label', 'Copy to clipboard');
+    this.renderer.setAttribute(
+      this.copyIcon,
+      'aria-label',
+      'Copy to clipboard'
+    );
     this.renderer.setAttribute(this.copyIcon, 'role', 'button');
 
     // Setup success icon
@@ -119,9 +131,10 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
     this.renderer.appendChild(this.el.nativeElement, container);
 
     // Add text content
-    const truncated = this.text.length > this.truncateLength
-      ? this.text.substring(0, this.truncateLength) + '...'
-      : this.text;
+    const truncated =
+      this.text.length > this.truncateLength
+        ? this.text.substring(0, this.truncateLength) + '...'
+        : this.text;
 
     const textNode = this.renderer.createText(truncated);
     this.renderer.appendChild(this.textSpan, textNode);
@@ -129,7 +142,7 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
 
     // Add icon wrapper if text is truncated
     // if (this.text.length > this.truncateLength) {
-      this.renderer.appendChild(container, this.iconWrapper);
+    this.renderer.appendChild(container, this.iconWrapper);
     // }
   }
 
@@ -146,24 +159,28 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
     this.renderer.addClass(this.copyIcon, 'opacity-0');
 
     // After fade completes, replace with success elements
-    timer(200).pipe(takeUntil(this.destroy$)).subscribe(() => {
-      // Remove copy icon and add success elements
-      this.renderer.removeChild(this.iconWrapper, this.copyIcon);
+    timer(200)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        // Remove copy icon and add success elements
+        this.renderer.removeChild(this.iconWrapper, this.copyIcon);
 
-      // Add success elements with initial opacity 0
-      this.renderer.addClass(this.successIcon, 'opacity-0');
-      this.renderer.addClass(this.copiedText, 'opacity-0');
-      this.renderer.appendChild(this.iconWrapper, this.successIcon);
-      this.renderer.appendChild(this.iconWrapper, this.copiedText);
+        // Add success elements with initial opacity 0
+        this.renderer.addClass(this.successIcon, 'opacity-0');
+        this.renderer.addClass(this.copiedText, 'opacity-0');
+        this.renderer.appendChild(this.iconWrapper, this.successIcon);
+        this.renderer.appendChild(this.iconWrapper, this.copiedText);
 
-      // Use timer instead of setTimeout for better cleanup
-      timer(10).pipe(takeUntil(this.destroy$)).subscribe(() => {
-        this.renderer.removeClass(this.successIcon, 'opacity-0');
-        this.renderer.removeClass(this.copiedText, 'opacity-0');
-        this.renderer.addClass(this.successIcon, 'opacity-100');
-        this.renderer.addClass(this.copiedText, 'opacity-100');
+        // Use timer instead of setTimeout for better cleanup
+        timer(10)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe(() => {
+            this.renderer.removeClass(this.successIcon, 'opacity-0');
+            this.renderer.removeClass(this.copiedText, 'opacity-0');
+            this.renderer.addClass(this.successIcon, 'opacity-100');
+            this.renderer.addClass(this.copiedText, 'opacity-100');
+          });
       });
-    });
 
     // Reset to copy icon after 2 seconds
     timer(2000)
@@ -178,21 +195,25 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
         this.renderer.addClass(this.copiedText, 'opacity-0');
 
         // After fade completes, replace with copy icon
-        timer(200).pipe(takeUntil(this.destroy$)).subscribe(() => {
-          // Remove success elements and add copy icon
-          this.renderer.removeChild(this.iconWrapper, this.successIcon);
-          this.renderer.removeChild(this.iconWrapper, this.copiedText);
+        timer(200)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe(() => {
+            // Remove success elements and add copy icon
+            this.renderer.removeChild(this.iconWrapper, this.successIcon);
+            this.renderer.removeChild(this.iconWrapper, this.copiedText);
 
-          // Add copy icon with initial opacity 0
-          this.renderer.addClass(this.copyIcon, 'opacity-0');
-          this.renderer.appendChild(this.iconWrapper, this.copyIcon);
+            // Add copy icon with initial opacity 0
+            this.renderer.addClass(this.copyIcon, 'opacity-0');
+            this.renderer.appendChild(this.iconWrapper, this.copyIcon);
 
-          // Use timer instead of setTimeout for better cleanup
-          timer(10).pipe(takeUntil(this.destroy$)).subscribe(() => {
-            this.renderer.removeClass(this.copyIcon, 'opacity-0');
-            this.renderer.addClass(this.copyIcon, 'opacity-100');
+            // Use timer instead of setTimeout for better cleanup
+            timer(10)
+              .pipe(takeUntil(this.destroy$))
+              .subscribe(() => {
+                this.renderer.removeClass(this.copyIcon, 'opacity-0');
+                this.renderer.addClass(this.copyIcon, 'opacity-100');
+              });
           });
-        });
 
         this.cdr.markForCheck();
       });
@@ -200,7 +221,7 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     // Clean up all event listeners
-    this.eventListeners.forEach(unsubscribe => unsubscribe());
+    this.eventListeners.forEach((unsubscribe) => unsubscribe());
     this.eventListeners = [];
 
     // Complete the destroy subject to cancel all timers

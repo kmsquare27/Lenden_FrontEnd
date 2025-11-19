@@ -34,12 +34,12 @@ export class DsrFilter extends QueryModel {
 export const DSR_LIST_CONFIGS: { [key: string]: DsrListConfig } = {
   all: {
     showStatusFilter: true,
-    title: 'All DSRs',
+    title: 'All DSOs',
   },
   pending: {
     showStatusFilter: false,
     defaultStatus: KycStatus.KYC_SUBMITTED,
-    title: 'Pending DSRs',
+    title: 'Pending DSOs',
   },
   // approved: {
   //   showStatusFilter: false,

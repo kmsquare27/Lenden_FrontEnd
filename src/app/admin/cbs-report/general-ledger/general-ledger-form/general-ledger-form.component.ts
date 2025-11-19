@@ -4,12 +4,14 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import * as saveAs from 'file-saver';
 import moment from 'moment';
+import { differenceInDays, format } from 'date-fns';
 import { LazyLoadEvent } from 'primeng/api';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
 import { ErrorMessage } from '../../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { IGeneralLedger } from '../../cbs-report-response.model';
@@ -76,14 +78,21 @@ export class GeneralLedgerFormComponent implements OnInit {
   today: Date = new Date();
   window = window;
 
+  selectedStartdate: any;
+  selectedEndDate: any;
+  exportDateRangeInDays: number = 100;
+  downloadDateRangeText: string = '';
+  showDownloadConfirmModal: boolean = false;
+  reportCode: string = 'R-GENERAL-LEDGER-REPORT';
+  downloadLoading: boolean = false;
+
   constructor(
-    private activatedRoute: ActivatedRoute,
-    private router: Router,
     private alertService: AlertService,
     private commonService: CommonService,
     private cbsReportService: CbsReportService,
     private formBuilder: FormBuilder,
-    private datePipe: DatePipe
+    private datePipe: DatePipe,
+    private generateReportService: GenerateReportService
   ) {}
 
   ngOnInit(): void {
@@ -102,8 +111,8 @@ export class GeneralLedgerFormComponent implements OnInit {
     const formattedToday = this.formatDate(today);
 
     this.generalLedgerForm = this.formBuilder.group({
-      endDate: [today, [Validators.required]],
-      startDate: [today, [Validators.required]],
+      toDate: [today, [Validators.required]],
+      fromDate: [today, [Validators.required]],
       glAccountId: ['', [Validators.required]],
     });
 
@@ -118,6 +127,8 @@ export class GeneralLedgerFormComponent implements OnInit {
 
   onDateSelect($event: any, type: string) {
     const selectedDateTime = new Date($event);
+    this.selectedStartdate = this.generalLedgerForm?.value.fromDate;
+    this.selectedEndDate = this.generalLedgerForm?.value.toDate;
 
     if (!isNaN(selectedDateTime.getTime())) {
       if (type.toLowerCase() === 'start') {
@@ -125,9 +136,9 @@ export class GeneralLedgerFormComponent implements OnInit {
         this.minToDate = new Date(this.formattedStartDate); // Update minToDate
 
         // If end date is before new start date, update it
-        const endDate = this.generalLedgerForm.get('endDate').value;
-        if (endDate && endDate < selectedDateTime) {
-          this.generalLedgerForm.patchValue({ endDate: selectedDateTime });
+        const toDate = this.generalLedgerForm.get('toDate').value;
+        if (toDate && toDate < selectedDateTime) {
+          this.generalLedgerForm.patchValue({ toDate: selectedDateTime });
           this.formattedEndDate = this.formatDate(selectedDateTime);
         }
       } else if (type.toLowerCase() === 'end') {
@@ -154,25 +165,25 @@ export class GeneralLedgerFormComponent implements OnInit {
   }
 
   checkDateValidity() {
-    const startDate = this.generalLedgerForm.get('startDate').value;
-    const endDate = this.generalLedgerForm.get('endDate').value;
+    const fromDate = this.generalLedgerForm.get('fromDate').value;
+    const toDate = this.generalLedgerForm.get('toDate').value;
 
     // Reset previous errors
-    this.generalLedgerForm.get('startDate').setErrors(null);
-    this.generalLedgerForm.get('endDate').setErrors(null);
+    this.generalLedgerForm.get('fromDate').setErrors(null);
+    this.generalLedgerForm.get('toDate').setErrors(null);
 
-    if (startDate && endDate) {
+    if (fromDate && toDate) {
       // Convert to midnight for date comparison
-      const startDateTime = new Date(startDate).setHours(0, 0, 0, 0);
-      const endDateTime = new Date(endDate).setHours(0, 0, 0, 0);
+      const startDateTime = new Date(fromDate).setHours(0, 0, 0, 0);
+      const endDateTime = new Date(toDate).setHours(0, 0, 0, 0);
       const todayDateTime = new Date(this.today).setHours(0, 0, 0, 0);
 
       if (startDateTime > endDateTime) {
         this.generalLedgerForm
-          .get('startDate')
+          .get('fromDate')
           .setErrors({ greaterThanEndDate: true });
         this.generalLedgerForm
-          .get('endDate')
+          .get('toDate')
           .setErrors({ lessThanStartDate: true });
         this.alertService.showCommonAlertMessage(
           ErrorMessage.GREATER_THAN_END_DATE,
@@ -182,7 +193,7 @@ export class GeneralLedgerFormComponent implements OnInit {
 
       if (startDateTime > todayDateTime) {
         this.generalLedgerForm
-          .get('startDate')
+          .get('fromDate')
           .setErrors({ greaterThanToday: true });
         this.alertService.showCommonAlertMessage(
           ErrorMessage.START_DATE_GREATER_THAN_TODAY,
@@ -192,7 +203,7 @@ export class GeneralLedgerFormComponent implements OnInit {
 
       if (endDateTime > todayDateTime) {
         this.generalLedgerForm
-          .get('endDate')
+          .get('toDate')
           .setErrors({ greaterThanToday: true });
         this.alertService.showCommonAlertMessage(
           ErrorMessage.END_DATE_GREATER_THAN_TODAY,
@@ -206,6 +217,7 @@ export class GeneralLedgerFormComponent implements OnInit {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
   }
+
   searchGeneralLedger() {
     this.checkDateValidity();
 
@@ -214,16 +226,20 @@ export class GeneralLedgerFormComponent implements OnInit {
     }
 
     // Store the current date values to preserve them
-    const startDateValue = this.generalLedgerForm.get('startDate').value;
-    const endDateValue = this.generalLedgerForm.get('endDate').value;
+    const startDateValue = this.generalLedgerForm.get('fromDate').value;
+    const endDateValue = this.generalLedgerForm.get('toDate').value;
     const glAccountIdValue = this.generalLedgerForm.get('glAccountId').value;
 
+    // Store selected dates for later use
+    this.selectedStartdate = startDateValue;
+    this.selectedEndDate = endDateValue;
+
     this.generalLedgerForm?.patchValue({
-      startDate: this.formattedStartDate,
-      endDate: this.formattedEndDate,
+      fromDate: this.formattedStartDate,
+      toDate: this.formattedEndDate,
     });
     this.cbsReportService
-      .getGeneralLedger(this.generalLedgerForm?.value)
+      .getGeneralLedgerReport(this.generalLedgerForm?.value)
       .subscribe({
         next: (res: any) => {
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
@@ -240,8 +256,8 @@ export class GeneralLedgerFormComponent implements OnInit {
 
             // Restore the original date objects for the form controls
             this.generalLedgerForm.patchValue({
-              startDate: startDateValue,
-              endDate: endDateValue,
+              fromDate: startDateValue,
+              toDate: endDateValue,
               glAccountId: glAccountIdValue,
             });
           }
@@ -253,8 +269,8 @@ export class GeneralLedgerFormComponent implements OnInit {
         error: (err: any) => {
           // Restore the original date objects in case of error too
           this.generalLedgerForm.patchValue({
-            startDate: startDateValue,
-            endDate: endDateValue,
+            fromDate: startDateValue,
+            toDate: endDateValue,
             glAccountId: glAccountIdValue,
           });
 
@@ -266,47 +282,116 @@ export class GeneralLedgerFormComponent implements OnInit {
       });
   }
 
+  onDownloadRequest(): void {
+    // Validate date range for download
+    const { fromDate, toDate } = this.generalLedgerForm.value;
+
+    if (fromDate && toDate) {
+      const diffDays = differenceInDays(toDate, fromDate) + 1;
+
+      if (diffDays > this.exportDateRangeInDays) {
+        this.alertService.showWarningMessage(
+          `You can only download data for a maximum of ${this.exportDateRangeInDays} days at a time.`
+        );
+        return;
+      }
+
+      // Format date range text
+      this.downloadDateRangeText = `${format(
+        fromDate,
+        'dd-MM-yyyy'
+      )} to ${format(toDate, 'dd-MM-yyyy')}`;
+    } else if (!fromDate || !toDate) {
+      this.alertService.showErrorMessage(
+        'Please select both From Date and To Date for download request.'
+      );
+      return;
+    } else {
+      const today = new Date();
+      this.downloadDateRangeText = this.formatDate(today);
+    }
+
+    // Show confirmation modal
+    this.showDownloadConfirmModal = true;
+  }
+
   exportReport() {
+    this.downloadLoading = true;
     this.queryModel.pageSize = -1;
     this.checkDateValidity();
 
     if (this.generalLedgerForm?.invalid) {
+      this.downloadLoading = false;
       return;
     }
-    const formValue = { ...this.generalLedgerForm?.value };
-    if (formValue.startDate) {
-      formValue.startDate = moment(formValue.startDate).format('YYYY-MM-DD');
-    }
-    if (formValue.endDate) {
-      formValue.endDate = moment(formValue.endDate).format('YYYY-MM-DD');
-    }
-    this.cbsReportService.exportGeneralLedger(formValue).subscribe({
-      next: (res: any) => {
-        this.downloadFile(res);
-        this.queryModel.pageSize = 10;
-        if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
+
+    const formData = { ...this.generalLedgerForm.value };
+
+    const payload: any = {
+      reportCode: this.reportCode,
+      fromDate: format(formData.fromDate, 'yyyy-MM-dd'),
+      toDate: format(formData.toDate, 'yyyy-MM-dd'),
+      glAccountId: formData.glAccountId,
+    };
+
+    this.generateReportService.generateDynamicReport(payload).subscribe({
+      next: (response: any) => {
+        this.showDownloadConfirmModal = false;
+        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showSuccessMessage(response.responseMessage);
+        } else {
+          this.alertService.showErrorMessage(
+            'Failed to request download: ' + response.responseMessage
           );
         }
+        this.downloadLoading = false;
       },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+      error: (err) => {
+        this.showDownloadConfirmModal = false;
+        this.alertService.showErrorMessage(err);
+        this.downloadLoading = false;
       },
     });
+
+    // Old implementation - commented out
+    // const formValue = { ...this.generalLedgerForm?.value };
+    // if (formValue.fromDate) {
+    //   formValue.fromDate = moment(formValue.fromDate).format('YYYY-MM-DD');
+    // }
+    // if (formValue.toDate) {
+    //   formValue.toDate = moment(formValue.toDate).format('YYYY-MM-DD');
+    // }
+    // this.cbsReportService.exportGeneralLedger(formValue).subscribe({
+    //   next: (res: any) => {
+    //     this.downloadFile(res);
+    //     this.queryModel.pageSize = 10;
+    //     if (res.body.responseCode !== 'S100000') {
+    //       this.alertService.showCommonAlertMessage(
+    //         res.body.responseMessage,
+    //         res.body.responseCode
+    //       );
+    //     }
+    //   },
+    //   error: (err: any) => {
+    //     this.alertService.showCommonAlertMessage(
+    //       err.error.responseMessage,
+    //       err.error.responseCode
+    //     );
+    //   },
+    // });
   }
 
-  downloadFile(res: any) {
-    const fileName = 'General-Ledger-Report';
-    const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
-    const file = new File([blob], fileName + '.xlsx', {
-      type: 'application/vnd.ms.excel',
-    });
-    saveAs(file);
+  // downloadFile(res: any) {
+  //   const fileName = 'General-Ledger-Report';
+  //   const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
+  //   const file = new File([blob], fileName + '.xlsx', {
+  //     type: 'application/vnd.ms.excel',
+  //   });
+  //   saveAs(file);
+  // }
+
+  cancelDownload(): void {
+    this.showDownloadConfirmModal = false;
   }
 
   // Add this new method to format values based on column type

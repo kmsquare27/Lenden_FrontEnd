@@ -6,6 +6,7 @@ import { TransactionAmountChargeSlabListComponent } from './transaction-amount-c
 import { TransactionAmountChargeSlabFormComponent } from './transaction-amount-charge-slab-form/transaction-amount-charge-slab-form.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 
 @NgModule({
@@ -18,7 +19,8 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
     FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
-    TransactionAmountChargeSlabRoutingModule
+    TransactionAmountChargeSlabRoutingModule,
+    SharedModule
   ]
 })
 export class TransactionAmountChargeSlabModule { }

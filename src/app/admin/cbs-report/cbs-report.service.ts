@@ -28,6 +28,16 @@ export class CbsReportService {
     return this.http.get(api, { params });
   }
 
+  getFineractBalanceSheet(data: any): Observable<any> {
+    const params = new HttpParams().set('toDate', data.toDate);
+
+    const api = this.applicationConfigService.getEndpointFor(
+      'report/fineract/balance-sheet'
+    );
+
+    return this.http.get(api, { params });
+  }
+
   exportBalanceSheet(data: any) {
     const params = new HttpParams().set('endDate', data.endDate);
 
@@ -77,6 +87,19 @@ export class CbsReportService {
     return this.http.get(api, { params });
   }
 
+  getGeneralLedgerReport(data: any): Observable<any> {
+    const params = new HttpParams()
+      .set('toDate', data.toDate)
+      .set('glAccountId', data.glAccountId)
+      .set('fromDate', data.fromDate);
+
+    const api = this.applicationConfigService.getEndpointFor(
+      'report/fineract/general-ledger'
+    );
+
+    return this.http.get(api, { params });
+  }
+
   getIncomeStatement(data: any): Observable<any> {
     const params = new HttpParams()
       .set('endDate', data.endDate)
@@ -93,6 +116,18 @@ export class CbsReportService {
       .set('startDate', data.startDate);
 
     const api = `${this.resourceUrl}/trail-balance`;
+
+    return this.http.get(api, { params });
+  }
+
+  getTrailNewBalance(data: any): Observable<any> {
+    const params = new HttpParams()
+      .set('toDate', data.toDate)
+      .set('fromDate', data.fromDate);
+
+    const api = this.applicationConfigService.getEndpointFor(
+      'report/fineract/trial-balance'
+    );
 
     return this.http.get(api, { params });
   }
@@ -309,10 +344,15 @@ export class CbsReportService {
     const url = this.applicationConfigService.getEndpointFor(
       `report/account-statement/generate-transaction-history/${userIdentity}`
     );
-    return this.http.get<any>(`${url}?startDate=${fromDate}&endDate=${toDate}&${options}`);
+    return this.http.get<any>(
+      `${url}?startDate=${fromDate}&endDate=${toDate}&${options}`
+    );
   }
 
-  getAccountStatementSummary(userIdentity: string, query: any): Observable<any> {
+  getAccountStatementSummary(
+    userIdentity: string,
+    query: any
+  ): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     return this.http.get(
       `${this.applicationConfigService.getEndpointFor(
@@ -337,7 +377,6 @@ export class CbsReportService {
     return this.http.get(api);
   }
 
-
   getReportList(query: any): Observable<any> {
     const options: any = this.commonService.toQueryString(query) ?? '';
     const url = this.applicationConfigService.getEndpointFor(
@@ -352,7 +391,10 @@ export class CbsReportService {
    * @param fileName - Optional custom filename
    * @returns Observable containing the HTTP response with blob data
    */
-  downloadReportFile(url: string, fileName?: string): Observable<HttpResponse<Blob>> {
+  downloadReportFile(
+    url: string,
+    fileName?: string
+  ): Observable<HttpResponse<Blob>> {
     // Handle relative and absolute URLs
     const downloadUrl = url.startsWith('http')
       ? url
@@ -360,7 +402,7 @@ export class CbsReportService {
 
     return this.http.get(downloadUrl, {
       observe: 'response',
-      responseType: 'blob'
+      responseType: 'blob',
     });
   }
 }
