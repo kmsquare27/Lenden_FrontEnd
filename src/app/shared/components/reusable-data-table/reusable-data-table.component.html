@@ -401,6 +401,11 @@
               </app-remarks-display>
             </ng-container>
 
+            <!-- Status Type -->
+            <ng-container *ngIf="!hasCustomTemplate(col) && col.dataType === 'status'">
+              <app-status-badge [value]="rowData[col.field]" [config]="col.statusConfig"></app-status-badge>
+            </ng-container>
+
             <!-- Default/Other Types -->
             <span
               *ngIf="
@@ -410,7 +415,8 @@
                 col.dataType !== 'badge' &&
                 col.dataType !== 'boolean' &&
                 col.dataType !== 'date' &&
-                col.dataType !== 'long-text'
+                col.dataType !== 'long-text' &&
+                col.dataType !== 'status'
               "
             >
               {{ getFormattedValue(rowData, col) }}
