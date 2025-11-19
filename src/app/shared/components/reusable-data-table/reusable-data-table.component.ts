@@ -57,6 +57,19 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
   activeFilters: { key: string; label: string; value: any }[] = [];
   /** Backwards-compatible external filters input (optional). If provided, overrides internal chips. */
   @Input() appliedFilters?: { key: string; label?: string; value: any }[];
+  /** Raw filters object (key:value) provided by feature/query model; enables automatic chip derivation */
+  @Input() rawFilters?: Record<string, any>;
+  /** Field meta (AdvancedFilterField-like) to help derive labels, option labels, and range/date semantics */
+  @Input() filterFields?: Array<{
+    key: string;
+    label?: string;
+    type?: string;
+    options?: Array<{ label: string; value: any }>;
+    optionLabel?: string;
+    optionValue?: string;
+    rangeKeys?: { from: string; to: string };
+    numberRangeKeys?: { min: string; max: string };
+  }> = [];
 
   // Internal state
   visibleColumns: DataTableColumn[] = [];
@@ -96,6 +109,7 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
       export: false,
       import: false,
       filter: false,
+      showFilterChips: true,
       create: false,
       stripedRows: false,
       gridLines: false,
@@ -140,6 +154,9 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data'] && !this.loading) {
       this.refreshActiveFilters();
+    }
+    if (changes['rawFilters'] || changes['filterFields']) {
+      this.buildExternalFiltersFromRaw();
     }
   }
 
@@ -346,10 +363,100 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
 
   /** Filters to render (prefer external if supplied) */
   get displayFilters(): { key: string; label: string; value: any }[] {
+    // 1. Explicit appliedFilters takes precedence (legacy mode)
     if (this.appliedFilters && this.appliedFilters.length) {
       return this.appliedFilters.map((f) => ({ key: f.key, label: f.label || f.key, value: f.value }));
     }
+    // 2. Derived from rawFilters if provided
+    if (this._derivedExternalFilters.length) {
+      return this._derivedExternalFilters;
+    }
+    // 3. Fallback to internal table filters
     return this.activeFilters;
+  }
+
+  /** Determine if filter chips should be shown */
+  get shouldShowFilterChips(): boolean {
+    // If showFilterChips is explicitly set, use that value
+    if (this.config.features?.showFilterChips !== undefined) {
+      return this.config.features.showFilterChips;
+    }
+    // Default: show chips when filter feature is enabled
+    return this.config.features?.filter === true;
+  }
+
+  // Internal derived filters from rawFilters/filterFields
+  private _derivedExternalFilters: { key: string; label: string; value: any }[] = [];
+
+  /** Build derived external filters from rawFilters + filterFields meta */
+  private buildExternalFiltersFromRaw(): void {
+    this._derivedExternalFilters = [];
+    if (!this.rawFilters) return;
+
+    const raw = this.rawFilters;
+    const fieldMap = new Map<string, any>();
+    (this.filterFields || []).forEach((f) => fieldMap.set(f.key, f));
+
+    // Helper to push a chip
+    const pushChip = (key: string, label: string, value: any) => {
+      if (value === null || value === undefined) return;
+      if (typeof value === 'string' && value.trim() === '') return;
+      if (Array.isArray(value) && value.length === 0) return;
+      this._derivedExternalFilters.push({ key, label, value });
+    };
+
+    // First handle range combinations so they collapse into one chip
+    (this.filterFields || []).forEach((f) => {
+      // Date range (rangeKeys)
+      if (f.rangeKeys && raw[f.rangeKeys.from] && raw[f.rangeKeys.to]) {
+        pushChip(f.rangeKeys.from, f.label || f.key, `${raw[f.rangeKeys.from]} → ${raw[f.rangeKeys.to]}`);
+      }
+      // Number range
+      if (f.numberRangeKeys && (raw[f.numberRangeKeys.min] !== undefined || raw[f.numberRangeKeys.max] !== undefined)) {
+        const minVal = raw[f.numberRangeKeys.min];
+        const maxVal = raw[f.numberRangeKeys.max];
+        if (minVal !== undefined || maxVal !== undefined) {
+          const display = `${minVal !== undefined ? minVal : '–'} → ${maxVal !== undefined ? maxVal : '–'}`;
+          pushChip(f.numberRangeKeys.min, f.label || f.key, display);
+        }
+      }
+    });
+
+    // Handle simple keys (skip those already represented by range chips)
+    Object.keys(raw).forEach((key) => {
+      const value = raw[key];
+      // Skip if part of a handled range (from/to or min/max that were combined)
+      const isPartOfHandledRange = (this.filterFields || []).some((f) => {
+        return (
+          (f.rangeKeys &&
+            (key === f.rangeKeys.from || key === f.rangeKeys.to) &&
+            raw[f.rangeKeys.from] &&
+            raw[f.rangeKeys.to]) ||
+          (f.numberRangeKeys &&
+            (key === f.numberRangeKeys.min || key === f.numberRangeKeys.max) &&
+            (raw[f.numberRangeKeys.min] !== undefined || raw[f.numberRangeKeys.max] !== undefined))
+        );
+      });
+      if (isPartOfHandledRange) return;
+
+      const meta = fieldMap.get(key);
+      const label = meta?.label || key;
+
+      // Map select/multiselect values to labels if options provided
+      if (meta?.options && (meta.type === 'select' || meta.type === 'multiselect')) {
+        if (Array.isArray(value)) {
+          const mapped = value
+            .map((v) => meta.options.find((o: any) => o.value === v)?.label || v)
+            .filter((v) => v !== undefined && v !== null);
+          if (mapped.length) pushChip(key, label, mapped.join(', '));
+        } else {
+          const opt = meta.options.find((o: any) => o.value === value);
+          pushChip(key, label, opt?.label || value);
+        }
+      } else {
+        pushChip(key, label, value);
+      }
+    });
   }
 
   /** Remove a single filter */
