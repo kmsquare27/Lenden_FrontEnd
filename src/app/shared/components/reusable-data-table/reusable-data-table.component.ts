@@ -229,7 +229,7 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
 
     this.allColumns = this.config.columns.map((col) => ({
       sortable: false,
-      filterable: true,
+      filterable: false,
       filterType: 'text',
       showFilterMenu: false,
       freezable: true,
