@@ -232,12 +232,12 @@ export interface DataTableColumn {
   remarksEmptyText?: string;
   remarksPopoverTitle?: string;
 
-  /** Optional config for status renderer (dataType === 'status') */
+  /** Optional config for status renderer (dataType === 'status'). For boolean values, use 'true'/'false' string keys in map. */
   statusConfig?: {
     trueLabel?: string;
     falseLabel?: string;
     map?: Record<
-      string | number | boolean,
+      string | number,
       {
         label?: string;
         severity?: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' | 'primary' | 'help';
