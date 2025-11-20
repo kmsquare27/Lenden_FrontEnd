@@ -2,30 +2,28 @@ import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import moment from 'moment';
+import { Observable, throwError } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+import { FileService } from 'src/app/core/services/file.service';
 import { EMAIL_PATTERN } from 'src/app/shared/common/common.constant';
-import {
-  UsernameValidator,
-  WhiteSpaceValidator,
-} from 'src/app/shared/common/common.validations';
+import { UsernameValidator, WhiteSpaceValidator } from 'src/app/shared/common/common.validations';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 import { DropDownServiceService } from 'src/app/shared/services/drop-down-service.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
+
 import { IRoleFilter } from '../../role/role.model';
 import { RoleService } from '../../role/role.service';
 import { UserManagementService } from '../user-management.service';
 import { AdminUser } from '../user.model';
 import { TempRequestService } from './../../../core/services/temp-request.service';
-import { FileService } from 'src/app/core/services/file.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { catchError, tap } from 'rxjs/operators';
-import { Observable, throwError } from 'rxjs';
 
 @Component({
-    selector: 'app-user-form',
-    templateUrl: './user-form.component.html',
-    styleUrls: ['./user-form.component.scss'],
-    standalone: false
+  selector: 'app-user-form',
+  templateUrl: './user-form.component.html',
+  styleUrls: ['./user-form.component.scss'],
+  standalone: false,
 })
 export class UserFormComponent implements OnInit {
   roles: any[] = [];
@@ -80,18 +78,12 @@ export class UserFormComponent implements OnInit {
           this.getRoles();
           this.initializeForm();
         } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
-          );
+          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
           this.route.navigate(['/admin/users']);
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
         this.route.navigate(['/admin/users']);
       },
     });
@@ -104,25 +96,17 @@ export class UserFormComponent implements OnInit {
         if (res) {
           this.roles = res.data.data;
         } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
-          );
+          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
 
   private initializeForm() {
-    const genderOption = this.dropdownOptions.GENDER.find(
-      (option: any) => option.value === this.userData?.gender
-    );
+    const genderOption = this.dropdownOptions.GENDER.find((option: any) => option.value === this.userData?.gender);
     this.userForm = new FormGroup({
       id: new FormControl(this.userData?.id ?? null),
       userName: new FormControl(this.userData?.userName ?? '', [
@@ -141,14 +125,9 @@ export class UserFormComponent implements OnInit {
         Validators.minLength(3),
         WhiteSpaceValidator.cannotContainOnlySpace,
       ]),
-      email: new FormControl(this.userData?.email ?? null, [
-        Validators.required,
-        Validators.pattern(EMAIL_PATTERN),
-      ]),
+      email: new FormControl(this.userData?.email ?? null, [Validators.required, Validators.pattern(EMAIL_PATTERN)]),
       roleId: new FormControl(
-        this.userData?.roleList && this.userData.roleList.length > 0
-          ? this.userData.roleList[0].roleId
-          : '',
+        this.userData?.roleList && this.userData.roleList.length > 0 ? this.userData.roleList[0].roleId : '',
         [Validators.required]
       ),
       phoneNumber: new FormControl(this.userData?.phoneNumber ?? null, [
@@ -157,42 +136,29 @@ export class UserFormComponent implements OnInit {
       ]),
       // imageUrl: new FormControl(null),
       isActive: new FormControl(this.userData ? this.userData.active : true),
-      twoFactorAuthEnabled: new FormControl(
-        this.userData ? this.userData.twoFactorAuthEnabled : false
-      ),
-      dob: new FormControl(this.userData?.dob ?? null, [
-        Validators.required,
-        AgeValidatorService.validate(),
-      ]),
+      twoFactorAuthEnabled: new FormControl(this.userData ? this.userData.twoFactorAuthEnabled : false),
+      dob: new FormControl(this.userData?.dob ?? null, [Validators.required, AgeValidatorService.validate()]),
       nid: new FormControl(this.userData?.nid ?? '', [
         Validators.required,
         Validators.pattern('^[0-9]+$'),
         this.nidlengthvalidator.nidLengthValidator(),
       ]),
       gender: new FormControl(genderOption?.key || '', [Validators.required]),
-      presentAddress: new FormControl(this.userData?.presentAddress ?? '', [
-        Validators.required,
-      ]),
+      presentAddress: new FormControl(this.userData?.presentAddress ?? '', [Validators.required]),
       imageUrl: new FormControl(this.userData?.imageUrl ?? null, [
         ...(this.userData ? [] : [Validators.required]), // Required only for new users
       ]),
-      permanentAddress: new FormControl(this.userData?.permanentAddress ?? '', [
-        Validators.required,
-      ]),
+      permanentAddress: new FormControl(this.userData?.permanentAddress ?? '', [Validators.required]),
     });
 
     // Set image preview in edit mode
     if (this.userData?.imageUrl) {
-      this.imagePreview = this.commonService.getImageUrl(
-        this.userData.imageUrl
-      );
+      this.imagePreview = this.commonService.getImageUrl(this.userData.imageUrl);
     }
   }
 
   getRoleList(roleId: any[]) {
-    const matchingRoles = this.roles.filter((role: any) =>
-      roleId?.includes(role.id)
-    );
+    const matchingRoles = this.roles.filter((role: any) => roleId?.includes(role.id));
     const roleNames = matchingRoles.map((role: any) => role.name);
 
     const roleNamesString = roleNames.join(', ');
@@ -210,9 +176,7 @@ export class UserFormComponent implements OnInit {
       firstName: this.userData?.firstName,
       lastName: this.userData?.lastName,
       email: this.userData?.email,
-      roleList: this.getRoleList(
-        this.userData?.roleList.map((role: any) => role.roleId)
-      ),
+      roleList: this.getRoleList(this.userData?.roleList.map((role: any) => role.roleId)),
       phoneNumber: this.userData?.phoneNumber,
       isActive: this.userData?.active,
       twoFactorAuthEnabled: this.userData?.twoFactorAuthEnabled,
@@ -253,31 +217,20 @@ export class UserFormComponent implements OnInit {
       roleId: roleId,
       dob: moment(this.userForm?.value.dob).format('YYYY-MM-DD'),
     };
-    this.userService
-      .create(payload, this.displayData, this.remarksDetails)
-      .subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-          this.route.navigate(['/admin/users']);
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
+    this.userService.create(payload, this.displayData, this.remarksDetails).subscribe({
+      next: (res: any) => {
+        this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+        this.route.navigate(['/admin/users']);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+      },
+    });
   }
 
   editUserInfo() {
     this.loadData();
-    this.remarksDetails = this.tempRequestService.compareChanges(
-      this.previousData,
-      this.updatedData
-    );
+    this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
     const roleId = [parseInt(this.userForm?.value.roleId)];
     delete this.userForm?.value['roleId'];
     const payload = {
@@ -287,23 +240,15 @@ export class UserFormComponent implements OnInit {
       imageUrl: this.userForm?.value.imageUrl,
     };
     if (this.remarksDetails.startsWith('F')) {
-      this.userService
-        .edit(payload, this.displayData, this.remarksDetails)
-        .subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.route.navigate(['/admin/users']);
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+      this.userService.edit(payload, this.displayData, this.remarksDetails).subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.route.navigate(['/admin/users']);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        },
+      });
     } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
@@ -316,31 +261,22 @@ export class UserFormComponent implements OnInit {
         }
       }),
       catchError((error) => {
-        this.alertService.showWarningMessage(
-          `Failed to load ${dropdownType.toLowerCase()} options`,
-          'ERROR'
-        );
+        this.alertService.showWarningMessage(`Failed to load ${dropdownType.toLowerCase()} options`, 'ERROR');
         return throwError(error);
       })
     );
   }
   get dobError(): string {
-    return AgeValidatorService.getErrorMessage(
-      this.userForm?.get('dob') || null
-    );
+    return AgeValidatorService.getErrorMessage(this.userForm?.get('dob') || null);
   }
 
   onPictureFileChange(event: any): void {
-    const file =
-      event && event.files && event.files.length > 0 ? event.files[0] : null;
+    const file = event && event.files && event.files.length > 0 ? event.files[0] : null;
     if (!file) return;
     const maxSize = 5 * 1024 * 1024; // 5MB
     const allowedTypes = ['image/jpeg', 'image/png'];
     if (file.size > maxSize || !allowedTypes.includes(file.type)) {
-      this.alertService.showCommonAlertMessage(
-        'Invalid file type or size',
-        'ERROR'
-      );
+      this.alertService.showCommonAlertMessage('Invalid file type or size', 'ERROR');
       return;
     }
     this.imagePreview = '';
@@ -356,17 +292,11 @@ export class UserFormComponent implements OnInit {
           this.userForm.get('imageUrl')!.markAsTouched();
           this.imagePreview = this.commonService.getImageUrl(res.body.data);
           this.userForm.markAsDirty();
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
