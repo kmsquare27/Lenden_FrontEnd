@@ -24,9 +24,11 @@ export class IGlAccount {
   description: any;
 }
 
-export class GlAccountFilter {
-  name?: '';
-  glCode?: '';
+import { QueryModel } from 'src/app/shared/common/query.model';
+
+export class GlAccountFilter extends QueryModel {
+  name?: string | null;
+  glCode?: string | null;
 }
 
 export class GlAccountEditPayload {
@@ -34,10 +36,9 @@ export class GlAccountEditPayload {
   name?: string | null = null;
   glCode?: string | null = null;
   disabled?: boolean | null = null;
-  manualEntriesAllowed?: boolean| null = null;
+  manualEntriesAllowed?: boolean | null = null;
   type: number | null = null;
   usage: boolean | null = null;
   parentId: number | null = null;
   description: any;
 }
-

@@ -49,6 +49,14 @@ export class JournalFormComponent implements OnInit {
     });
   }
 
+  get debitsFormArray(): FormArray {
+    return this.journalForm?.get('debits') as FormArray;
+  }
+
+  get creditsFormArray(): FormArray {
+    return this.journalForm?.get('credits') as FormArray;
+  }
+
   createDebitCreditFormGroup() {
     return this.fb.group({
       glAccountId: ['', Validators.required],
@@ -109,7 +117,7 @@ export class JournalFormComponent implements OnInit {
     }
   }
 
-  onGlAccountChange(event: any) {
+  onGlAccountChange(_event: any) {
     const selectedAccountId = this.journalForm.get('glAccountId').value;
     this.selectedAccount = this.glAccountList.find((account: { id: any }) => account.id === selectedAccountId);
   }
