@@ -118,10 +118,10 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.isLoading = false;
-          if (res.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.alertService.showCommonAlertMessage(
-              res.responseMessage,
-              res.responseCode
+              res.body.responseMessage,
+              res.body.responseCode
             );
             return;
           }
@@ -228,7 +228,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   }
 
   downloadFile(res: any) {
-    const fileName = 'e-money-request-history';
+    const fileName = 'distributor-payout-requests';
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
     const file = new File([blob], fileName + '.xlsx', {
       type: 'application/vnd.ms.excel',

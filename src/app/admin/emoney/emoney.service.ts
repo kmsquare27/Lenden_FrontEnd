@@ -216,7 +216,7 @@ export class EmoneyService {
     query.pageNumber = 0;
     query.pageSize = -1;
     const options: any = this.commonService.toQueryString(query) ?? '';
-    const api = `${this.distributorEMoneyRequest}/request/list/all/export?${options}`;
+    const api = `${this.distributorEMoneyRequest}/request/list/all/payout-export?${options}`;
 
     return this.http.get(`${api}`, { responseType: 'arraybuffer' });
   }

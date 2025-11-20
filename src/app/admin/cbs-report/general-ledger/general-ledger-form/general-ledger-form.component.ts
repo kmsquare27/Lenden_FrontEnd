@@ -408,9 +408,9 @@ export class GeneralLedgerFormComponent implements OnInit {
       }
 
       // Check if the column is entry_date and should be formatted as date
-      if (columnHeader.columnName === 'entry_date') {
-        return this.formatEntryDate(value);
-      }
+      // if (columnHeader.columnName === 'entry_date') {
+      //   return this.formatEntryDate(value);
+      // }
     }
 
     // For other columns, return the value as is

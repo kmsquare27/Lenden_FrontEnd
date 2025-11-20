@@ -118,11 +118,18 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
     const payload = this.buildQueryPayload();
     this.emoneyService.queryPayoutAll(payload).subscribe({
       next: (res: any) => {
+        this.isLoading = false;
+        if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showCommonAlertMessage(
+            res.body.responseMessage,
+            res.body.responseCode
+          );
+          return;
+        }
         this.queryModel.pageNumber = res.body.data.currentPage;
         this.queryModel.pageSize = res.body.data.pageSize;
         this.totalSize = res.body.data.totalItems;
         this.requestList = [...res.body.data.data];
-        this.isLoading = false;
       },
       error: (err: any) => {
         this.isLoading = false;
@@ -225,7 +232,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   }
 
   downloadFile(res: any) {
-    const fileName = 'e-money-request-history';
+    const fileName = 'merchant-refund-requests';
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
     const file = new File([blob], fileName + '.xlsx', {
       type: 'application/vnd.ms.excel',
