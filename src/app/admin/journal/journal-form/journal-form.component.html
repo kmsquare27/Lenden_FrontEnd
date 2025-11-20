@@ -15,7 +15,7 @@
     <!-- Card Content -->
     <form [formGroup]="journalForm" class="px-3">
       <!-- Two Column Layout for Debit/Credit -->
-      <div class="grid grid-cols-1 gap-6 mb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <!-- Debit Section -->
         <div class="">
           <div class="flex items-center gap-2 mb-4">
@@ -202,7 +202,6 @@
             [maxDate]="maxDate"
             [showIcon]="true"
             [iconDisplay]="'input'"
-            dateFormat="yy-mm-dd"
             placeholder="Select date"
             styleClass="w-full"
           ></p-datepicker>
