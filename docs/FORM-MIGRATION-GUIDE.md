@@ -316,14 +316,30 @@ This guide focuses on form components with:
 
 ## Common Form Patterns
 
-### Field with Required Indicator
+### Field with Validation Messages
 
 ```html
-<div class="space-y-2">
-  <label class="block text-sm font-medium text-surface-700"> Field Name <span class="text-red-500">*</span> </label>
+<div class="flex flex-col mb-2">
+  <label class="block text-sm font-medium text-surface-700 mb-2">
+    Field Name <span class="text-red-500">*</span>
+  </label>
   <input pInputText formControlName="fieldName" placeholder="Enter value" class="w-full" />
+  <small *ngIf="form.get('fieldName')?.hasError('required') && form.get('fieldName')?.touched" class="text-red-500">
+    Field name is required
+  </small>
+  <small *ngIf="form.get('fieldName')?.hasError('minlength') && form.get('fieldName')?.touched" class="text-red-500">
+    Minimum length is {{ form.get('fieldName')?.errors?.['minlength']?.requiredLength }} characters
+  </small>
 </div>
 ```
+
+**Key Points:**
+
+- Use `flex flex-col` for consistent vertical stacking
+- Add `mb-2` spacing between label and input
+- Wrap ALL validation messages in `<div class="mt-1 min-h-[1.25rem]">`
+- The `min-h-[1.25rem]` reserves space even when no error is shown, preventing layout shifts
+- Use `mt-1` for consistent spacing from input field
 
 ### Dynamic FormArray with Add/Remove
 
@@ -377,14 +393,52 @@ onIconClick(index: number): void {
 }
 ```
 
-### Responsive Grid (Mobile Stack, Desktop Columns)
+### Responsive Grid with Proper Field Alignment
+
+**Problem:** Fields with validation messages can cause misalignment in grid layouts.
+
+**Solution:** Use `items-start` on grid containers to top-align fields.
 
 ```html
-<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-  <div>Left Column Content</div>
-  <div>Right Column Content</div>
+<!-- Grid with top alignment for fields with variable-height error messages -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:items-start">
+  <!-- Field 1: Has validation messages -->
+  <div class="flex flex-col mb-2">
+    <label class="block text-sm font-medium text-surface-700 mb-2">
+      Date of Birth <span class="text-red-500">*</span>
+    </label>
+    <p-datepicker
+      inputId="dob"
+      formControlName="dob"
+      [showIcon]="true"
+      [iconDisplay]="'input'"
+      dateFormat="yy-mm-dd"
+      placeholder="Select date"
+      styleClass="w-full"
+    />
+    <small *ngIf="form.get('dob')?.hasError('required') && form.get('dob')?.touched" class="text-red-500">
+      Date of birth is required
+    </small>
+  </div>
+</div>
+
+<!-- Field 2: Has validation messages -->
+<div class="flex flex-col mb-2">
+  <label class="block text-sm font-medium text-surface-700 mb-2">
+    NID Number <span class="text-red-500">*</span>
+  </label>
+  <input pInputText formControlName="nid" placeholder="Enter NID number" class="w-full" />
+  <small *ngIf="form.get('nid')?.hasError('required') && form.get('nid')?.touched" class="text-red-500">
+    NID number is required
+  </small>
 </div>
 ```
+
+**Key Points:**
+
+- Add `md:items-start` to grid container for top alignment on desktop
+- Use `flex flex-col` for each field to ensure consistent vertical stacking
+- The `mb-2` on label provides spacing from input
 
 **Breakpoints:**
 
@@ -428,11 +482,12 @@ trackByIndex(index: number): number {
 
 ### Component Updates
 
-- [ ] Replace `p-dropdown` with `p-select`
-- [ ] Replace `p-calendar` with `p-datepicker`
+- [ ] Replace `p-dropdown` with `p-select` (use `styleClass="w-full"` not `class`)
+- [ ] Replace `p-calendar` with `p-datepicker` (use `styleClass="w-full"` not `class`)
 - [ ] Replace button directives with `<p-button>` components
 - [ ] Update card structure to use `<p-card>` with header template
 - [ ] Add `p-divider` for visual separation (if needed)
+- [ ] Use `styleClass` attribute for PrimeNG components, `class` for native elements
 
 ### CSS Class Updates
 
@@ -447,11 +502,14 @@ trackByIndex(index: number): number {
 ### Layout & UX
 
 - [ ] Add proper spacing with `gap-*` and `space-y-*`
-- [ ] Add field labels with consistent styling
+- [ ] Add field labels with consistent styling (`text-sm font-medium text-surface-700`)
 - [ ] Add placeholders to inputs
 - [ ] Add icons to buttons
 - [ ] Ensure responsive behavior (mobile stack)
 - [ ] Add visual hierarchy (section headers, dividers)
+- [ ] Use `flex flex-col` for field containers
+- [ ] Add `md:items-start` to grid containers with validation messages
+- [ ] Use `mb-2` for label spacing
 
 ### TypeScript Updates
 
@@ -469,6 +527,8 @@ trackByIndex(index: number): number {
 - [ ] Test form validation (required fields, custom validators)
 - [ ] Test submit and cancel actions
 - [ ] Check for console errors or warnings
+- [ ] Verify fields remain horizontally aligned when validation errors appear
+- [ ] Test with multiple validation errors per field
 
 ### Module Configuration
 
@@ -626,7 +686,8 @@ trackByIndex(index: number): number {
 ✅ Better label styling with consistent font weights  
 ✅ Visual separation with dividers  
 ✅ Icons in buttons for clarity  
-✅ Proper spacing with Tailwind utilities
+✅ Proper spacing with Tailwind utilities  
+✅ Consistent validation message display
 
 ### UX Improvements
 
@@ -635,6 +696,7 @@ trackByIndex(index: number): number {
 ✅ Better responsive behavior  
 ✅ Consistent field grouping  
 ✅ Improved button placement
+✅ Fields stay aligned regardless of error states
 
 ### Technical Benefits
 
@@ -642,7 +704,57 @@ trackByIndex(index: number): number {
 ✅ Utility-first CSS (easier maintenance)  
 ✅ Better performance with trackBy  
 ✅ Cleaner, more readable templates  
-✅ Consistent design system
+✅ Consistent design system  
+✅ Predictable layout behavior with min-height containers
+
+---
+
+## Common Pitfalls & Solutions
+
+### ❌ Problem: Fields misaligned in grid layout
+
+**Cause:** Validation messages taking up different vertical space in each column
+
+**Solution:**
+
+```html
+<!-- Add md:items-start to grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:items-start">
+  <!-- Use flex flex-col for each field -->
+  <div class="flex flex-col mb-2">
+    <!-- content -->
+  </div>
+</div>
+```
+
+### ❌ Problem: PrimeNG components not full-width
+
+**Cause:** Using `class` instead of `styleClass`
+
+**Solution:**
+
+```html
+<!-- ❌ Wrong -->
+<p-select [options]="items" class="w-full"></p-select>
+
+<!-- ✅ Correct -->
+<p-select [options]="items" styleClass="w-full"></p-select>
+```
+
+### ❌ Problem: Inconsistent label spacing
+
+**Cause:** Using different spacing patterns
+
+**Solution:**
+
+```html
+<!-- Use consistent pattern -->
+<div class="flex flex-col mb-2">
+  <label class="block text-sm font-medium text-surface-700 mb-2"> Label </label>
+  <input pInputText class="w-full" />
+  <!-- errors -->
+</div>
+```
 
 ---
 
@@ -655,13 +767,32 @@ trackByIndex(index: number): number {
 
 ---
 
+## Reference Implementations
+
+### Completed Migrations
+
+1. **journal-form.component** - Basic form with FormArray pattern
+2. **user-form.component** - Complex form with comprehensive validation, section headers, multiple field types
+
+### Pattern Examples
+
+For working examples of these patterns:
+
+1. **Validation Messages:** Review `user-form.component.html` - All 10+ fields with consistent error display
+2. **Field Alignment:** See DOB and NID fields in user-form for proper grid alignment
+3. **Section Headers:** Check journal-form for debit/credit section pattern
+4. **FormArray:** Reference journal-form for add/remove line items pattern
+
+---
+
 ## Support & Questions
 
 For questions about this migration pattern:
 
-1. Review the journal-form component implementation
-2. Check the Advanced Filter component for input patterns
-3. Refer to PrimeNG v19 component documentation
-4. Test on multiple screen sizes during development
+1. Review the user-form component implementation for comprehensive examples
+2. Check the journal-form component for FormArray patterns
+3. Check the Advanced Filter component for input patterns
+4. Refer to PrimeNG v19 component documentation
+5. Test on multiple screen sizes during development
 
 **Happy Migrating! 🚀**
