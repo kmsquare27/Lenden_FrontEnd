@@ -1,14 +1,16 @@
-<p-iconfield class="w-full my-4">
-  <p-inputicon styleClass="pi pi-search text-white" />
-  <input
-    type="text"
-    pInputText
-    [(ngModel)]="searchQuery"
-    (input)="filterMenuItems()"
-    placeholder="Search menu"
-    class="w-full bg-primary-700 !text-white border-none focus:border-none focus:ring-1 focus:ring-primary-600 placeholder:text-white"
-  />
-</p-iconfield>
+<div class="my-4">
+  <p-iconfield class="w-full">
+    <p-inputicon styleClass="pi pi-search text-white" />
+    <input
+      type="text"
+      pInputText
+      [(ngModel)]="searchQuery"
+      (input)="filterMenuItems()"
+      placeholder="Search menu"
+      class="w-full bg-primary-700 !text-white border-none focus:border-none focus:ring-1 focus:ring-primary-600 placeholder:text-white"
+    />
+  </p-iconfield>
+</div>
 <div class="!h-[calc(100%-3rem)] !overflow-y-auto custom-sidebar-container pl-4">
   <app-menu [filteredMenuItems]="filteredMenuItems"></app-menu>
 </div>
