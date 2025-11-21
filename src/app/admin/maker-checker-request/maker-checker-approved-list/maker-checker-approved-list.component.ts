@@ -293,6 +293,9 @@ export class MakerCheckerApprovedListComponent implements OnInit, OnDestroy {
   onAdvancedFilterReset(): void {
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
     this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
   }
 
@@ -304,9 +307,12 @@ export class MakerCheckerApprovedListComponent implements OnInit, OnDestroy {
   }
 
   onClearAllFilters(): void {
-    this.appliedFilters = [];
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
-    this.getList();
+    this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
+    // Note: getList() will be called automatically by lazy load event from table.clear()
   }
 
   private clearFilterFromQuery(key: string): void {

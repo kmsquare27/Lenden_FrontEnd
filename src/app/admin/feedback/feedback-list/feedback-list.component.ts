@@ -1,6 +1,9 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { AdvancedFilterField, AdvancedFilterApplyEvent } from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import {
+  AdvancedFilterField,
+  AdvancedFilterApplyEvent,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
 import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
 import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -8,10 +11,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { FeedbackService } from '../feedback.service';
 import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
-import {
-  DialogService,
-  DynamicDialogRef,
-} from 'primeng/dynamicdialog';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { FeedbackDetailsComponent } from '../feedback-details/feedback-details.component';
 import { QueryModel } from 'src/app/shared/common/query.model';
 
@@ -22,11 +22,11 @@ export class IFeedbackFilter extends QueryModel {
 }
 
 @Component({
-    selector: 'app-feedback-list',
-    templateUrl: './feedback-list.component.html',
-    styleUrls: ['./feedback-list.component.scss'],
-    providers: [DialogService, DynamicDialogRef],
-    standalone: false
+  selector: 'app-feedback-list',
+  templateUrl: './feedback-list.component.html',
+  styleUrls: ['./feedback-list.component.scss'],
+  providers: [DialogService, DynamicDialogRef],
+  standalone: false,
 })
 export class FeedbackListComponent implements OnInit, OnDestroy {
   @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
@@ -76,7 +76,7 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
           field: 'rowIndex',
           header: 'SL',
           width: '80px',
-          filterable: false
+          filterable: false,
         },
         {
           field: 'userIdentity',
@@ -86,13 +86,13 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
           truncate: true,
           truncateLength: 30,
           copyable: true,
-          tooltipPosition: 'top'
+          tooltipPosition: 'top',
         },
         {
           field: 'improveArea',
           header: 'Service/Area',
           minWidth: '150px',
-          filterable: false
+          filterable: false,
         },
         {
           field: 'details',
@@ -101,7 +101,7 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
           filterable: false,
           truncate: true,
           truncateLength: 50,
-          tooltipPosition: 'top'
+          tooltipPosition: 'top',
         },
         {
           field: 'submitDate',
@@ -109,14 +109,14 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
           minWidth: '180px',
           dataType: 'date',
           dateDisplayMode: 'date-time',
-          filterable: false
+          filterable: false,
         },
         {
           field: 'rating',
           header: 'Rating',
           width: '150px',
-          filterable: false
-        }
+          filterable: false,
+        },
       ],
       features: {
         pagination: true,
@@ -132,27 +132,28 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
         create: false,
         stripedRows: false,
         gridLines: false,
-        rowHover: true
+        rowHover: true,
       },
       pagination: {
         rows: 10,
         rowsPerPageOptions: [10, 20, 30, 50, 100],
         showCurrentPageReport: true,
-        currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries'
+        currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries',
       },
       dataKey: 'id',
       lazy: true,
       emptyMessage: 'No feedbacks found.',
       card: {
         enabled: true,
-        title: `${this.userType ? this.userType.charAt(0).toUpperCase() + this.userType.slice(1) : ''} Feedback`
-      }
+        title: `${this.userType ? this.userType.charAt(0).toUpperCase() + this.userType.slice(1) : ''} Feedback`,
+      },
     };
   }
 
   protected getList() {
     this.loading = true;
-    this.feedbackService.query(this.userType, this.queryModel)
+    this.feedbackService
+      .query(this.userType, this.queryModel)
       .pipe(takeUntil(this.$unsubscribe))
       .subscribe({
         next: (res: any) => {
@@ -163,13 +164,10 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
             // Add row index
             this.feedbackList = res.body.data.data.map((item: any, index: number) => ({
               ...item,
-              rowIndex: (this.queryModel.pageNumber * this.queryModel.pageSize) + index + 1
+              rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
             }));
           } else {
-            this.alertService.showAlertMessage(
-              res.body.responseCode,
-              res.body.responseMessage
-            );
+            this.alertService.showAlertMessage(res.body.responseCode, res.body.responseMessage);
           }
           this.loading = false;
         },
@@ -219,20 +217,25 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
   toggleAdvancedFilter(event: any) {
     if (this.advancedFilterFields.length === 0) {
       this.advancedFilterFields = [
-        { key: 'rating', label: 'Rating', type: 'select', options: [
-          { label: '1 Star', value: 1 },
-          { label: '2 Stars', value: 2 },
-          { label: '3 Stars', value: 3 },
-          { label: '4 Stars', value: 4 },
-          { label: '5 Stars', value: 5 }
-        ]},
+        {
+          key: 'rating',
+          label: 'Rating',
+          type: 'select',
+          options: [
+            { label: '1 Star', value: 1 },
+            { label: '2 Stars', value: 2 },
+            { label: '3 Stars', value: 3 },
+            { label: '4 Stars', value: 4 },
+            { label: '5 Stars', value: 5 },
+          ],
+        },
         { key: 'fromDate', label: 'From Date', type: 'date' },
-        { key: 'toDate', label: 'To Date', type: 'date' }
+        { key: 'toDate', label: 'To Date', type: 'date' },
       ];
       this.initialFilterValues = {
         rating: this.queryModel.rating || null,
         fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
-        toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null
+        toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null,
       };
     }
     this.advancedFilter?.toggle(event);
@@ -251,6 +254,9 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
 
   onAdvancedFilterReset() {
     this.queryModel = new IFeedbackFilter(0, 10);
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
   }
 }

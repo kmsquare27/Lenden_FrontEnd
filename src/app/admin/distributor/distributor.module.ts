@@ -5,13 +5,9 @@ import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DialogService } from 'primeng/dynamicdialog';
-import { ImageModule } from 'primeng/image';
-import { KeyFilterModule } from 'primeng/keyfilter';
-import { TableModule } from 'primeng/table';
-import { TextareaModule } from 'primeng/textarea';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
 import { AllDistributorComponent } from './all-distributor/all-distributor.component';
+// import { ApprovedDistributorComponent } from './approved-distributor/approved-distributor.component';
 import { CreateEMoneyRequestComponent } from './create-e-money-request/create-e-money-request.component';
 import { CreatePayoutRequestComponent } from './create-payout-request/create-payout-request.component';
 import { DistributorDetailsComponent } from './distributor-details/distributor-details.component';
@@ -27,7 +23,6 @@ import { PayoutAllRequestListComponent } from './payout-all-request-list/payout-
 import { PayoutDetailsComponent } from './payout-details/payout-details.component';
 import { PendingDistributorComponent } from './pending-distributor/pending-distributor.component';
 import { DistributorListBaseComponent } from './shared/distributor-list-base/distributor-list-base.component';
-// import { ApprovedDistributorComponent } from './approved-distributor/approved-distributor.component';
 import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
@@ -58,13 +53,8 @@ import { SharedModule } from '../../shared/shared.module';
     DialogModule,
     DistributorRoutingModule,
     FormsModule,
-    ImageModule,
-    KeyFilterModule,
     ReactiveFormsModule,
     SharedModule,
-    TableModule,
-    TextareaModule,
-    UIComponentModule,
   ],
   providers: [ConfirmationService, DialogService],
 })

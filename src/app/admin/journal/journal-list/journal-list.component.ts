@@ -41,6 +41,8 @@ export class JournalListComponent implements OnInit, OnDestroy {
 
   maxToDate: any = new Date();
   reportedDate: any;
+  // Applied filters for data table chips
+  appliedFilters: { key: string; label: string; value: any }[] = [];
   // Removed legacy reportDate (was causing key mismatch with advanced filter)
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
@@ -257,8 +259,11 @@ export class JournalListComponent implements OnInit, OnDestroy {
 
       case 'clearFilters':
         this.queryModel = new JournalFilter(0, 10);
-        this.onAdvancedFilterReset();
-        this.getJournalList();
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getJournalList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -350,9 +355,9 @@ export class JournalListComponent implements OnInit, OnDestroy {
    */
   onAdvancedFilterReset() {
     this.queryModel = new JournalFilter(0, 10);
-    // Clear chips inside advanced filter
+    this.appliedFilters = [];
     if (this.advancedFilter) {
-      this.advancedFilter.onReset();
+      this.advancedFilter.resetFilters();
     }
     this.getJournalList();
   }

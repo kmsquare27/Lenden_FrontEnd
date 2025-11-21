@@ -35,6 +35,7 @@ export class PendingCounterListComponent implements OnInit, OnDestroy {
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
   $unsubscribe = new Subject<void>();
 
   // Dialog states
@@ -238,8 +239,11 @@ export class PendingCounterListComponent implements OnInit, OnDestroy {
 
       case 'clearFilters':
         this.queryModel = new ICounterFilter(0, 10);
-        this.onAdvancedFilterReset();
-        this.getList();
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -252,6 +256,7 @@ export class PendingCounterListComponent implements OnInit, OnDestroy {
           key: 'fromDate',
           label: 'Date Range',
           type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
         },
       ];
       this.initialFilterValues = {
@@ -285,6 +290,10 @@ export class PendingCounterListComponent implements OnInit, OnDestroy {
   onAdvancedFilterReset(): void {
     this.queryModel = new ICounterFilter(0, 10);
     this.initialFilterValues = {};
+    this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
   }
 

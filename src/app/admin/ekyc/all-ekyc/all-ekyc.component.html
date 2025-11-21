@@ -16,11 +16,17 @@
   [fields]="advancedFilterFields"
   [initialValues]="initialFilterValues"
   (apply)="onAdvancedFilterApply($event)"
-  (reset)="onAdvancedFilterReset()"
+  (filterReset)="onAdvancedFilterReset()"
 ></app-advanced-filter>
 
-<p-dialog [(visible)]="displayDetailsDialog" [style]="{ width: '90%', maxWidth: '900px' }" [modal]="true"
-  [draggable]="false" [resizable]="false" header="eKYC Verification Details">
+<p-dialog
+  [(visible)]="displayDetailsDialog"
+  [style]="{ width: '90%', maxWidth: '900px' }"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  header="eKYC Verification Details"
+>
   <div class="verification-details">
     <h3>Ekyc Data Matching Statistics</h3>
 
@@ -38,30 +44,22 @@
         </thead>
         <tbody>
           <tr *ngFor="let item of selectedEkyc?.data">
-            <td>{{ item.label || "--" }}</td>
-            <td>{{ item.ocrValue || "--" }}</td>
-            <td>{{ item.ecValue || "--" }}</td>
-            <td>{{ item.matchingScore ?? "--" }}</td>
-            <td>{{ item.referenceScore ?? "--" }}</td>
+            <td>{{ item.label || '--' }}</td>
+            <td>{{ item.ocrValue || '--' }}</td>
+            <td>{{ item.ecValue || '--' }}</td>
+            <td>{{ item.matchingScore ?? '--' }}</td>
+            <td>{{ item.referenceScore ?? '--' }}</td>
             <td class="position-relative">
-              <span [ngClass]="{
+              <span
+                [ngClass]="{
                   'badge rounded-pill fs-6 d-inline-block text-truncate shadow-sm': true,
                   'bg-blue-100 text-blue-800': item.status === null || item.status === undefined,
                   'bg-green-100 text-green-800': item.status === true,
-                  'bg-red-100 text-red-800': item.status === false
-                }" style="
-                  min-width: 70px;
-                  max-width: 100%;
-                  padding: 8px 16px;
-                  transition: all 0.2s ease;
-                ">
-                {{
-                item.status === null || item.status === undefined
-                ? "Pending"
-                : item.status
-                ? "Pass"
-                : "Fail"
-                }}
+                  'bg-red-100 text-red-800': item.status === false,
+                }"
+                style="min-width: 70px; max-width: 100%; padding: 8px 16px; transition: all 0.2s ease"
+              >
+                {{ item.status === null || item.status === undefined ? 'Pending' : item.status ? 'Pass' : 'Fail' }}
               </span>
             </td>
           </tr>
@@ -71,7 +69,13 @@
   </div>
 
   <ng-template pTemplate="footer">
-    <button pButton pRipple label="Close" icon="pi pi-times" class="p-button-text"
-      (click)="displayDetailsDialog = false"></button>
+    <button
+      pButton
+      pRipple
+      label="Close"
+      icon="pi pi-times"
+      class="p-button-text"
+      (click)="displayDetailsDialog = false"
+    ></button>
   </ng-template>
 </p-dialog>

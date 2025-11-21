@@ -35,6 +35,7 @@ export class GlAccountListComponent implements OnInit, OnDestroy {
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
   $unsubscribe = new Subject<void>();
 
   // Description modal
@@ -272,8 +273,11 @@ export class GlAccountListComponent implements OnInit, OnDestroy {
 
       case 'clearFilters':
         this.queryModel = new GlAccountFilter(0, 10);
-        this.onAdvancedFilterReset();
-        this.getGlAccountList();
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getGlAccountList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -315,8 +319,9 @@ export class GlAccountListComponent implements OnInit, OnDestroy {
 
   onAdvancedFilterReset() {
     this.queryModel = new GlAccountFilter(0, 10);
+    this.appliedFilters = [];
     if (this.advancedFilter) {
-      this.advancedFilter.onReset();
+      this.advancedFilter.resetFilters();
     }
     this.getGlAccountList();
   }

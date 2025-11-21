@@ -26,10 +26,10 @@ interface EkycDetails {
 }
 
 @Component({
-    selector: 'app-all-ekyc',
-    templateUrl: './all-ekyc.component.html',
-    styleUrls: ['./all-ekyc.component.scss'],
-    standalone: false
+  selector: 'app-all-ekyc',
+  templateUrl: './all-ekyc.component.html',
+  styleUrls: ['./all-ekyc.component.scss'],
+  standalone: false,
 })
 export class AllEkycComponent implements OnInit, OnDestroy {
   @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
@@ -54,7 +54,7 @@ export class AllEkycComponent implements OnInit, OnDestroy {
   statusOptions = [
     { label: 'PENDING', value: 'PENDING' },
     { label: 'FAILED', value: 'FAILED' },
-    { label: 'SUCCESS', value: 'SUCCESS' }
+    { label: 'SUCCESS', value: 'SUCCESS' },
   ];
 
   constructor(
@@ -239,9 +239,12 @@ export class AllEkycComponent implements OnInit, OnDestroy {
         break;
 
       case 'clearFilters':
-        this.appliedFilters = [];
         this.queryModel = new KycFilter(0, 10);
-        this.getList();
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -332,24 +335,21 @@ export class AllEkycComponent implements OnInit, OnDestroy {
   onAdvancedFilterReset(): void {
     this.queryModel = new KycFilter(0, 10);
     this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
   }
 
-
   showDetailsDialog(ekyc: IEkycStatResponse): void {
     if (!ekyc.verificationId) {
-      this.alertService.showErrorMessage(
-        'Missing required data for viewing details'
-      );
+      this.alertService.showErrorMessage('Missing required data for viewing details');
       return;
     }
 
     this.selectedEkyc = ekyc;
     this.ekycService
-      .getKycScoreMatchingDetails(
-        ekyc.verificationId,
-        ekyc.scoreConfigId || null
-      )
+      .getKycScoreMatchingDetails(ekyc.verificationId, ekyc.scoreConfigId || null)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (details: EkycDetails) => this.handleDetailsResponse(details),

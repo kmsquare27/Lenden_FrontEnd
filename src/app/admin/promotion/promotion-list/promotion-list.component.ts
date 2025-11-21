@@ -14,10 +14,10 @@ import { IPromotionBanner, PromotionBannerFilter, linkedFeatureResponse } from '
 import { PromotionService } from '../promotion.service';
 
 @Component({
-    selector: 'app-promotion-list',
-    templateUrl: './promotion-list.component.html',
-    styleUrls: ['./promotion-list.component.scss'],
-    standalone: false
+  selector: 'app-promotion-list',
+  templateUrl: './promotion-list.component.html',
+  styleUrls: ['./promotion-list.component.scss'],
+  standalone: false,
 })
 export class PromotionListComponent implements OnInit, OnDestroy {
   @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
@@ -99,8 +99,8 @@ export class PromotionListComponent implements OnInit, OnDestroy {
           filterable: false,
           dataType: 'badge',
           badgeSeverityMap: {
-            'Active': 'success',
-            'Inactive': 'danger',
+            Active: 'success',
+            Inactive: 'danger',
           },
         },
         {
@@ -162,7 +162,6 @@ export class PromotionListComponent implements OnInit, OnDestroy {
       },
     };
   }
-
 
   fetchBankList() {
     this.loading = true;
@@ -231,9 +230,12 @@ export class PromotionListComponent implements OnInit, OnDestroy {
         break;
 
       case 'clearFilters':
-        this.appliedFilters = [];
         this.queryModel = new PromotionBannerFilter(0, 10);
-        this.fetchBankList();
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: fetchBankList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -314,6 +316,9 @@ export class PromotionListComponent implements OnInit, OnDestroy {
   onAdvancedFilterReset(): void {
     this.queryModel = new PromotionBannerFilter(0, 10);
     this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.fetchBankList();
   }
 
@@ -328,7 +333,9 @@ export class PromotionListComponent implements OnInit, OnDestroy {
   getDropDowns() {
     forkJoin({
       scheduleTypeResponse: this.promotionService.getScheduleTypeList().pipe(catchError((error) => of(error))),
-      linkedFeatureResponse: this.promotionService.getlinkedFeatureTypeDropDown().pipe(catchError((error) => of(error))),
+      linkedFeatureResponse: this.promotionService
+        .getlinkedFeatureTypeDropDown()
+        .pipe(catchError((error) => of(error))),
     })
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
@@ -349,6 +356,8 @@ export class PromotionListComponent implements OnInit, OnDestroy {
   }
 
   getScheduleTypeName(data: any) {
-    return this.schedulingDropdown?.find((value: any) => value.scheduleTypeCode === data)?.scheduleTypeName ?? 'Unknown';
+    return (
+      this.schedulingDropdown?.find((value: any) => value.scheduleTypeCode === data)?.scheduleTypeName ?? 'Unknown'
+    );
   }
 }
