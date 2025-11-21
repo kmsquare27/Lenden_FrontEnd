@@ -2,7 +2,6 @@ import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { jwtDecode } from 'jwt-decode';
 import { MessageService } from 'primeng/api';
 import { finalize, Observable } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -61,23 +60,15 @@ export class RoleFormComponent implements OnInit {
 
   ngOnInit(): void {
     const roleId = this.activatedRoute.snapshot.params['id'] || null;
-    let decoded: any;
 
-    const token = sessionStorage.getItem('authtoken');
-    if (token) {
-      try {
-        decoded = jwtDecode<any>(token);
-      } catch (err) {
-        console.error('Invalid token', err);
-      }
-    }
-    // console.log(roleId);
+    // Set edit mode first to prevent title flickering
     if (roleId !== null) {
-      this.getDetails(decoded.userRole[0]);
       this.isEditMode = true;
+      this.getDetails(roleId);
+      this.loadMenuPermissions(roleId);
+    } else {
+      this.loadAllMenus();
     }
-
-    this.loadAllMenus();
   }
   // loadMenuPermissions(roleId: string): void {
   //   this.dynamicMenuService.menuByRole(roleId).subscribe({
@@ -141,7 +132,10 @@ export class RoleFormComponent implements OnInit {
 
         this.updateForm(this.role as any);
       },
-      error: () => {},
+      error: (err) => {
+        console.error('Error loading role details:', err);
+        this.alertService.showCommonAlertMessage('Failed to load role details. Please try again later.', 'E100000');
+      },
     });
   }
 
@@ -193,6 +187,7 @@ export class RoleFormComponent implements OnInit {
           subMenu.deletePermission !== originalSubMenu?.deletePermission;
 
         if (hasChanges) {
+          // eslint-disable-next-line @typescript-eslint/no-unused-vars
           const { roleId, ...filteredSubMenu } = subMenu;
           permissions.push({
             ...filteredSubMenu,
@@ -220,7 +215,6 @@ export class RoleFormComponent implements OnInit {
       ...role,
       menuPermissions,
     };
-    console.log(payload);
 
     if (this.isEditMode) {
       this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
@@ -277,7 +271,14 @@ export class RoleFormComponent implements OnInit {
 
   protected updateForm(role: IRole): void {
     this.role = role;
-    this.resetForm(this.editForm, role);
+    // Map API response 'name' to form field 'roleName'
+    const formData = {
+      ...role,
+      roleName: role.name || role.roleName,
+    };
+    this.resetForm(this.editForm, formData);
+    // Disable roleName field in edit mode
+    this.editForm.get('roleName')?.disable();
   }
 
   previousState(): void {
