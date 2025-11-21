@@ -250,17 +250,8 @@ export class RoleListComponent implements OnInit, OnDestroy {
     this.queryModel.status = f['status'] ?? null;
 
     // Format dates if provided
-    if (f['fromDate']) {
-      this.queryModel.fromDate = this.commonService.getUTCDate(new Date(f['fromDate'])).toISOString().split('T')[0];
-    } else {
-      this.queryModel.fromDate = null;
-    }
-
-    if (f['toDate']) {
-      this.queryModel.toDate = this.commonService.getUTCDate(new Date(f['toDate'])).toISOString().split('T')[0];
-    } else {
-      this.queryModel.toDate = null;
-    }
+    this.queryModel.fromDate = f['fromDate'] ? this.commonService.formatDate(new Date(f['fromDate'])) : null;
+    this.queryModel.toDate = f['toDate'] ? this.commonService.formatDate(new Date(f['toDate'])) : null;
 
     this.queryModel.pageNumber = 0;
     this.loadRoles();

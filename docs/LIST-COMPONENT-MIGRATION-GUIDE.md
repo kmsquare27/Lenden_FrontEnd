@@ -84,6 +84,69 @@ export class RoleListComponent implements OnInit, OnDestroy {
 - More explicit and easier to understand
 - No inheritance complexity
 
+### 3. **Date Formatting Standard**
+
+All list components MUST use `date-fns` for any date manipulation or formatting.
+
+| Requirement                  | Implementation                                                  |
+| ---------------------------- | --------------------------------------------------------------- |
+| Format simple date           | `format(date, 'yyyy-MM-dd')`                                    |
+| Format date-time for display | `format(date, 'dd MMM yyyy, HH:mm')` (adjust pattern as needed) |
+| Start of day (filter from)   | `startOfDay(date)`                                              |
+| End of day (filter to)       | `endOfDay(date)`                                                |
+| ISO date (date only)         | `formatISO(date, { representation: 'date' })`                   |
+| ISO datetime                 | `formatISO(date)`                                               |
+
+Centralize formatting via helper methods in `CommonService` (`formatDate`, `formatDateToISO`) instead of scattering logic.
+
+#### Migration Rules
+
+1. Replace all `new Date(x).toISOString().split('T')[0]` with `format(new Date(x), 'yyyy-MM-dd')`.
+2. Replace remaining `moment(...).format('YYYY-MM-DD')` with `format(new Date(...), 'yyyy-MM-dd')`.
+3. When building range queries use:
+   ```typescript
+   fromDate = from ? format(startOfDay(from), 'yyyy-MM-dd') : null;
+   toDate = to ? format(endOfDay(to), 'yyyy-MM-dd') : null;
+   ```
+4. Do NOT manually pad values (e.g., `getUTCDate().getMonth()+1`); rely on `date-fns` patterns.
+5. For performance, avoid creating multiple Date objects; reuse parsed date where possible.
+
+#### Example (Before → After)
+
+```typescript
+// BEFORE
+this.queryModel.fromDate = this.commonService.getUTCDate(new Date(f['fromDate'])).toISOString().split('T')[0];
+
+// AFTER
+this.queryModel.fromDate = f['fromDate'] ? this.commonService.formatDate(new Date(f['fromDate'])) : null;
+```
+
+#### Shared Utility (Recommended)
+
+```typescript
+// common.service.ts
+formatDate(date: Date): string {
+  return date ? format(date, 'yyyy-MM-dd') : '';
+}
+
+formatDateRange(from?: Date | null, to?: Date | null) {
+  return {
+    fromDate: from ? format(startOfDay(from), 'yyyy-MM-dd') : null,
+    toDate: to ? format(endOfDay(to), 'yyyy-MM-dd') : null,
+  };
+}
+```
+
+#### Rationale
+
+- Ensures consistency across 30+ list and form components
+- Removes legacy `moment` dependency gradually
+- Eliminates brittle string splitting of ISO timestamps
+- Improves readability and testability
+- Aligns with tree-shakeable modern date library (smaller bundle than moment)
+
+> NOTE: Existing legacy code using `moment` can be phased out incrementally; new or migrated components must follow this standard immediately.
+
 ---
 
 ## Migration Checklist
@@ -1515,6 +1578,7 @@ this.service.getData()
 ✅ **Add `rangeKeys` to all `dateRange` filter fields**  
 ✅ **Don't call `getList()` in `clearFilters` case** (lazyLoad will trigger it)  
 ✅ **Bind `(appliedFiltersChange)="appliedFilters = $event"` in template**
+✅ **Use `date-fns` for ALL date formatting** (`format`, `formatISO`, `startOfDay`, `endOfDay`) – avoid manual `toISOString().split('T')` and remove `moment` usage in new code
 
 ---
 
@@ -1526,6 +1590,8 @@ this.service.getData()
 - [Tailwind CSS Documentation](https://tailwindcss.com/docs)
 - Project Documentation: `docs/FILTER-CHIPS-INTEGRATION.md`
 - Project Documentation: `docs/FORM-MIGRATION-GUIDE.md`
+- Project Documentation: `docs/BUTTON-SIZE-CONSISTENCY.md`
+- Project Documentation: `docs/PRIMENG_V19_THEME_TOKENS_GUIDE.md`
 
 ---
 

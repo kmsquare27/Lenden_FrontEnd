@@ -121,6 +121,37 @@ body {
   overflow-x: auto;
 }
 
+// DatePicker button sizing consistency
+// PrimeNG v19 datepicker internal buttons (navigator, time picker) don't inherit size="small"
+// Must be explicitly sized to match our 2rem (32px) small button standard
+.p-datepicker {
+  // Navigation buttons (prev/next month/year)
+  .p-datepicker-header {
+    button {
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+  }
+
+  // Time picker buttons (AM/PM, hour/minute increment/decrement)
+  .p-datepicker-time-picker {
+    button {
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+  }
+}
+
+// Dialog close button sizing consistency
+.p-dialog {
+  .p-dialog-header {
+    .p-dialog-header-close {
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+  }
+}
+
 input[readonly] {
   @apply bg-surface-100;
 }

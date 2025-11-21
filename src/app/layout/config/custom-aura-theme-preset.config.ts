@@ -1,5 +1,5 @@
 // custom-aura-theme-preset.config.ts
-import { definePreset, palette } from '@primeng/themes';
+import { definePreset } from '@primeng/themes';
 import Aura from '@primeng/themes/aura';
 
 // Custom preset extending Aura with specific customizations
