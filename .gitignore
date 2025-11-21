@@ -48,5 +48,6 @@ Thumbs.db
 .github/
 .angular/
 
-# change log
+# Project specific
 change.md
+yarn.lock
