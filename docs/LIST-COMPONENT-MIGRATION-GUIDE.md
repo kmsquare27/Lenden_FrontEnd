@@ -1163,6 +1163,171 @@ actions: [
 ];
 ```
 
+### 5. **Confirmation Dialogs**
+
+The project uses a wrapper service for PrimeNG's ConfirmationService with guaranteed global defaults.
+
+#### Service Setup
+
+```typescript
+// confirmation-dialog.service.ts
+@Injectable()
+export class ConfirmationDialogService {
+  private confirmationService = inject(ConfirmationService);
+
+  private readonly GLOBAL_DEFAULTS = {
+    icon: 'pi pi-exclamation-triangle',
+    defaultFocus: 'reject',
+    acceptButtonProps: {
+      label: 'Yes',
+      severity: 'primary',
+      size: 'small',
+    },
+    rejectButtonProps: {
+      label: 'No',
+      severity: 'danger',
+      outlined: true,
+      size: 'small',
+    },
+  };
+
+  confirm(options: any = {}): void {
+    const mergedOptions = {
+      ...this.GLOBAL_DEFAULTS,
+      ...options,
+      acceptButtonProps: {
+        ...this.GLOBAL_DEFAULTS.acceptButtonProps,
+        ...(options.acceptButtonProps || {}),
+      },
+      rejectButtonProps: {
+        ...this.GLOBAL_DEFAULTS.rejectButtonProps,
+        ...(options.rejectButtonProps || {}),
+      },
+    };
+
+    this.confirmationService.confirm(mergedOptions);
+  }
+}
+```
+
+#### Usage in Components
+
+```typescript
+// 1. Inject the service
+constructor(
+  private confirmationDialogService: ConfirmationDialogService
+) {}
+
+// 2. Use in delete/action methods
+deleteItem(id: number): void {
+  this.confirmationDialogService.confirm({
+    message: 'Are you sure you want to delete this item?',
+    header: 'Delete Confirmation',
+    accept: () => {
+      this.service.delete(id)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res: any) => {
+            if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+              this.alertService.showSuccess('Item deleted successfully');
+              this.loadData();
+            }
+          },
+        });
+    },
+  });
+}
+
+// 3. Custom button styles (optional)
+sendResetEmail(id: number): void {
+  this.confirmationDialogService.confirm({
+    message: 'Send password reset email to this user?',
+    header: 'Send Reset Email',
+    acceptButtonProps: {
+      label: 'Send',
+      icon: 'pi pi-send',
+    },
+    accept: () => {
+      this.userService.sendResetEmail(id)
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
+          next: (res: any) => {
+            this.alertService.showSuccess('Email sent');
+          },
+        });
+    },
+  });
+}
+```
+
+#### Template Setup (Per Component)
+
+Add the `<p-confirmDialog />` component to **each template** where confirmation dialogs are needed:
+
+```html
+<!-- role-list.component.html -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="roles"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
+
+<app-advanced-filter
+  #advancedFilter
+  [fields]="advancedFilterFields"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+>
+</app-advanced-filter>
+
+<!-- Add confirmation dialog component -->
+<p-confirmDialog />
+```
+
+**Important**: Unlike `<p-toast />` which is placed once in `app.component.html`, the `<p-confirmDialog />` must be added to **every component template** that uses confirmation dialogs.
+
+#### Module Configuration (Per Feature Module)
+
+Add `ConfirmationDialogService` to the **providers** array of each feature module that uses confirmation dialogs:
+
+```typescript
+// role.module.ts (example)
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { ConfirmationDialogService } from 'src/app/shared/services/confirmation-dialog.service';
+
+import { RoleRoutingModule } from './role-routing.module';
+import { RoleListComponent } from './role-list/role-list.component';
+
+@NgModule({
+  declarations: [RoleListComponent],
+  imports: [
+    CommonModule,
+    RoleRoutingModule,
+    ConfirmDialogModule, // Import PrimeNG module
+  ],
+  providers: [
+    ConfirmationDialogService, // Custom wrapper service
+  ],
+})
+export class RoleModule {}
+```
+
+**Note**: `ConfirmationService` (PrimeNG's base service) should already be provided globally in `app.module.ts`. You only need to add `ConfirmationDialogService` to feature module providers.
+
+#### Key Benefits
+
+- ✅ **Consistent UI**: All dialogs have same button sizes (small) and styling
+- ✅ **Safe Defaults**: Focus on reject button to prevent accidental confirmations
+- ✅ **Easy Customization**: Override any property while keeping defaults
+- ✅ **No Boilerplate**: No need to repeat button configuration in every dialog
+- ✅ **Type Safety**: TypeScript support with proper interfaces
+
 ---
 
 ## Before & After Examples
