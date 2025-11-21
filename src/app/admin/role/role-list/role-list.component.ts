@@ -200,8 +200,10 @@ export class RoleListComponent implements OnInit, OnDestroy {
 
       case 'clearFilters':
         this.queryModel = new IRoleFilter(0, 10);
-        this.onAdvancedFilterReset();
-        this.loadRoles();
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: loadRoles() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -228,6 +230,7 @@ export class RoleListComponent implements OnInit, OnDestroy {
           key: 'fromDate',
           label: 'Date Range',
           type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
         },
       ];
 
@@ -266,7 +269,7 @@ export class RoleListComponent implements OnInit, OnDestroy {
   onAdvancedFilterReset(): void {
     this.queryModel = new IRoleFilter(0, 10);
     if (this.advancedFilter) {
-      this.advancedFilter.onReset();
+      this.advancedFilter.resetFilters();
     }
     this.loadRoles();
   }

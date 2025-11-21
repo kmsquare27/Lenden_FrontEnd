@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  OnInit,
+} from '@angular/core';
 import { format } from 'date-fns';
 import { Popover } from 'primeng/popover';
 
@@ -13,6 +22,8 @@ import { AdvancedFilterField, AdvancedFilterApplyEvent } from './advanced-filter
 })
 export class AdvancedFilterComponent implements OnInit {
   @ViewChild(Popover) popover!: Popover;
+
+  constructor(private cdr: ChangeDetectorRef) {}
 
   /** Field definitions */
   @Input() fields: AdvancedFilterField[] = [];
@@ -112,6 +123,16 @@ export class AdvancedFilterComponent implements OnInit {
 
   hide() {
     this.popover?.hide();
+  }
+
+  /** Reset filters externally (e.g., from parent component) without emitting filterReset event */
+  resetFilters() {
+    this.model = {};
+    if (this.enableAppliedFilterChips) {
+      this.appliedFilters = [];
+      this.appliedFiltersChange.emit(this.appliedFilters);
+    }
+    this.cdr.markForCheck();
   }
 
   /** Remove filter externally (e.g., data table chip removal) */

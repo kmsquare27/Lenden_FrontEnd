@@ -205,9 +205,13 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
         break;
 
       case 'clearFilters':
-        this.appliedFilters = [];
         this.queryModel = new IMakerCheckerRequestFilter(0, 10);
-        this.getList();
+        // Clear chips displayed by the reusable table
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -281,7 +285,11 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
 
   onAdvancedFilterReset(): void {
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
+    // Clear chips when reset originates from Advanced Filter
     this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
   }
 

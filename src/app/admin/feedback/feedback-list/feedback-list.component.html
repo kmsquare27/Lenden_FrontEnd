@@ -1,10 +1,19 @@
 <!-- Reusable Data Table -->
-<app-reusable-data-table [config]="tableConfig" [data]="feedbackList" [totalRecords]="totalSize"
-  [loading]="loading" (tableEvent)="handleTableEvent($event)">
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="feedbackList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+>
 </app-reusable-data-table>
 
 <!-- Advanced Filter Popover -->
-<app-advanced-filter #advancedFilter [title]="'Filter Feedbacks'"
-  [fields]="advancedFilterFields" [initialValues]="initialFilterValues"
-  (apply)="onAdvancedFilterApply($event)" (reset)="onAdvancedFilterReset()"
-  ></app-advanced-filter>
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Feedbacks'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+></app-advanced-filter>

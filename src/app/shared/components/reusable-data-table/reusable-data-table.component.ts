@@ -158,6 +158,11 @@ export class ReusableDataTableComponent implements OnInit, OnChanges {
     if (changes['rawFilters'] || changes['filterFields']) {
       this.buildExternalFiltersFromRaw();
     }
+    // Trigger view update when appliedFilters input changes
+    if (changes['appliedFilters']) {
+      // The displayFilters getter will automatically reflect the new value
+      // This ensures OnPush change detection picks up the change
+    }
   }
 
   /** Calculate colspan for empty message row */

@@ -44,6 +44,7 @@ export class AgentListBaseComponent implements OnInit, OnDestroy {
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
   $unsubscribe = new Subject<void>();
 
   constructor(
@@ -291,8 +292,11 @@ export class AgentListBaseComponent implements OnInit, OnDestroy {
         this.queryModel = new AgentFilter(0, 10);
         this.selectedStatus = this.config.defaultStatus || null;
         this.queryModel.status = this.selectedStatus;
-        this.onAdvancedFilterReset();
-        this.getList();
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -347,6 +351,7 @@ export class AgentListBaseComponent implements OnInit, OnDestroy {
           key: 'fromDate',
           label: 'Date Range',
           type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
         }
       );
 
@@ -383,6 +388,10 @@ export class AgentListBaseComponent implements OnInit, OnDestroy {
     this.selectedStatus = this.config.defaultStatus || null;
     this.queryModel.status = this.selectedStatus;
     this.initialFilterValues = {};
+    this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
   }
 

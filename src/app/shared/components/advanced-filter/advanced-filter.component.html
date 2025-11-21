@@ -1,84 +1,144 @@
-<p-popover [dismissable]="true"
-  [appendTo]="'body'" (onHide)="onCancel()">
-    <div class="p-3" [style.width]="widthOfContainer">
-        <div class="flex items-center justify-between">
-            <h6 class="font-semibold !mb-0">{{ title }}</h6>
-            <p-button icon="pi pi-times" (onClick)="hide()" severity="secondary" [text]="true" size="small" aria-label="Close"></p-button>
-        </div>
-        <p-fluid>
-            <div class="grid gap-3 grid-cols-1">
-                <ng-container *ngFor="let field of fields; let i = index">
-                    <div class="">
-                        <label class="block font-medium mb-1">{{ field.label }}</label>
-                        
-                        <!-- Text -->
-                        <p-iconfield *ngIf="field.type === 'text'">
-                            <input pInputText pSize="small"
-                                [placeholder]="field.placeholder || field.label"
-                                [(ngModel)]="model[field.key]"
-                                [attr.maxlength]="getMaxLength(field) || null"
-                                [attr.inputmode]="getInputMode(field) || null" />
-                            <p-inputicon *ngIf="model[field.key]" styleClass="pi pi-times cursor-pointer" 
-                                (click)="model[field.key] = null"></p-inputicon>
-                        </p-iconfield>
-                        
-                        <!-- Number (PrimeNG InputNumber) -->
-                        <p-inputNumber *ngIf="field.type === 'number'" [(ngModel)]="model[field.key]"
-                            inputId="field.key + '-number'" [placeholder]="field.placeholder || field.label"
-                            [showButtons]="true" [showClear]="true" size="small"></p-inputNumber>
-        
-                        <!-- Boolean (InputSwitch) -->
-                        <div *ngIf="field.type === 'boolean'" class="flex items-center gap-2">
-                            <p-inputSwitch [(ngModel)]="model[field.key]" ></p-inputSwitch>
-                            <span>{{ field.placeholder || field.label }}</span>
-                        </div>
-        
-                        <!-- Select -->
-                        <p-select *ngIf="field.type === 'select'" [(ngModel)]="model[field.key]"
-                            [options]="field.options" [optionLabel]="field.optionLabel || 'label'"
-                            [optionValue]="field.optionValue || 'value'" [showClear]="true" [filter]="true"
-                            [placeholder]="field.placeholder || ('Select ' + field.label)" size="small"></p-select>
-        
-                        <!-- MultiSelect -->
-                        <p-multiselect *ngIf="field.type === 'multiselect'" [(ngModel)]="model[field.key]"
-                            [options]="field.options" [optionLabel]="field.optionLabel || 'label'"
-                            [optionValue]="field.optionValue || 'value'" [showToggleAll]="true"
-                            [filter]="true" display="chip" size="small"
-                            [placeholder]="field.placeholder || ('Select ' + field.label)"></p-multiselect>
-        
-                        <!-- Date (PrimeNG v19 DatePicker) -->
-                        <p-datepicker *ngIf="field.type === 'date'" [(ngModel)]="model[field.key]"
-                            [maxDate]="toDate(field.maxDate)" [minDate]="toDate(field.minDate)"
-                            [showIcon]="true" [showClear]="true" size="small" [iconDisplay]="'input'"
-                            [placeholder]="field.placeholder || field.label"></p-datepicker>
-        
-                        <!-- Date Range (PrimeNG v19 DatePicker) -->
-                        <p-datepicker *ngIf="field.type === 'dateRange'" [(ngModel)]="model[field.key]"
-                            selectionMode="range" [maxDate]="toDate(field.maxDate)"
-                            [minDate]="toDate(field.minDate)" [showIcon]="true" [showClear]="true" size="small" [iconDisplay]="'input'"
-                            [placeholder]="field.placeholder || field.label"></p-datepicker>
-        
-                        <!-- Number Range -->
-                        <div *ngIf="field.type === 'rangeNumber'" class="flex gap-2">
-                            <p-inputNumber placeholder="Min"
-                                [ngModel]="model[field.key]?.min"
-                                (ngModelChange)="updateNumberRange(field, $event, 'min')"
-                                [showButtons]="true" [showClear]="true" size="small"></p-inputNumber>
-                            <p-inputNumber placeholder="Max"
-                                [ngModel]="model[field.key]?.max"
-                                (ngModelChange)="updateNumberRange(field, $event, 'max')"
-                                [showButtons]="true" [showClear]="true" size="small"></p-inputNumber>
-                        </div>
-                    </div>
-                </ng-container>
-            </div>
-        </p-fluid>
-
-        <div class="flex justify-end gap-2 mt-3" *ngIf="showActions">
-            <p-button label="Reset" severity="secondary" size="small" (onClick)="onReset()"
-                [text]="true" [disabled]="!hasFilters"></p-button>
-            <p-button label="Apply" severity="primary" size="small"
-                (onClick)="onApply()" [disabled]="!hasFilters"></p-button>
-        </div>
+<p-popover [dismissable]="true" [appendTo]="'body'" (onHide)="onCancel()">
+  <div class="p-3" [style.width]="widthOfContainer">
+    <div class="flex items-center justify-between">
+      <h6 class="font-semibold !mb-0">{{ title }}</h6>
+      <p-button
+        icon="pi pi-times"
+        (onClick)="hide()"
+        severity="secondary"
+        [text]="true"
+        size="small"
+        aria-label="Close"
+      ></p-button>
     </div>
+    <p-fluid>
+      <div class="grid gap-3 grid-cols-1">
+        <ng-container *ngFor="let field of fields; let i = index">
+          <div class="">
+            <label class="block font-medium mb-1">{{ field.label }}</label>
+
+            <!-- Text -->
+            <p-iconfield *ngIf="field.type === 'text'">
+              <input
+                pInputText
+                pSize="small"
+                [placeholder]="field.placeholder || field.label"
+                [(ngModel)]="model[field.key]"
+                [attr.maxlength]="getMaxLength(field) || null"
+                [attr.inputmode]="getInputMode(field) || null"
+              />
+              <p-inputicon
+                *ngIf="model[field.key]"
+                styleClass="pi pi-times cursor-pointer"
+                (click)="model[field.key] = null"
+              ></p-inputicon>
+            </p-iconfield>
+
+            <!-- Number (PrimeNG InputNumber) -->
+            <p-inputNumber
+              *ngIf="field.type === 'number'"
+              [(ngModel)]="model[field.key]"
+              inputId="field.key + '-number'"
+              [placeholder]="field.placeholder || field.label"
+              [showButtons]="true"
+              [showClear]="true"
+              size="small"
+            ></p-inputNumber>
+
+            <!-- Boolean (InputSwitch) -->
+            <div *ngIf="field.type === 'boolean'" class="flex items-center gap-2">
+              <p-inputSwitch [(ngModel)]="model[field.key]"></p-inputSwitch>
+              <span>{{ field.placeholder || field.label }}</span>
+            </div>
+
+            <!-- Select -->
+            <p-select
+              *ngIf="field.type === 'select'"
+              [(ngModel)]="model[field.key]"
+              [options]="field.options"
+              [optionLabel]="field.optionLabel || 'label'"
+              [optionValue]="field.optionValue || 'value'"
+              [showClear]="true"
+              [filter]="true"
+              [placeholder]="field.placeholder || 'Select ' + field.label"
+              size="small"
+            ></p-select>
+
+            <!-- MultiSelect -->
+            <p-multiselect
+              *ngIf="field.type === 'multiselect'"
+              [(ngModel)]="model[field.key]"
+              [options]="field.options"
+              [optionLabel]="field.optionLabel || 'label'"
+              [optionValue]="field.optionValue || 'value'"
+              [showToggleAll]="true"
+              [filter]="true"
+              display="chip"
+              size="small"
+              [placeholder]="field.placeholder || 'Select ' + field.label"
+            ></p-multiselect>
+
+            <!-- Date (PrimeNG v19 DatePicker) -->
+            <p-datepicker
+              *ngIf="field.type === 'date'"
+              [(ngModel)]="model[field.key]"
+              [maxDate]="toDate(field.maxDate)"
+              [minDate]="toDate(field.minDate)"
+              [showIcon]="true"
+              [showClear]="true"
+              size="small"
+              [iconDisplay]="'input'"
+              [placeholder]="field.placeholder || field.label"
+            ></p-datepicker>
+
+            <!-- Date Range (PrimeNG v19 DatePicker) -->
+            <p-datepicker
+              *ngIf="field.type === 'dateRange'"
+              [(ngModel)]="model[field.key]"
+              selectionMode="range"
+              [maxDate]="toDate(field.maxDate)"
+              [minDate]="toDate(field.minDate)"
+              [showIcon]="true"
+              [showClear]="true"
+              size="small"
+              [iconDisplay]="'input'"
+              [placeholder]="field.placeholder || field.label"
+            ></p-datepicker>
+
+            <!-- Number Range -->
+            <div *ngIf="field.type === 'rangeNumber'" class="flex gap-2">
+              <p-inputNumber
+                placeholder="Min"
+                [ngModel]="model[field.key]?.min"
+                (ngModelChange)="updateNumberRange(field, $event, 'min')"
+                [showButtons]="true"
+                [showClear]="true"
+                size="small"
+              ></p-inputNumber>
+              <p-inputNumber
+                placeholder="Max"
+                [ngModel]="model[field.key]?.max"
+                (ngModelChange)="updateNumberRange(field, $event, 'max')"
+                [showButtons]="true"
+                [showClear]="true"
+                size="small"
+              ></p-inputNumber>
+            </div>
+          </div>
+        </ng-container>
+      </div>
+    </p-fluid>
+
+    <div class="flex justify-end gap-2 mt-3" *ngIf="showActions">
+      <p-button
+        label="Reset"
+        severity="secondary"
+        size="small"
+        (onClick)="onReset()"
+        [text]="true"
+        [disabled]="!hasFilters"
+      ></p-button>
+      <p-button label="Apply" severity="primary" size="small" (onClick)="onApply()" [disabled]="!hasFilters"></p-button>
+    </div>
+  </div>
 </p-popover>

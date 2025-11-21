@@ -32,6 +32,7 @@ export class CustomerGroupListComponent implements OnInit, OnDestroy {
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
   $unsubscribe = new Subject<void>();
 
   constructor(
@@ -193,8 +194,11 @@ export class CustomerGroupListComponent implements OnInit, OnDestroy {
 
       case 'clearFilters':
         this.queryModel = new ICustomerGroupFilter(0, 10);
-        this.onAdvancedFilterReset();
-        this.getList();
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -247,6 +251,10 @@ export class CustomerGroupListComponent implements OnInit, OnDestroy {
   onAdvancedFilterReset(): void {
     this.queryModel = new ICustomerGroupFilter(0, 10);
     this.initialFilterValues = {};
+    this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
   }
 }
