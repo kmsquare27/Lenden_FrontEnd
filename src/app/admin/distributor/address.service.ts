@@ -20,17 +20,10 @@ export class AddressService {
     protected applicationConfigService: ApplicationConfigService,
     protected commonService: CommonService
   ) {
-    this.divisionUrl = this.applicationConfigService.getEndpointFor(
-      'meta/all/division/list'
-    );
-    this.districtUrl = this.applicationConfigService.getEndpointFor(
-      'meta/all/district/list'
-    );
-    this.thanaUrl =
-      this.applicationConfigService.getEndpointFor('meta/all/thana');
-    this.postOfficeUrl = this.applicationConfigService.getEndpointFor(
-      'meta/all/post-office'
-    );
+    this.divisionUrl = this.applicationConfigService.getEndpointFor('meta/all/division/list');
+    this.districtUrl = this.applicationConfigService.getEndpointFor('meta/all/district/list');
+    this.thanaUrl = this.applicationConfigService.getEndpointFor('meta/all/thana');
+    this.postOfficeUrl = this.applicationConfigService.getEndpointFor('meta/all/post-office');
   }
   getDivisions(): Observable<string[]> {
     return this.http.get<string[]>(this.divisionUrl);
@@ -66,7 +59,6 @@ export class AddressService {
   }
 
   getDistrictListunderDivision(Division: string) {
-    console.log('from sevice function', Division);
     return this.http.get<string[]>(`${this.districtUrl}/${Division}`);
   }
 }

@@ -8,9 +8,8 @@ describe('FirstLevelEmoneyListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ FirstLevelEmoneyListComponent ]
-    })
-    .compileComponents();
+      declarations: [FirstLevelEmoneyListComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(FirstLevelEmoneyListComponent);
     component = fixture.componentInstance;

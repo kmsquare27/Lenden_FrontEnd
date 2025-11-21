@@ -1,41 +1,22 @@
-import { NgClass, NgFor, NgIf } from '@angular/common';
-import {
-  Component,
-  OnInit,
-  OnDestroy,
-  QueryList,
-  ViewChildren,
-  ChangeDetectorRef,
-} from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { Router } from '@angular/router';
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+import { Component, OnInit, OnDestroy, QueryList, ViewChildren, ChangeDetectorRef } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Router, ActivatedRoute } from '@angular/router';
 import saveAs from 'file-saver';
 import moment from 'moment';
-import { FileUploadModule } from 'primeng/fileupload';
-import { ImageModule } from 'primeng/image';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { lastValueFrom, Subject, merge } from 'rxjs';
+import { filter, take, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
-import { UserType } from 'src/app/shared/common/common.constant';
+import { UserType, removeNullAndUndefined } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { DsrRegistrationService } from '../dsr-registration.service';
-import { DialogModule } from 'primeng/dialog';
+
 import { DsrDetailsService } from '../dsr-details/dsr-details.service';
-import { ActivatedRoute } from '@angular/router';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { removeNullAndUndefined } from 'src/app/shared/common/common.constant';
-import { environment } from 'src/environments/environment';
-import { lastValueFrom, Observable, Subject, merge } from 'rxjs';
-import { tap, debounceTime, distinctUntilChanged } from 'rxjs/operators';
+import { DsrRegistrationService } from '../dsr-registration.service';
 
 interface DropdownOption {
   label: string;
@@ -46,11 +27,11 @@ interface District {
   district: string;
 }
 
-interface FileUploadEvent {
-  target: {
-    files: File[];
-  } | null;
-}
+// interface FileUploadEvent {
+//   target: {
+//     files: File[];
+//   } | null;
+// }
 
 interface ApiResponse<T> {
   data: {
@@ -59,31 +40,21 @@ interface ApiResponse<T> {
 }
 
 interface ThanaResponse extends ApiResponse<{ thana: string }> {}
-interface PostOfficeResponse
-  extends ApiResponse<{ postOffice: string; postCode: string }> {}
+interface PostOfficeResponse extends ApiResponse<{ postOffice: string; postCode: string }> {}
 
-interface BulkUploadResponse {
-  body: {
-    responseCode: string;
-    responseMessage: string;
-    data: any;
-  };
-}
+// interface BulkUploadResponse {
+//   body: {
+//     responseCode: string;
+//     responseMessage: string;
+//     data: any;
+//   };
+// }
 
 @Component({
-    selector: 'app-dsr-registration',
-    imports: [
-        ReactiveFormsModule,
-        NgIf,
-        NgClass,
-        NgFor,
-        UIComponentModule,
-        FileUploadModule,
-        ImageModule,
-        DialogModule,
-    ],
-    templateUrl: './dsr-registration.component.html',
-    styleUrls: ['./dsr-registration.component.scss']
+  selector: 'app-dsr-registration',
+  templateUrl: './dsr-registration.component.html',
+  styleUrls: ['./dsr-registration.component.scss'],
+  standalone: false,
 })
 export class DSRRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups
@@ -99,11 +70,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
   // Step Management
   currentStep = 0;
-  readonly steps = [
-    'Basic Information',
-    'Introducer Information',
-    'Attachment',
-  ];
+  readonly steps = ['Basic Information', 'Introducer Information', 'Attachment'];
 
   // Form Data
   walletNo = '';
@@ -169,14 +136,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       walletNo: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       gender: ['', Validators.required],
-      nid: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern('^[0-9]+$'),
-          this.nidlengthvalidation.nidLengthValidator(),
-        ],
-      ],
+      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$'), this.nidlengthvalidation.nidLengthValidator()]],
       email: ['', [Validators.email]],
       dob: ['', [Validators.required, AgeValidatorService.validate()]],
       presentaddress: ['', Validators.required],
@@ -192,13 +152,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     this.introducerInfoForm = this.fb.group({
       introducerWallet: ['', [Validators.pattern('^[0-9]{11}$')]],
       introducerName: [''],
-      introducerNID: [
-        '',
-        [
-          Validators.pattern('^[0-9]+$'),
-          this.nidlengthvalidation.nidLengthValidator(),
-        ],
-      ],
+      introducerNID: ['', [Validators.pattern('^[0-9]+$'), this.nidlengthvalidation.nidLengthValidator()]],
       introducerPhone: ['', [Validators.pattern('^[0-9]{11}$')]],
       introducerRelation: [''],
     });
@@ -220,11 +174,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
   private async loadInitialData(): Promise<void> {
     try {
       // Load all dropdowns in parallel
-      await Promise.all([
-        this.loadDistricts(),
-        this.getDistributorList(),
-        this.fetchDropdownOptions('GENDER'),
-      ]);
+      await Promise.all([this.loadDistricts(), this.getDistributorList(), this.fetchDropdownOptions('GENDER')]);
     } catch (error: any) {
       this.alertService.showErrorMessage(error);
     }
@@ -241,23 +191,18 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     const normalizedLabel = genderLabel.toLowerCase().trim();
 
     // Try exact match first
-    let genderOption = this.dropdownOptions.GENDER.find(
-      (opt: any) => opt.label?.toLowerCase() === normalizedLabel
-    );
+    let genderOption = this.dropdownOptions.GENDER.find((opt: any) => opt.label?.toLowerCase() === normalizedLabel);
 
     // Try value match
     if (!genderOption) {
-      genderOption = this.dropdownOptions.GENDER.find(
-        (opt: any) => opt.value?.toLowerCase() === normalizedLabel
-      );
+      genderOption = this.dropdownOptions.GENDER.find((opt: any) => opt.value?.toLowerCase() === normalizedLabel);
     }
 
     // Try partial match
     if (!genderOption) {
       genderOption = this.dropdownOptions.GENDER.find(
         (opt: any) =>
-          opt.label?.toLowerCase().includes(normalizedLabel) ||
-          opt.value?.toLowerCase().includes(normalizedLabel)
+          opt.label?.toLowerCase().includes(normalizedLabel) || opt.value?.toLowerCase().includes(normalizedLabel)
       );
     }
 
@@ -272,9 +217,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       for (const [key, values] of Object.entries(variations)) {
         if (values.includes(normalizedLabel)) {
           genderOption = this.dropdownOptions.GENDER.find(
-            (opt: any) =>
-              opt.label?.toLowerCase().includes(key) ||
-              opt.value?.toLowerCase().includes(key)
+            (opt: any) => opt.label?.toLowerCase().includes(key) || opt.value?.toLowerCase().includes(key)
           );
           if (genderOption) break;
         }
@@ -296,7 +239,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           }
           resolve();
         },
-        error: (error) => {
+        error: () => {
           resolve();
         },
       });
@@ -320,8 +263,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     return this.currentStep === 0
       ? this.basicInfoForm
       : this.currentStep === 1
-      ? this.introducerInfoForm
-      : this.attachmentInfoForm;
+        ? this.introducerInfoForm
+        : this.attachmentInfoForm;
   }
 
   previousStep(): void {
@@ -330,9 +273,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
   private async loadDsrData(mobile: string): Promise<void> {
     try {
-      const res = await lastValueFrom(
-        this.dsrDetailsService.getDsrDetails(mobile)
-      );
+      const res = await lastValueFrom(this.dsrDetailsService.getDsrDetails(mobile));
 
       if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
         this.originalData = removeNullAndUndefined(res.body.data);
@@ -364,13 +305,11 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         }
         if (!this.isReverted) {
           control.disable();
-        }
-        else {
-          control.enable({emitEvent: false});
+        } else {
+          control.enable({ emitEvent: false });
           this.basicInfoForm
             .get('phone')
-            ?.valueChanges
-            .pipe(takeUntil(this.$unsubscribe))
+            ?.valueChanges.pipe(takeUntil(this.$unsubscribe))
             .subscribe((phoneValue) => {
               if (phoneValue) {
                 this.walletNo = phoneValue;
@@ -408,19 +347,15 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       this.basicInfoForm.patchValue({
         gender: genderOption.value,
       });
-    } else {
     }
 
     // Set Distributor Wallet No
     if (dsrData.userDetails?.distributorWalletNo) {
-      const distributor = this.distributorList.find(
-        (d) => d.value === dsrData.userDetails.distributorWalletNo
-      );
+      const distributor = this.distributorList.find((d) => d.value === dsrData.userDetails.distributorWalletNo);
       if (distributor) {
         this.basicInfoForm.patchValue({
           DistributorWalletNo: distributor,
         });
-      } else {
       }
     }
 
@@ -447,9 +382,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           // Set thana after options are loaded
           if (dsrData.ekycData.presentThana) {
             const thana = this.presentThanaOptions.find(
-              (t) =>
-                t.label.toLowerCase() ===
-                dsrData.ekycData.presentThana.toLowerCase()
+              (t) => t.label.toLowerCase() === dsrData.ekycData.presentThana.toLowerCase()
             );
 
             if (thana) {
@@ -463,11 +396,10 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
               )) as unknown as PostOfficeResponse;
 
               if (postOfficeResponse?.data?.data) {
-                this.presentPostOfficeOptions =
-                  postOfficeResponse.data.data.map((p) => ({
-                    label: p.postOffice,
-                    value: p.postCode,
-                  }));
+                this.presentPostOfficeOptions = postOfficeResponse.data.data.map((p) => ({
+                  label: p.postOffice,
+                  value: p.postCode,
+                }));
 
                 // Set postal code after options are loaded
                 if (dsrData.ekycData.presentPostalCode) {
@@ -488,7 +420,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
                   }
                 }
               }
-            } else {
             }
           }
         }
@@ -519,9 +450,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           // Set thana after options are loaded
           if (dsrData.ekycData.permanentThana) {
             const thana = this.permanentThanaOptions.find(
-              (t) =>
-                t.label.toLowerCase() ===
-                dsrData.ekycData.permanentThana.toLowerCase()
+              (t) => t.label.toLowerCase() === dsrData.ekycData.permanentThana.toLowerCase()
             );
 
             if (thana) {
@@ -535,11 +464,10 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
               )) as unknown as PostOfficeResponse;
 
               if (postOfficeResponse?.data?.data) {
-                this.permanentPostOfficeOptions =
-                  postOfficeResponse.data.data.map((p) => ({
-                    label: p.postOffice,
-                    value: p.postCode,
-                  }));
+                this.permanentPostOfficeOptions = postOfficeResponse.data.data.map((p) => ({
+                  label: p.postOffice,
+                  value: p.postCode,
+                }));
 
                 // Set postal code after options are loaded
                 if (dsrData.ekycData.permanentPostalCode) {
@@ -560,7 +488,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
                   }
                 }
               }
-            } else {
             }
           }
         }
@@ -623,9 +550,9 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     //   console.log('Automatically navigating to attachment step in edit mode');
     // }
 
-    Object.keys(this.attachmentInfoForm.controls).forEach((key) => {
-      const control = this.attachmentInfoForm.get(key);
-    });
+    // Object.keys(this.attachmentInfoForm.controls).forEach(() => {
+    //   // Iterate through controls
+    // });
 
     // Update form validity
     this.attachmentInfoForm.updateValueAndValidity();
@@ -649,17 +576,10 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     this.attachmentInfoForm.markAsUntouched();
   }
 
-  private async loadAddressDetails(
-    prefix: string,
-    district: string,
-    thana: string,
-    postalCode: string
-  ): Promise<void> {
+  private async loadAddressDetails(prefix: string, district: string, thana: string, postalCode: string): Promise<void> {
     try {
       // Load Thanas
-      const thanaResponse = (await lastValueFrom(
-        this.addressService.getThanas(district)
-      )) as unknown as ThanaResponse;
+      const thanaResponse = (await lastValueFrom(this.addressService.getThanas(district))) as unknown as ThanaResponse;
 
       if (thanaResponse?.data?.data) {
         const options = thanaResponse.data.data.map((t) => ({
@@ -697,23 +617,15 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
       // Set Postal Code
       const postalControl = `${prefix}Postalcode`;
-      const postalOptions =
-        prefix === 'present'
-          ? this.presentPostOfficeOptions
-          : this.permanentPostOfficeOptions;
+      const postalOptions = prefix === 'present' ? this.presentPostOfficeOptions : this.permanentPostOfficeOptions;
 
       this.basicInfoForm.patchValue({
-        [postalControl]:
-          postalOptions.find((opt) => opt.value === postalCode) || postalCode,
+        [postalControl]: postalOptions.find((opt) => opt.value === postalCode) || postalCode,
       });
-    } catch (error) {
-      this.alertService.showErrorMessage(
-        'Failed to load address details',
-        'ERROR'
-      );
+    } catch {
+      this.alertService.showErrorMessage('Failed to load address details', 'ERROR');
     }
   }
-
   private trackFormChanges(): void {
     if (this.formChangesSubscription) {
       this.formChangesSubscription.unsubscribe();
@@ -730,7 +642,6 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         .subscribe(() => {
           this.checkForChanges();
         });
-    } else {
     }
   }
 
@@ -742,10 +653,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     }
 
     const currentData = this.prepareRequestPayload();
-    const changedProperties = this.getChangedFields(
-      this.originalData,
-      currentData
-    );
+    const changedProperties = this.getChangedFields(this.originalData, currentData);
     this.hasChanges = Object.keys(changedProperties).length > 0;
   }
   private getFileUploadComponent(fieldName: string): any {
@@ -879,12 +787,10 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       this.dsrRegistration.getDropdownData(dropdownType).subscribe({
         next: (response: any) => {
           if (response?.data) {
-            this.dropdownOptions[dropdownType] = response.data.map(
-              (item: any) => ({
-                label: item.value,
-                value: item.key,
-              })
-            );
+            this.dropdownOptions[dropdownType] = response.data.map((item: any) => ({
+              label: item.value,
+              value: item.key,
+            }));
           }
           resolve();
         },
@@ -903,10 +809,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     const allowedTypes = ['image/jpeg', 'image/png'];
 
     if (file.size > maxSize || !allowedTypes.includes(file.type)) {
-      this.alertService.showCommonAlertMessage(
-        'Invalid file type or size',
-        'ERROR'
-      );
+      this.alertService.showCommonAlertMessage('Invalid file type or size', 'ERROR');
       return;
     }
     this.imagePreview[fieldName] = '';
@@ -920,9 +823,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         if (res.body?.data) {
           // Extract file id robustly (string or object)
           const fileId =
-            typeof res.body.data === 'string'
-              ? res.body.data
-              : res.body.data?.fileId || res.body.data?.id || '';
+            typeof res.body.data === 'string' ? res.body.data : res.body.data?.fileId || res.body.data?.id || '';
           this.attachmentInfoForm.get(fieldName)?.setValue(fileId);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
           this.imagePreview[fieldName] = this.getImageUrl(fileId);
@@ -937,28 +838,18 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
           this.triggerChangeDetection();
 
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         }
       },
       error: (err: any) => {
         if (this.isEditMode && this.originalData?.ekycData) {
           const originalField = `${fieldName.toLowerCase()}ImageData`;
           if (this.originalData.ekycData[originalField]) {
-            this.imagePreview[fieldName] = this.getImageUrl(
-              this.originalData.ekycData[originalField]
-            );
-            this.attachmentInfoForm
-              .get(fieldName)
-              ?.setValue(this.originalData.ekycData[originalField]);
+            this.imagePreview[fieldName] = this.getImageUrl(this.originalData.ekycData[originalField]);
+            this.attachmentInfoForm.get(fieldName)?.setValue(this.originalData.ekycData[originalField]);
           }
         }
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -967,33 +858,25 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
   onSubmit(): void {
-    const invalidBasicFields = Object.keys(this.basicInfoForm.controls)
+    Object.keys(this.basicInfoForm.controls)
       .filter((key) => this.basicInfoForm.get(key)?.invalid)
       .map((key) => ({
         field: key,
         errors: this.basicInfoForm.get(key)?.errors,
         value: this.basicInfoForm.get(key)?.value,
       }));
-    if (invalidBasicFields.length > 0) {
-    }
 
     // Introducer Info Form
-    const invalidIntroducerFields = Object.keys(
-      this.introducerInfoForm.controls
-    )
+    Object.keys(this.introducerInfoForm.controls)
       .filter((key) => this.introducerInfoForm.get(key)?.invalid)
       .map((key) => ({
         field: key,
         errors: this.introducerInfoForm.get(key)?.errors,
         value: this.introducerInfoForm.get(key)?.value,
       }));
-    if (invalidIntroducerFields.length > 0) {
-    }
 
     // Attachment Info Form
-    const invalidAttachmentFields = Object.keys(
-      this.attachmentInfoForm.controls
-    )
+    Object.keys(this.attachmentInfoForm.controls)
       .filter((key) => this.attachmentInfoForm.get(key)?.invalid)
       .map((key) => ({
         field: key,
@@ -1001,11 +884,9 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         value: this.attachmentInfoForm.get(key)?.value,
         hasImage: !!this.imagePreview[key],
       }));
-    if (invalidAttachmentFields.length > 0) {
-    }
 
     ['nidFront', 'nidBack', 'picture', 'signature'].forEach((field) => {
-      const control = this.attachmentInfoForm.get(field);
+      this.attachmentInfoForm.get(field);
     });
 
     // Force change detection check before submission
@@ -1019,24 +900,20 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         return;
       }
 
-      const changedFields = removeNullAndUndefined(
-        this.getChangedFields(this.originalData, payload)
-      );
+      const changedFields = removeNullAndUndefined(this.getChangedFields(this.originalData, payload));
 
-      this.dsrRegistration
-        .updateDsr(this.originalData.phoneNo, changedFields, this.originalData)
-        .subscribe({
-          next: (res: any) => {
-            this.alertService.showSuccessMessage(res.responseMessage);
-            this.router.navigate(['/admin/dsr/all']);
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error?.responseMessage || 'An error occurred',
-              err.error?.responseCode || 'ERROR'
-            );
-          },
-        });
+      this.dsrRegistration.updateDsr(this.originalData.phoneNo, changedFields, this.originalData).subscribe({
+        next: (res: any) => {
+          this.alertService.showSuccessMessage(res.responseMessage);
+          this.router.navigate(['/admin/dsr/all']);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(
+            err.error?.responseMessage || 'An error occurred',
+            err.error?.responseCode || 'ERROR'
+          );
+        },
+      });
     } else {
       this.dsrRegistration.onSubmit(payload).subscribe({
         next: (res: any) => this.handleSubmitResponse(res),
@@ -1104,9 +981,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         continue;
       }
 
-      const initialValue = normalizeValue(
-        this.initialFormValues.basicInfo?.[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.basicInfo?.[key]);
       const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
 
       if (key === 'dob') {
@@ -1120,12 +995,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
     // Compare introducerInfo
     for (const key of Object.keys(currentFormValues.introducerInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.introducerInfo?.[key]
-      );
-      const currentValue = normalizeValue(
-        currentFormValues.introducerInfo[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.introducerInfo?.[key]);
+      const currentValue = normalizeValue(currentFormValues.introducerInfo[key]);
 
       if (initialValue !== currentValue) {
         formChanges.introducerInfo[key] = currentValue;
@@ -1134,12 +1005,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
     // Compare attachmentInfo
     for (const key of Object.keys(currentFormValues.attachmentInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.attachmentInfo?.[key]
-      );
-      const currentValue = normalizeValue(
-        currentFormValues.attachmentInfo[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.attachmentInfo?.[key]);
+      const currentValue = normalizeValue(currentFormValues.attachmentInfo[key]);
 
       if (initialValue !== currentValue) {
         formChanges.attachmentInfo[key] = currentValue;
@@ -1161,8 +1028,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         changes.phoneNo = currentData.phoneNo;
       }
       if (formChanges.basicInfo.DistributorWalletNo) {
-        userDetailsChanges.distributorWalletNo =
-          currentData.userDetails.distributorWalletNo;
+        userDetailsChanges.distributorWalletNo = currentData.userDetails.distributorWalletNo;
       }
       if (formChanges.basicInfo.fullName) {
         ekycDataChanges.fullName = currentData.ekycData.fullName;
@@ -1178,77 +1044,56 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       }
       if (formChanges.basicInfo.gender) {
         const genderValue = normalizeValue(currentFormValues.basicInfo.gender);
-        ekycDataChanges.gender =
-          genderValue === 'Male'
-            ? 'M'
-            : genderValue === 'Female'
-            ? 'F'
-            : genderValue;
+        ekycDataChanges.gender = genderValue === 'Male' ? 'M' : genderValue === 'Female' ? 'F' : genderValue;
       }
       if (formChanges.basicInfo.presentaddress) {
         ekycDataChanges.presentAddress = currentData.ekycData.presentAddress;
-        basicInfoChanges.presentAddress =
-          currentData.basicInformation.presentAddress;
+        basicInfoChanges.presentAddress = currentData.basicInformation.presentAddress;
       }
       if (formChanges.basicInfo.presentDistrict) {
         ekycDataChanges.presentDistrict = currentData.ekycData.presentDistrict;
-        basicInfoChanges.presentDistrict =
-          currentData.basicInformation.presentDistrict;
+        basicInfoChanges.presentDistrict = currentData.basicInformation.presentDistrict;
       }
       if (formChanges.basicInfo.presentThana) {
         ekycDataChanges.presentThana = currentData.ekycData.presentThana;
-        basicInfoChanges.presentThana =
-          currentData.basicInformation.presentThana;
+        basicInfoChanges.presentThana = currentData.basicInformation.presentThana;
       }
       if (formChanges.basicInfo.presentPostalcode) {
-        ekycDataChanges.presentPostalCode =
-          currentData.ekycData.presentPostalCode;
-        basicInfoChanges.presentPostalCode =
-          currentData.basicInformation.presentPostalCode;
+        ekycDataChanges.presentPostalCode = currentData.ekycData.presentPostalCode;
+        basicInfoChanges.presentPostalCode = currentData.basicInformation.presentPostalCode;
       }
       if (formChanges.basicInfo.permanentaddress) {
-        ekycDataChanges.permanentAddress =
-          currentData.ekycData.permanentAddress;
-        basicInfoChanges.permanentAddress =
-          currentData.basicInformation.permanentAddress;
+        ekycDataChanges.permanentAddress = currentData.ekycData.permanentAddress;
+        basicInfoChanges.permanentAddress = currentData.basicInformation.permanentAddress;
       }
       if (formChanges.basicInfo.permanentDistrict) {
-        ekycDataChanges.permanentDistrict =
-          currentData.ekycData.permanentDistrict;
-        basicInfoChanges.permanentDistrict =
-          currentData.basicInformation.permanentDistrict;
+        ekycDataChanges.permanentDistrict = currentData.ekycData.permanentDistrict;
+        basicInfoChanges.permanentDistrict = currentData.basicInformation.permanentDistrict;
       }
       if (formChanges.basicInfo.permanentThana) {
         ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
-        basicInfoChanges.permanentThana =
-          currentData.basicInformation.permanentThana;
+        basicInfoChanges.permanentThana = currentData.basicInformation.permanentThana;
       }
       if (formChanges.basicInfo.permanentPostalcode) {
-        ekycDataChanges.permanentPostalCode =
-          currentData.ekycData.permanentPostalCode;
-        basicInfoChanges.permanentPostalCode =
-          currentData.basicInformation.permanentPostalCode;
+        ekycDataChanges.permanentPostalCode = currentData.ekycData.permanentPostalCode;
+        basicInfoChanges.permanentPostalCode = currentData.basicInformation.permanentPostalCode;
       }
 
       // Map introducerInfo changes
       if (formChanges.introducerInfo.introducerWallet) {
-        userDetailsChanges.introducerWallet =
-          currentData.userDetails.introducerWallet;
+        userDetailsChanges.introducerWallet = currentData.userDetails.introducerWallet;
       }
       if (formChanges.introducerInfo.introducerName) {
-        userDetailsChanges.introducerName =
-          currentData.userDetails.introducerName;
+        userDetailsChanges.introducerName = currentData.userDetails.introducerName;
       }
       if (formChanges.introducerInfo.introducerNID) {
         userDetailsChanges.introducerId = currentData.userDetails.introducerId;
       }
       if (formChanges.introducerInfo.introducerPhone) {
-        userDetailsChanges.introducerPhone =
-          currentData.userDetails.introducerPhone;
+        userDetailsChanges.introducerPhone = currentData.userDetails.introducerPhone;
       }
       if (formChanges.introducerInfo.introducerRelation) {
-        userDetailsChanges.introducerRelation =
-          currentData.userDetails.introducerRelation;
+        userDetailsChanges.introducerRelation = currentData.userDetails.introducerRelation;
       }
 
       // Map attachmentInfo changes
@@ -1258,12 +1103,10 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
           field === 'picture'
             ? 'liveSelfieImageData'
             : field === 'signature'
-            ? 'signatureImageData'
-            : `${field}ImageData`;
+              ? 'signatureImageData'
+              : `${field}ImageData`;
 
-        const originalValue = normalizeValue(
-          originalData.ekycData?.[formField]
-        );
+        const originalValue = normalizeValue(originalData.ekycData?.[formField]);
         const currentValue = normalizeValue(currentData.ekycData[formField]);
 
         if (originalValue !== currentValue) {
@@ -1281,8 +1124,8 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
             field === 'picture'
               ? 'liveSelfieImageData'
               : field === 'signature'
-              ? 'signatureImageData'
-              : `${field}ImageData`;
+                ? 'signatureImageData'
+                : `${field}ImageData`;
 
           const initialValue = normalizeValue(initialAttachmentValues[field]);
           const currentValue = normalizeValue(currentAttachmentValues[field]);
@@ -1299,10 +1142,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       if (Object.keys(userDetailsChanges).length > 0) {
         changes.userDetails = userDetailsChanges;
       }
-      if (
-        Object.keys(ekycDataChanges).length > 0 ||
-        Object.keys(attachmentChanges).length > 0
-      ) {
+      if (Object.keys(ekycDataChanges).length > 0 || Object.keys(attachmentChanges).length > 0) {
         changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
       }
     }
@@ -1310,16 +1150,10 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
   }
   private handleSubmitResponse(res: any): void {
     if (res.responseCode === 'S100000') {
-      this.alertService.showSuccessMessage(
-        res.responseMessage,
-        res.responseCode
-      );
+      this.alertService.showSuccessMessage(res.responseMessage, res.responseCode);
       this.router.navigate(['/admin/dsr/all']);
     } else {
-      this.alertService.showCommonAlertMessage(
-        res.responseMessage || 'Operation failed',
-        res.responseCode || 'ERROR'
-      );
+      this.alertService.showCommonAlertMessage(res.responseMessage || 'Operation failed', res.responseCode || 'ERROR');
     }
   }
 
@@ -1339,18 +1173,13 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         .filter(([_, value]) => value !== undefined && value !== '')
         .map(([key, value]) => [
           key,
-          value === null
-            ? null
-            : typeof value === 'object'
-            ? this.cleanObject(value)
-            : value,
+          value === null ? null : typeof value === 'object' ? this.cleanObject(value) : value,
         ])
     );
   }
 
   private prepareRequestPayload(): any {
-    const { basicInfo, introducerInfo, attachmentInfo } =
-      this.registrationForm.value;
+    const { basicInfo, introducerInfo, attachmentInfo } = this.registrationForm.value;
     return {
       userType: UserType.DSR,
       phoneNo: basicInfo.phone,
@@ -1440,8 +1269,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
             .subscribe(() => {
               // Once post offices are loaded, set the postal code
               this.basicInfoForm.patchValue({
-                permanentPostalcode:
-                  this.basicInfoForm.get('presentPostalcode')?.value,
+                permanentPostalcode: this.basicInfoForm.get('presentPostalcode')?.value,
               });
             });
         });
@@ -1461,12 +1289,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
   }
 
   isPresentAddressComplete(): boolean {
-    const presentControls = [
-      'presentaddress',
-      'presentDistrict',
-      'presentThana',
-      'presentPostalcode',
-    ];
+    const presentControls = ['presentaddress', 'presentDistrict', 'presentThana', 'presentPostalcode'];
 
     return presentControls.every((controlName) => {
       const control = this.basicInfoForm.get(controlName);
@@ -1481,17 +1304,11 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.downloadFile(res);
         if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -1517,10 +1334,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     if (!file) return;
 
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-      this.alertService.showWarningMessage(
-        'Please upload only Excel files (.xlsx or .xls)',
-        'ERROR'
-      );
+      this.alertService.showWarningMessage('Please upload only Excel files (.xlsx or .xls)', 'ERROR');
       return;
     }
 
@@ -1532,10 +1346,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         this.showBulkUploadResult = true;
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -1558,10 +1369,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         this.downloadBulk(res);
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -1573,7 +1381,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
-  public isFormValid(form: FormGroup): boolean {
+  public isFormValid(_form: FormGroup): boolean {
     if (this.isEditMode) {
       // In edit mode, we need to check if the form is valid considering disabled controls
       const disabledControls: { [key: string]: boolean } = {};
@@ -1587,10 +1395,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
         }
       });
 
-      const isValid =
-        this.basicInfoForm.valid &&
-        this.introducerInfoForm.valid &&
-        this.attachmentInfoForm.valid;
+      const isValid = this.basicInfoForm.valid && this.introducerInfoForm.valid && this.attachmentInfoForm.valid;
 
       // Re-disable the controls that were disabled
       Object.keys(disabledControls).forEach((key) => {
@@ -1602,11 +1407,7 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
       return isValid;
     }
-    return (
-      this.basicInfoForm.valid &&
-      this.introducerInfoForm.valid &&
-      this.attachmentInfoForm.valid
-    );
+    return this.basicInfoForm.valid && this.introducerInfoForm.valid && this.attachmentInfoForm.valid;
   }
 
   // Add this method after the triggerChangeDetection method
@@ -1628,5 +1429,10 @@ export class DSRRegistrationComponent implements OnInit, OnDestroy {
 
       this.hasChanges = false;
     }
+  }
+
+  // TrackBy function for ngFor optimization
+  trackByIndex(index: number): number {
+    return index;
   }
 }

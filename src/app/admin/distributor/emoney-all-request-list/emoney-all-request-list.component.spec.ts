@@ -8,9 +8,8 @@ describe('EmoneyAllRequestListComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ EmoneyAllRequestListComponent ]
-    })
-    .compileComponents();
+      declarations: [EmoneyAllRequestListComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(EmoneyAllRequestListComponent);
     component = fixture.componentInstance;

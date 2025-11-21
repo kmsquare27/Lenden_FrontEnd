@@ -30,18 +30,12 @@ export class DistributorListBaseComponent implements OnInit, OnDestroy {
   distributors: any[] = [];
   totalSize = 0;
   loading = false;
-
-  // Status dialog
   displayDialog = false;
   selectedDistributor: any;
   remarks = '';
   kycStatus = KycStatus;
   selectedStatus: KycStatus | null = null;
-
-  // Export
   isExporting = false;
-
-  // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
   $unsubscribe = new Subject<void>();
@@ -125,13 +119,13 @@ export class DistributorListBaseComponent implements OnInit, OnDestroy {
           minWidth: '150px',
           filterable: false,
           dataType: 'badge',
-          badgeSeverityMap: {
-            KYC_APPROVED: 'success',
-            KYC_NOT_SUBMITTED: 'warn',
-            KYC_SUBMITTED: 'info',
-            KYC_REJECTED: 'danger',
-            KYC_REVERTED: 'warn',
-          },
+          // badgeSeverityMap: {
+          //   KYC_APPROVED: 'success',
+          //   KYC_NOT_SUBMITTED: 'warn',
+          //   KYC_SUBMITTED: 'info',
+          //   KYC_REJECTED: 'danger',
+          //   KYC_REVERTED: 'warn',
+          // },
           badgeRounded: true,
         },
         {
@@ -226,12 +220,8 @@ export class DistributorListBaseComponent implements OnInit, OnDestroy {
             this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
           }
         },
-        error: (err: any) => {
+        error: () => {
           this.loading = false;
-          this.alertService.showCommonAlertMessage(
-            err.error?.responseMessage || 'Failed to load distributors',
-            err.error?.responseCode
-          );
         },
       });
   }

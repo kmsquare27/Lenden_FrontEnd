@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ConfirmationService } from 'primeng/api';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
@@ -20,6 +20,7 @@ import { DsrListBaseComponent } from './shared/dsr-list-base/dsr-list-base.compo
 
 @NgModule({
   declarations: [
+    DSRRegistrationComponent,
     DsrDetailsComponent,
     DsrListBaseComponent,
     AllDsrListComponent,
@@ -29,7 +30,6 @@ import { DsrListBaseComponent } from './shared/dsr-list-base/dsr-list-base.compo
   imports: [
     CommonModule,
     DsrRoutingModule,
-    DSRRegistrationComponent,
     TableModule,
     UIComponentModule,
     SharedModule,
@@ -37,6 +37,7 @@ import { DsrListBaseComponent } from './shared/dsr-list-base/dsr-list-base.compo
     TextareaModule,
     DialogModule,
     FormsModule,
+    ReactiveFormsModule,
   ],
   providers: [ConfirmationService, DialogService],
 })

@@ -1,25 +1,15 @@
-import {
-  Component,
-  ViewChild,
-  ElementRef,
-  ChangeDetectorRef,
-} from '@angular/core';
-import {
-  FormGroup,
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef, AfterViewInit, OnInit } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FileService } from 'src/app/core/services/file.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { environment } from 'src/environments/environment';
+import { v4 as uuidv4 } from 'uuid';
+
 import { EmoneyService } from '../../emoney/emoney.service';
-import { MessageService } from 'primeng/api';
 import { IDistributorRegisteredFilter } from '../distributor-registered.model';
 import { DistributorRegistrationService } from '../distributor-registration.service';
-import { PayoutService } from '../../payout/payout.service';
-const { v4: uuidv4 } = require('uuid');
+
 // First, define an interface for the branch structure
 interface Branch {
   branchName: string;
@@ -27,12 +17,12 @@ interface Branch {
 }
 
 @Component({
-    selector: 'app-create-e-money-request',
-    templateUrl: './create-payout-request.component.html',
-    styleUrls: ['./create-payout-request.component.scss'],
-    standalone: false
+  selector: 'app-create-e-money-request',
+  templateUrl: './create-payout-request.component.html',
+  styleUrls: ['./create-payout-request.component.scss'],
+  standalone: false,
 })
-export class CreatePayoutRequestComponent {
+export class CreatePayoutRequestComponent implements AfterViewInit, OnInit {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;
   ngAfterViewInit() {
     if (this.fileInput) {
@@ -84,7 +74,6 @@ export class CreatePayoutRequestComponent {
     private fileService: FileService,
     private eMoneyService: EmoneyService,
     private distributorRegService: DistributorRegistrationService,
-    private messageService: MessageService,
     private cd: ChangeDetectorRef
   ) {
     this.maxDate = new Date();
@@ -103,8 +92,7 @@ export class CreatePayoutRequestComponent {
   }
 
   onPayoutOtherBankToggle(): void {
-    const isOtherBank =
-      this.distributorPayoutForm.get('payoutOtherBank')?.value;
+    const isOtherBank = this.distributorPayoutForm.get('payoutOtherBank')?.value;
     if (!isOtherBank) {
       this.distributorPayoutForm.patchValue({
         bankName: '',
@@ -120,45 +108,31 @@ export class CreatePayoutRequestComponent {
   }
 
   fetchBankList() {
-    this.distributorRegService.getBankList().subscribe(
-      (response: any) => {
-        if (response.responseCode === 'S100000') {
-          this.bankList = response.data.map((bankObj: any) => ({
-            label: bankObj.bankName,
-            value: bankObj.bankName,
-          }));
-        } else {
-        }
-      },
-      (error) => {
-        this.alertService.showErrorMessage(error);
+    this.distributorRegService.getBankList().subscribe((response: any) => {
+      if (response.responseCode === 'S100000') {
+        this.bankList = response.data.map((bankObj: any) => ({
+          label: bankObj.bankName,
+          value: bankObj.bankName,
+        }));
       }
-    );
+    });
   }
 
   protected getRegisteredDistributorList() {
     const distributorQueryModel = new IDistributorRegisteredFilter(0, -1);
-    this.distributorRegService
-      .getDistributorList(distributorQueryModel)
-      .subscribe({
-        next: (res: any) => {
-          if (res && res.data) {
-            this.distributorList = res.data;
-            this.distributorList = res.data.map((item: any) => ({
-              ...item,
-              displayName: `${item.walletNo} (${item.fullName})`, // Combine name and wallet number
-            }));
-          } else {
-            this.distributorList = [];
-          }
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error?.responseMessage || 'An error occurred',
-            err.error?.responseCode || 'Error'
-          );
-        },
-      });
+    this.distributorRegService.getDistributorList(distributorQueryModel).subscribe({
+      next: (res: any) => {
+        if (res && res.data) {
+          this.distributorList = res.data;
+          this.distributorList = res.data.map((item: any) => ({
+            ...item,
+            displayName: `${item.walletNo} (${item.fullName})`, // Combine name and wallet number
+          }));
+        } else {
+          this.distributorList = [];
+        }
+      },
+    });
   }
 
   getDetails(id: any) {
@@ -169,10 +143,7 @@ export class CreatePayoutRequestComponent {
         this.purposeDefaultValue = this.emoneyDetails.purposeList;
       },
       error: (err: any) => {
-        this.alertService.showAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -212,20 +183,13 @@ export class CreatePayoutRequestComponent {
       portalIdentity: [''],
       // purposeList: [[], Validators.required],
     });
-    this.logInvalidFields(this.distributorPayoutForm);
   }
 
   setBankData(bank: any): void {
     if (bank) {
       this.distributorPayoutForm.patchValue({
         bankName:
-          bank.bankName +
-          ' - ' +
-          bank.bankBranchName +
-          ' - ' +
-          bank.bankAccountName +
-          ' - ' +
-          bank.bankAccountNo,
+          bank.bankName + ' - ' + bank.bankBranchName + ' - ' + bank.bankAccountName + ' - ' + bank.bankAccountNo,
         branchName: bank.bankBranchName,
         routingNumber: bank.routingNumber,
         accountName: bank.bankAccountName,
@@ -236,13 +200,10 @@ export class CreatePayoutRequestComponent {
     } else {
       this.clearBankData();
     }
-    this.logInvalidFields(this.distributorPayoutForm);
   }
 
   setDistributorName(userIdentity: any) {
-    const distributorName = this.distributorList.find(
-      (el: any) => el.walletNo == userIdentity
-    );
+    const distributorName = this.distributorList.find((el: any) => el.walletNo == userIdentity);
     this.distributorPayoutForm.patchValue({
       distributorName: distributorName?.fullName || '',
       fromAccountNumber: distributorName?.walletNo || '',
@@ -252,22 +213,15 @@ export class CreatePayoutRequestComponent {
 
   onUserChange() {
     this.clearBankData();
-    const selectedUserId =
-      this.distributorPayoutForm.get('userIdentity')?.value;
+    const selectedUserId = this.distributorPayoutForm.get('userIdentity')?.value;
     if (selectedUserId) {
       // Call your service to get bank info
       this.distributorRegService.getUserBank(selectedUserId).subscribe({
         next: (response: any) => {
           if (response?.data) {
             // Directly assign the data array
-            if (
-              response.data.bankInfo.bankName == null ||
-              response.data.bankInfo.bankName == ''
-            ) {
-              this.alertService.showAlertMessage(
-                'E000122R',
-                'No bank info found'
-              );
+            if (response.data.bankInfo.bankName == null || response.data.bankInfo.bankName == '') {
+              this.alertService.showAlertMessage('E000122R', 'No bank info found');
             } else {
               this.setBankData(response.data.bankInfo);
             }
@@ -301,7 +255,6 @@ export class CreatePayoutRequestComponent {
           if (response?.data) {
             // Directly assign the data array
             this.branchList = response.data;
-            console.log('Mapped branches for dropdown:', this.branchList);
           }
         },
         (error) => {
@@ -323,7 +276,7 @@ export class CreatePayoutRequestComponent {
 
   onFiledSourceChange(event: any) {
     let flag = true;
-    for (let value of this.uploadedFiles) {
+    for (const value of this.uploadedFiles) {
       if (value.type === event.target.files[0].name) {
         flag = false;
         break;
@@ -351,16 +304,10 @@ export class CreatePayoutRequestComponent {
             path: res.body.data,
             type: file.name,
           });
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
       event.target.value = '';
@@ -368,63 +315,39 @@ export class CreatePayoutRequestComponent {
   }
 
   submit() {
-    this.logInvalidFields(this.distributorPayoutForm);
     if (this.distributorPayoutForm.valid) {
       if (this.isEditMode) {
-        this.eMoneyService
-          .updateRequest(this.distributorPayoutForm.value)
-          .subscribe(
-            (res) => {
-              if (res?.responseCode.startsWith('S')) {
-                this.router.navigate(['/admin', 'emoney']);
-                this.alertService.showSuccessMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
-              } else {
-                this.router.navigate(['/admin', 'emoney']);
-                this.alertService.showAlertMessage(
-                  res?.responseMessage,
-                  res.responseCode
-                );
-              }
-            },
-            (err) => {
-              this.alertService.showAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
+        this.eMoneyService.updateRequest(this.distributorPayoutForm.value).subscribe(
+          (res) => {
+            if (res?.responseCode.startsWith('S')) {
+              this.router.navigate(['/admin', 'emoney']);
+              this.alertService.showSuccessMessage(res.responseMessage, res.responseCode);
+            } else {
+              this.router.navigate(['/admin', 'emoney']);
+              this.alertService.showAlertMessage(res?.responseMessage, res.responseCode);
             }
-          );
+          },
+          (err) => {
+            this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode);
+          }
+        );
       } else {
         this.distributorPayoutForm.patchValue({
           uploadedDocumentList: this.payloadDocuments,
         });
-        this.eMoneyService
-          .createDistributorPayoutRequest(this.distributorPayoutForm.value)
-          .subscribe(
-            (res) => {
-              if (res.responseCode.startsWith('S')) {
-                this.router.navigate([
-                  '/admin/distributor',
-                  'payout',
-                  'all-request-list',
-                ]);
-                this.alertService.showSuccessMessage(res.responseMessage);
-              } else {
-                this.alertService.showAlertMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
-              }
-            },
-            (err) => {
-              this.alertService.showAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
+        this.eMoneyService.createDistributorPayoutRequest(this.distributorPayoutForm.value).subscribe(
+          (res) => {
+            if (res.responseCode.startsWith('S')) {
+              this.router.navigate(['/admin/distributor', 'payout', 'all-request-list']);
+              this.alertService.showSuccessMessage(res.responseMessage);
+            } else {
+              this.alertService.showAlertMessage(res.responseMessage, res.responseCode);
             }
-          );
+          },
+          (err) => {
+            this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode);
+          }
+        );
       }
     }
   }
@@ -436,18 +359,13 @@ export class CreatePayoutRequestComponent {
       ext += document[i];
     }
     ext = ext.split('').reverse().join('');
-    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg')
-      return true;
+    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg') return true;
     else return false;
   }
 
   downloadFile(index: any): void {
     if (this.payloadDocuments[index].path) {
-      window.open(
-        (this.baseUrl =
-          environment.baseUrl + this.payloadDocuments[index].path),
-        '_blank'
-      );
+      window.open((this.baseUrl = environment.baseUrl + this.payloadDocuments[index].path), '_blank');
     }
   }
 
@@ -463,20 +381,5 @@ export class CreatePayoutRequestComponent {
   cancelThisDocument(index: any) {
     this.uploadedFiles.splice(index, 1);
     this.payloadDocuments.splice(index, 1);
-  }
-
-  checkSubmit() {
-    if (this.distributorPayoutForm.valid) {
-    } else {
-      this.logInvalidFields(this.distributorPayoutForm);
-    }
-  }
-
-  logInvalidFields(form: any): void {
-    Object.keys(form.controls).forEach((controlName) => {
-      const control = form.get(controlName);
-      if (control?.invalid) {
-      }
-    });
   }
 }

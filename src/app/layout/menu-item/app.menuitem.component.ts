@@ -174,8 +174,13 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
     const currentUrl = this.router.url;
 
     const isNodeActive = (node: any): boolean => {
-      const nodeUrl = node?.routerLink ? node.routerLink[0] : node?.menuUrl;
-      const selfMatch = !!nodeUrl && typeof nodeUrl === 'string' && currentUrl.startsWith(nodeUrl);
+      // Handle both string and array formats for menuUrl
+      let nodeUrl = node?.routerLink || node?.menuUrl;
+      if (Array.isArray(nodeUrl)) {
+        nodeUrl = nodeUrl[0];
+      }
+
+      const selfMatch = !!nodeUrl && typeof nodeUrl === 'string' && nodeUrl !== '#' && currentUrl.startsWith(nodeUrl);
       if (selfMatch) return true;
 
       if (node?.subMenus && node.subMenus.length) {
@@ -276,6 +281,22 @@ export class AppMenuitemComponent implements OnInit, OnDestroy {
   // trackBy for submenu items to improve rendering performance
   trackByChild(index: number, child: any): any {
     return child?.menuId || child?.menuName || child?.position || index;
+  }
+
+  // Helper to normalize routerLink - handles both string and array formats
+  getRouterLink(item: any): any[] | null {
+    const url = item?.menuUrl || item?.routerLink;
+    if (!url) return null;
+
+    // If already an array, return as is
+    if (Array.isArray(url)) return url;
+
+    // If string, convert to array (ignore '#' placeholders)
+    if (typeof url === 'string' && url !== '#') {
+      return [url];
+    }
+
+    return null;
   }
 
   itemClick(event: Event): void {
