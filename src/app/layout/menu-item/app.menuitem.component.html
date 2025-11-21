@@ -30,7 +30,7 @@
     *ngIf="!root"
     (click)="itemClick($event)"
     [ngClass]="item.class"
-    [routerLink]="!item.subMenus ? item.menuUrl || item.routerLink : null"
+    [routerLink]="!item.subMenus ? getRouterLink(item) : null"
     [routerLinkActive]="!item.subMenus ? 'active-route' : ''"
     [routerLinkActiveOptions]="{
       paths: 'subset',

@@ -15,11 +15,8 @@ export class DistributorDetailsService {
     protected commonService: CommonService,
     protected applicationConfigService: ApplicationConfigService
   ) {
-    this.resourceUrl = this.applicationConfigService.getEndpointFor(
-      'user/onboarding-details'
-    );
-    this.resourceUrlBankList =
-      this.applicationConfigService.getEndpointFor('user/bank/list');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor('user/onboarding-details');
+    this.resourceUrlBankList = this.applicationConfigService.getEndpointFor('user/bank/list');
   }
 
   getDistributorDetails(mobile: any): Observable<any> {

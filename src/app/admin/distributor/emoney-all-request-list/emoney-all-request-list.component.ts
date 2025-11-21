@@ -1,10 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { addDays, differenceInDays, format } from 'date-fns';
-import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
 import {
   EMONEY_STATUS,
@@ -18,6 +17,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { DateRangeValidationService } from 'src/app/shared/services/date-range-validation.service';
 import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
@@ -113,7 +113,6 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
             }
           }
         },
-        error: (err: any) => {},
       });
   }
 
@@ -200,9 +199,8 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
             this.alertService.showErrorMessage(res?.responseMessage || 'Failed to request report generation');
           }
         },
-        error: (err) => {
+        error: () => {
           this.showDownloadConfirmModal = false;
-          this.alertService.showErrorMessage('Error requesting report generation');
         },
       });
   }
@@ -344,7 +342,7 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
           this.requestList = [...res.body.data.data];
           this.isLoading = false;
         },
-        error: (err: any) => {
+        error: () => {
           this.isLoading = false;
         },
       });
@@ -357,7 +355,7 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
     this.getList();
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
+  protected onFilter(op: OverlayPanel) {
     // Validate date range if both dates are selected
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       const validation = this.dateRangeValidationService.validateDateRangeForFilter(
@@ -387,7 +385,7 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected onReset(op: OverlayPanel, event: Event) {
+  protected onReset(op: OverlayPanel) {
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
@@ -428,9 +426,6 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           // Download completed successfully - service handles success messages
-        },
-        error: (error) => {
-          // Download failed - service handles error messages
         },
       });
   }
@@ -494,5 +489,9 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
           }
         },
       });
+  }
+
+  trackByIndex(index: number): number {
+    return index;
   }
 }

@@ -1,9 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { TableLazyLoadEvent } from 'primeng/table';
 import { addDays, differenceInDays, format } from 'date-fns';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
 import {
   EMONEY_STATUS,
@@ -16,6 +16,7 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { DateRangeValidationService } from 'src/app/shared/services/date-range-validation.service';
 import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
 import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
@@ -216,7 +217,9 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
             }
           }
         },
-        error: (err: any) => {},
+        error: () => {
+          // Handle error silently or log if needed
+        },
       });
   }
 
@@ -302,9 +305,9 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
             this.alertService.showErrorMessage(res?.responseMessage || 'Failed to request report generation');
           }
         },
-        error: (err) => {
+        error: () => {
           this.showDownloadConfirmModal = false;
-          this.alertService.showErrorMessage('Error requesting report generation');
+          // this.alertService.showErrorMessage('Error requesting report generation');
         },
       });
   }
@@ -346,7 +349,7 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
           this.requestList = [...res.body.data.data];
           this.isLoading = false;
         },
-        error: (err: any) => {
+        error: () => {
           this.isLoading = false;
         },
       });
@@ -359,7 +362,7 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
     this.getList();
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
+  protected onFilter(op: OverlayPanel) {
     // Validate date range if both dates are selected
     if (this.queryModel.fromDate && this.queryModel.toDate) {
       const validation = this.dateRangeValidationService.validateDateRangeForFilter(
@@ -389,7 +392,7 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
     }
   }
 
-  protected onReset(op: OverlayPanel, event: Event) {
+  protected onReset(op: OverlayPanel) {
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
@@ -444,7 +447,7 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
         next: () => {
           // Download completed successfully - service handles success messages
         },
-        error: (error) => {
+        error: () => {
           // Download failed - service handles error messages
         },
       });
@@ -561,7 +564,6 @@ export class DistributorEmoneyRequestPendingListComponent implements OnInit, OnD
             this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
           }
         },
-        error: (err) => {},
       });
   }
 }
