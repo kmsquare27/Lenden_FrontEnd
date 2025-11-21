@@ -1,6 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { ConfirmationService } from 'primeng/api';
 import { Subject, takeUntil } from 'rxjs';
 import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
 import {
@@ -10,6 +9,7 @@ import {
 import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { ConfirmationDialogService } from 'src/app/shared/services/confirmation-dialog.service';
 
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { IRole, IRoleFilter } from '../role.model';
@@ -42,7 +42,7 @@ export class RoleListComponent implements OnInit, OnDestroy {
     private roleService: RoleService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService
+    private confirmationDialogService: ConfirmationDialogService
   ) {}
 
   ngOnInit(): void {
@@ -275,12 +275,9 @@ export class RoleListComponent implements OnInit, OnDestroy {
   }
 
   private deleteRole(id: any): void {
-    this.confirmationService.confirm({
+    this.confirmationDialogService.confirm({
       message: 'Are you sure that you want to delete this Role?',
       header: 'Delete Role',
-      icon: 'pi pi-exclamation-triangle',
-      rejectButtonStyleClass: 'confirm-dialog__reject',
-      acceptButtonStyleClass: 'confirm-dialog__accept',
       accept: () => {
         this.roleService
           .delete(id)
@@ -293,9 +290,6 @@ export class RoleListComponent implements OnInit, OnDestroy {
               }
             },
           });
-      },
-      reject: () => {
-        this.alertService.showAlertMessage('Warning', 'Role is not Deleted');
       },
     });
   }
