@@ -127,7 +127,8 @@ body {
 .p-datepicker {
   // Navigation buttons (prev/next month/year)
   .p-datepicker-header {
-    button {
+    .p-datepicker-prev-button,
+    .p-datepicker-next-button {
       width: 2rem !important;
       height: 2rem !important;
     }
