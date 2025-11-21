@@ -1,193 +1,153 @@
-<div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>All Initiated Counter Requests</h3>
-    </div>
-    <div class="user-list-header__action col-6 text-right">
-      <!-- <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
-          <i class="pi pi-filter"></i> Filter
-        </button> -->
-    </div>
-  </section>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="requestList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  [appliedFilters]="advancedFilter?.appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+></app-reusable-data-table>
 
-  <p-table [value]="requestList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{'min-width': '50rem'}" [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th>User Name</th>
-        <th>Merchant Identity</th>
-        <th>Email</th>
-        <th>Mobile No</th>
-        <th>Created Date</th>
-        <th class="text-center">Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-request>
-      <tr>
-        <td>{{i + 1}}</td>
-        <td>{{ request.userName }}</td>
-        <td>{{ request.merchantIdentity }}</td>
-        <td>{{ request.email }}</td>
-        <td>{{ request.mobileNo }}</td>
-        <td>
-          {{ request?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">{{
-            request?.createdDate | date : "h:mm a" : "Asia/Dhaka"
-            }}</small>
-        </td>
-        <!-- <td>
-            <p-image 
-              [alt]="request.tnxRefNo" 
-              [preview]="true"
-              [width]="'150'"
-              [src]="request.uploadedDocuments ?? 'https://th.bing.com/th/id/OIP.X1L_-_KWDDWCZ1FYoYLfMAHaH7?pid=ImgDet&w=860&h=920&rs=1'" 
-            ></p-image>
-          </td> -->
-        <td>
-          <div class="btn-wrapper">
-            <!-- <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Details" tooltipPosition="top"
-                class="p-button-rounded p-button-secondary p-button-text"></button> -->
-            <button pButton pRipple type="button" icon="pi pi-check" pTooltip="Approve" tooltipPosition="top"
-              class="p-button-rounded p-button-success p-button-text"
-              (click)="approveForm.toggle($event); currentRequestData = request"></button>
-            <button pButton pRipple type="button" icon="pi pi-times" pTooltip="Reject" tooltipPosition="top"
-              class="p-button-rounded p-button-danger p-button-text p-button-danger"
-              (click)="rejectForm.toggle($event); currentRequestData = request"></button>
-            <button pButton pRipple type="button" icon="pi pi-info-circle" pTooltip="Info" tooltipPosition="top"
-              class="p-button-rounded  p-button-text "
-              (click)="infoForm.toggle($event); currentRequestData = request"></button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="paginatorleft"> </ng-template>
-    <ng-template pTemplate="paginatorright"> </ng-template>
-    <tr>
-      <td>{{totalSize}}</td>
-    </tr>
-  </p-table>
-</div>
+<!-- Advanced Filter Popover -->
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Counter Requests'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (reset)="onAdvancedFilterReset()"
+></app-advanced-filter>
 
-<p-overlayPanel #approveForm [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-12">
-        <div class="col-12">
-          <div class="p-inputgroup">
-            <input type="text" pInputText placeholder="Enter Remarks">
-          </div>
+<!-- Approve Dialog -->
+<p-dialog
+  [(visible)]="approveDialogVisible"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  header="Approve Counter Request"
+  [closable]="true"
+>
+  <div class="flex flex-col gap-4">
+    <div class="field">
+      <label for="approveComments" class="font-medium mb-2 block">Remarks</label>
+      <textarea
+        id="approveComments"
+        pTextarea
+        [(ngModel)]="approveComments"
+        rows="4"
+        [autoResize]="false"
+        placeholder="Enter remarks..."
+        class="w-full"
+      ></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        label="Cancel"
+        icon="pi pi-times"
+        aria-setsize="small"
+        size="small"
+        severity="secondary"
+        [text]="true"
+        (onClick)="approveDialogVisible = false"
+      ></p-button>
+      <p-button
+        label="Approve"
+        icon="pi pi-check"
+        aria-setsize="small"
+        size="small"
+        severity="success"
+        (onClick)="onApprove()"
+      ></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Reject Dialog -->
+<p-dialog
+  [(visible)]="rejectDialogVisible"
+  [modal]="true"
+  [style]="{ width: '480px' }"
+  header="Reject Counter Request"
+  [closable]="true"
+>
+  <div class="flex flex-col gap-4">
+    <div class="field">
+      <label for="rejectComments" class="font-medium mb-2 block">Remarks</label>
+      <textarea
+        id="rejectComments"
+        pTextarea
+        [(ngModel)]="rejectComments"
+        rows="4"
+        [autoResize]="false"
+        placeholder="Enter remarks..."
+        class="w-full"
+      ></textarea>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end gap-2">
+      <p-button
+        label="Cancel"
+        icon="pi pi-times"
+        severity="secondary"
+        [text]="true"
+        (onClick)="rejectDialogVisible = false"
+      ></p-button>
+      <p-button label="Reject" icon="pi pi-times" severity="danger" (onClick)="onReject()"></p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- Info Dialog -->
+<p-dialog
+  [(visible)]="infoDialogVisible"
+  [modal]="true"
+  [style]="{ width: '600px' }"
+  header="Counter Details"
+  [closable]="true"
+>
+  <div class="flex flex-col gap-4" *ngIf="currentRequestData">
+    <div class="border-round surface-ground p-4">
+      <div class="grid gap-4">
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Merchant Identity</label>
+          <span class="text-surface-700">{{ currentRequestData.merchantIdentity }}</span>
         </div>
-
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(approveForm, $event)">
-            Cancel
-          </button>
-          <button class="btn btn-primary m-1" (click)="updateStatus(currentRequestData.id, 1)">
-            Approve
-          </button>
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">User Name</label>
+          <span class="text-surface-700">{{ currentRequestData.userName }}</span>
+        </div>
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Counter Name</label>
+          <span class="text-surface-700">{{ currentRequestData.counterName }}</span>
+        </div>
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Counter Mobile No</label>
+          <span class="text-surface-700">{{ currentRequestData.mobileNo }}</span>
+        </div>
+        <div class="col-12 md:col-6">
+          <label class="font-semibold block mb-1">Email</label>
+          <span class="text-surface-700">{{ currentRequestData.email }}</span>
         </div>
       </div>
     </div>
-  </ng-template>
-</p-overlayPanel>
-<p-overlayPanel #rejectForm [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-12">
-        <div class="col-12">
-          <div class="p-inputgroup">
-            <input type="text" pInputText placeholder="Enter Remarks">
-          </div>
-        </div>
+  </div>
 
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="closeCommentForm(rejectForm, $event)">
-            Cancel
-          </button>
-          <button class="btn btn-danger m-1" (click)="updateStatus(currentRequestData.id, 2)">
-            Reject
-          </button>
-        </div>
-      </div>
+  <ng-template pTemplate="footer">
+    <div class="flex justify-end">
+      <p-button
+        label="Close"
+        icon="pi pi-times"
+        severity="secondary"
+        [text]="true"
+        (onClick)="infoDialogVisible = false"
+      ></p-button>
     </div>
   </ng-template>
-</p-overlayPanel>
-
-<p-overlayPanel #infoForm [style]="{ width: '450px' }" [dismissable]="true" (onOutsideClick)="infoForm.hide()">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-12">
-        <div class="col-12">
-          <div class="text-right">
-            <button (click)="closeCommentForm(infoForm, $event)">X</button>
-          </div>
-          <div class="text-center">
-            <h3><strong>Counter Details</strong></h3>
-          </div>
-          <div class="custom-format border-container">
-            <p>
-              <strong>Merchant Identity:</strong> {{ currentRequestData.merchantIdentity }}
-            </p>
-            <p>
-              <strong>UserName:</strong> {{ currentRequestData.userName }}
-            </p>
-            <p>
-              <strong>Counter Name:</strong> {{ currentRequestData.counterName }}
-            </p>
-            <p>
-              <strong>Counter Mobile No:</strong> {{ currentRequestData.mobileNo }}
-            </p>
-            <p>
-              <strong>Email:</strong> {{ currentRequestData.email }}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </ng-template>
-</p-overlayPanel>
-
-
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{width: '450px'}">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="bankName">Bank</label>
-          <input pInputText placeholder="Bank Name" id="bankName" type="text" [(ngModel)]="queryModel" />
-        </div>
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="userIdentity">User Identity</label>
-          <input pInputText placeholder="User Identity" id="userIdentity" type="text" [(ngModel)]="queryModel" />
-        </div>
-        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-          <div class="row">
-            <div class="col">
-              <label htmlFor="username">From Date</label>
-              <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"
-                (calendarClick)="onDateSelected()"></app-custom-calendar>
-            </div>
-            <div class="col">
-              <label htmlFor="username">To Date</label>
-              <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"
-                (calendarClick)="onDateSelected()"></app-custom-calendar>
-            </div>
-          </div>
-        </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
-        </div>
-      </div>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+</p-dialog>
 
 <p-confirmDialog></p-confirmDialog>

@@ -1,4 +1,4 @@
-import { QueryModel } from "src/app/shared/common/query.model";
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 export interface ICustomer {
   id?: number | any;
@@ -37,7 +37,6 @@ export class ICustomerActivityLogFilter extends QueryModel {
   activityTypeCode?: any | null;
   activityStatusCode?: any | null;
 }
-
 
 export enum KycStatus {
   KYC_NOT_SUBMITTED = 'KYC_NOT_SUBMITTED',

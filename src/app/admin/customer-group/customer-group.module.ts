@@ -1,24 +1,22 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
-import { CustomerGroupRoutingModule } from './customer-group-routing.module';
 import { CustomerGroupFormComponent } from './customer-group-form/customer-group-form.component';
 import { CustomerGroupListComponent } from './customer-group-list/customer-group-list.component';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-
+import { CustomerGroupRoutingModule } from './customer-group-routing.module';
+import { SharedModule } from '../../shared/shared.module';
 
 @NgModule({
-  declarations: [
-    CustomerGroupFormComponent,
-    CustomerGroupListComponent
-  ],
+  declarations: [CustomerGroupFormComponent, CustomerGroupListComponent],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
-    CustomerGroupRoutingModule
-  ]
+    SharedModule,
+    CustomerGroupRoutingModule,
+  ],
 })
-export class CustomerGroupModule { }
+export class CustomerGroupModule {}
