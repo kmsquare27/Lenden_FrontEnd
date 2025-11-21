@@ -1,19 +1,18 @@
 import { HttpResponse } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { jwtDecode } from 'jwt-decode';
 import { MessageService } from 'primeng/api';
 import { finalize, Observable } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { TempRequestService } from './../../../core/services/temp-request.service';
 
-import { jwtDecode } from 'jwt-decode';
 import { DynamicMenuService } from '../../dynamic-menu/dynamic-menu.service';
 import { IRole, NewRole } from '../role.model';
 import { RoleService } from '../role.service';
-type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<
-  Omit<T, 'id'>
-> & { id: T['id'] };
+import { TempRequestService } from './../../../core/services/temp-request.service';
+
+type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>> & { id: T['id'] };
 
 /**
  * Type for createFormGroup and resetForm argument.
@@ -31,12 +30,12 @@ type RoleFormGroupContent = {
 export type RoleFormGroup = FormGroup<RoleFormGroupContent>;
 
 @Component({
-    selector: 'app-role-form',
-    templateUrl: './role-form.component.html',
-    styleUrls: ['./role-form.component.scss'],
-    standalone: false
+  selector: 'app-role-form',
+  templateUrl: './role-form.component.html',
+  styleUrls: ['./role-form.component.scss'],
+  standalone: false,
 })
-export class RoleFormComponent {
+export class RoleFormComponent implements OnInit {
   editForm: RoleFormGroup = this.createRoleFormGroup();
 
   roleForm: FormGroup | null = null;
@@ -129,10 +128,7 @@ export class RoleFormComponent {
         this.originalMenus = JSON.parse(JSON.stringify(this.menus));
       },
       error: (err) => {
-        this.alertService.showCommonAlertMessage(
-          'Failed to load menus. Please try again later.',
-          'E100000'
-        );
+        this.alertService.showCommonAlertMessage('Failed to load menus. Please try again later.', 'E100000');
         console.error('Error loading menus:', err);
       },
     });
@@ -141,20 +137,15 @@ export class RoleFormComponent {
   getDetails(id: string | any): void {
     this.roleService.find(id).subscribe({
       next: (res: any) => {
-        console.log(res);
-
         this.role = res.body.data;
-        console.log(this.role);
 
         this.updateForm(this.role as any);
       },
-      error: (err: any) => console.log(err),
+      error: () => {},
     });
   }
 
-  createRoleFormGroup(
-    role: RoleFormGroupInput = { id: null, isAdmin: true }
-  ): RoleFormGroup {
+  createRoleFormGroup(role: RoleFormGroupInput = { id: null, isAdmin: true }): RoleFormGroup {
     const roleRawValue = {
       ...this.getFormDefaults(),
       ...role,
@@ -194,8 +185,7 @@ export class RoleFormComponent {
 
     this.menus.forEach((menu, menuIndex) => {
       menu.subMenus.forEach((subMenu: any, subMenuIndex: number) => {
-        const originalSubMenu =
-          this.originalMenus[menuIndex]?.subMenus[subMenuIndex];
+        const originalSubMenu = this.originalMenus[menuIndex]?.subMenus[subMenuIndex];
         const hasChanges =
           subMenu.browsePermission !== originalSubMenu?.browsePermission ||
           subMenu.createPermission !== originalSubMenu?.createPermission ||
@@ -208,30 +198,10 @@ export class RoleFormComponent {
             ...filteredSubMenu,
             roleId: null,
             menuLinkId: subMenu.menuLinkId,
-            browsePermission:
-              subMenu.browsePermission === null
-                ? null
-                : subMenu.browsePermission
-                ? 'Y'
-                : 'N',
-            createPermission:
-              subMenu.createPermission === null
-                ? null
-                : subMenu.createPermission
-                ? 'Y'
-                : 'N',
-            modifyPermission:
-              subMenu.modifyPermission === null
-                ? null
-                : subMenu.modifyPermission
-                ? 'Y'
-                : 'N',
-            deletePermission:
-              subMenu.deletePermission === null
-                ? null
-                : subMenu.deletePermission
-                ? 'Y'
-                : 'N',
+            browsePermission: subMenu.browsePermission === null ? null : subMenu.browsePermission ? 'Y' : 'N',
+            createPermission: subMenu.createPermission === null ? null : subMenu.createPermission ? 'Y' : 'N',
+            modifyPermission: subMenu.modifyPermission === null ? null : subMenu.modifyPermission ? 'Y' : 'N',
+            deletePermission: subMenu.deletePermission === null ? null : subMenu.deletePermission ? 'Y' : 'N',
           });
         }
       });
@@ -253,30 +223,17 @@ export class RoleFormComponent {
     console.log(payload);
 
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(
-        this.previousData,
-        this.updatedData
-      );
+      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
 
       if (this.remarksDetails.startsWith('F')) {
-        this.subscribeToSaveResponse(
-          this.roleService.update(
-            payload,
-            this.displayData,
-            this.remarksDetails
-          )
-        );
+        this.subscribeToSaveResponse(this.roleService.update(payload, this.displayData, this.remarksDetails));
       } else {
-        this.alertService.showCommonAlertMessage(
-          "You haven't made any changes"
-        );
+        this.alertService.showCommonAlertMessage("You haven't made any changes");
       }
     } else {
       this.remarksDetails = 'New data has been created';
       this.displayData = JSON.stringify(payload);
-      this.subscribeToSaveResponse(
-        this.roleService.create(payload, this.displayData, this.remarksDetails)
-      );
+      this.subscribeToSaveResponse(this.roleService.create(payload, this.displayData, this.remarksDetails));
     }
   }
 
@@ -284,14 +241,10 @@ export class RoleFormComponent {
     return form.getRawValue() as IRole | NewRole;
   }
 
-  protected subscribeToSaveResponse(
-    result: Observable<HttpResponse<any>>
-  ): void {
+  protected subscribeToSaveResponse(result: Observable<HttpResponse<any>>): void {
     result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
-      next: (res: any) =>
-        this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
-      error: (err) =>
-        this.onSaveError(err.error.responseMessage, err.error.responseCode),
+      next: (res: any) => this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
+      error: (err) => this.onSaveError(err.error.responseMessage, err.error.responseCode),
     });
   }
 
@@ -331,5 +284,11 @@ export class RoleFormComponent {
     window.history.back();
   }
 
+  trackByMenuId(_index: number, menu: any): any {
+    return menu.menuId || menu.id || _index;
+  }
 
+  trackByMenuLinkId(_index: number, subMenu: any): any {
+    return subMenu.menuLinkId || subMenu.id || _index;
+  }
 }
