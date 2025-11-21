@@ -407,7 +407,6 @@ export class RoleListComponent implements OnInit, OnDestroy {
 
       case 'clearFilters':
         this.queryModel = new RoleFilter(0, 10);
-        this.appliedFilters = []; // Clear parent chips
         if (this.advancedFilter) {
           this.advancedFilter.resetFilters();
         }
@@ -463,7 +462,6 @@ export class RoleListComponent implements OnInit, OnDestroy {
 
   onAdvancedFilterReset(): void {
     this.queryModel = new RoleFilter(0, 10);
-    this.appliedFilters = []; // Clear parent chips
     if (this.advancedFilter) {
       this.advancedFilter.resetFilters();
     }
@@ -527,7 +525,6 @@ export class RoleListComponent implements OnInit, OnDestroy {
   [data]="roles"
   [totalRecords]="totalSize"
   [loading]="loading"
-  [appliedFilters]="appliedFilters"
   (tableEvent)="handleTableEvent($event)"
 >
 </app-reusable-data-table>
@@ -540,7 +537,6 @@ export class RoleListComponent implements OnInit, OnDestroy {
   [enableAppliedFilterChips]="true"
   (apply)="onAdvancedFilterApply($event)"
   (filterReset)="onAdvancedFilterReset()"
-  (appliedFiltersChange)="appliedFilters = $event"
 >
 </app-advanced-filter>
 ```
@@ -765,9 +761,18 @@ actions: [
 
 ## Advanced Filter Integration
 
+### Architecture Overview
+
+**How It Works**:
+
+- `AdvancedFilterComponent` manages filter chips **internally** with `enableAppliedFilterChips="true"`
+- Chips are automatically built from field definitions when filters are applied
+- `ReusableDataTableComponent` gets chips automatically via internal component communication
+- Parent component only manages `queryModel` (filter state) - NO chip management needed
+
 ### Template Setup
 
-**Recommended Pattern: Parent-Managed Chips**
+**Correct Pattern: AdvancedFilter Internal Chip Management** ✅
 
 ```html
 <app-reusable-data-table
@@ -775,7 +780,6 @@ actions: [
   [data]="dataList"
   [totalRecords]="totalSize"
   [loading]="loading"
-  [appliedFilters]="appliedFilters"                  <!-- Parent-managed chips array -->
   (tableEvent)="handleTableEvent($event)"
 >
 </app-reusable-data-table>
@@ -784,11 +788,10 @@ actions: [
   #advancedFilter
   [title]="'Filter Items'"                            <!-- Optional: Custom title -->
   [fields]="advancedFilterFields"                     <!-- Required: Field definitions -->
-  [initialValues]="initialFilterValues"               <!-- Required: Pre-populate filters -->
-  [enableAppliedFilterChips]="true"                   <!-- Required: Enable chip generation -->
+  [initialValues]="initialFilterValues"               <!-- Optional: Pre-populate filters -->
+  [enableAppliedFilterChips]="true"                   <!-- Required: Enable internal chip management -->
   (apply)="onAdvancedFilterApply($event)"            <!-- Required: Apply handler -->
   (filterReset)="onAdvancedFilterReset()"            <!-- Required: Reset handler -->
-  (appliedFiltersChange)="appliedFilters = $event"   <!-- Required: Sync chips to parent -->
 >
 </app-advanced-filter>
 ```
@@ -801,8 +804,10 @@ export class ListComponent implements OnInit, OnDestroy {
 
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
-  initialFilterValues: Record<string, any> = {};
-  appliedFilters: { key: string; label: string; value: any }[] = []; // Parent-managed chips
+  initialFilterValues: Record<string, any> = {}; // Optional: for pre-populating filters
+
+  // ❌ DO NOT DECLARE appliedFilters - handled internally by AdvancedFilterComponent
+  // ❌ DO NOT CREATE rebuildAppliedFilters() method - handled internally
 
   // ... rest of properties
 }
@@ -810,28 +815,28 @@ export class ListComponent implements OnInit, OnDestroy {
 
 **Key Points:**
 
-1. **Parent-Managed Chips Pattern** ⭐ (Recommended):
-   - Parent component owns the `appliedFilters` array
-   - Advanced filter emits `(appliedFiltersChange)` when chips change
-   - Parent listens with: `(appliedFiltersChange)="appliedFilters = $event"`
-   - Data table receives chips via `[appliedFilters]="appliedFilters"`
-   - Single source of truth, better for OnPush change detection
+1. **Internal Chip Management** ⭐ (Required):
+   - AdvancedFilterComponent manages chips internally with `enableAppliedFilterChips="true"`
+   - Chips are auto-generated from field definitions using internal `rebuildAppliedFilters()` method
+   - ReusableDataTable displays chips automatically via internal component communication
+   - Parent component has **ZERO** chip management code
+   - NO `appliedFilters` property declaration
+   - NO `rebuildAppliedFilters()` method
+   - NO `(appliedFiltersChange)` event binding
 
 2. **Event Names** (Critical!):
    - Use `(apply)` NOT `(onApply)`
    - Use `(filterReset)` NOT `(reset)` or `(onReset)`
-   - Use `(appliedFiltersChange)` to sync chips to parent
    - These match the actual `@Output()` names in the component
 
 3. **Filter Removal Flow**:
 
    ```
    User clicks X on chip → Data table emits 'filterRemove' event →
-   Parent's handleTableEvent() clears query model field →
+   Parent's handleTableEvent() clears query model field(s) →
    Parent calls advancedFilter.removeFilter(key) →
-   Advanced filter updates its appliedFilters →
-   Advanced filter emits appliedFiltersChange →
-   Parent receives updated chips array →
+   AdvancedFilter internally rebuilds chips →
+   Chips update automatically →
    Parent reloads data
    ```
 
@@ -843,7 +848,6 @@ export class ListComponent implements OnInit, OnDestroy {
    Data table calls table.clear() (resets pagination) →
    Parent's handleTableEvent() case 'clearFilters':
      - Reset query model: this.queryModel = new FilterModel(0, 10);
-     - Clear parent chips: this.appliedFilters = [];
      - Reset advanced filter: this.advancedFilter.resetFilters();
      - DO NOT call getList() here! ❌
    Table.clear() triggers lazy load event →
@@ -853,16 +857,40 @@ export class ListComponent implements OnInit, OnDestroy {
    **Result**: Only ONE API call via lazyLoad, not two
 
 5. **Advanced Filter Reset Flow**:
+
    ```
    User clicks "Reset" in advanced filter →
    Advanced filter emits (filterReset) →
    Parent's onAdvancedFilterReset():
      - Reset query model
-     - Clear parent chips: this.appliedFilters = [];
-     - Call advancedFilter.resetFilters() (non-emitting reset)
+     - Call advancedFilter.resetFilters() (silent reset)
      - Call getList() to fetch data ✅
    ```
+
    **Result**: Single API call triggered explicitly
+
+6. **Internal Chip Building Process** (Automatic):
+
+   ```
+   AdvancedFilter.onApply() called →
+   Sanitizes form values →
+   Emits apply event to parent →
+   Calls rebuildAppliedFilters(payload) internally →
+   Intelligently builds chips:
+     - Collapses dateRange into single chip (from/to)
+     - Collapses rangeNumber into single chip (min/max)
+     - Maps select/multiselect values to labels
+     - Formats display values automatically
+   Chips display in DataTable automatically
+   ```
+
+7. **Why This Pattern is Better**:
+   - ✅ **40-50 lines less code** per component
+   - ✅ **Single source of truth** - AdvancedFilterComponent owns chip logic
+   - ✅ **Automatic synchronization** - chips always reflect filter state
+   - ✅ **No manual sync bugs** - impossible to have mismatched chips
+   - ✅ **Easier maintenance** - one place to update chip logic
+   - ✅ **Consistent behavior** - all components work identically
 
 ### Component Properties
 
@@ -932,18 +960,26 @@ export class ListComponent implements OnInit, OnDestroy {
 
 ```typescript
 {
-  key: 'fromDate',
+  key: 'dateRange',              // Internal key for the range picker
   label: 'Date Range',
   type: 'dateRange',
-  rangeKeys: { from: 'fromDate', to: 'toDate' }, // Required for proper chip generation!
+  rangeKeys: { from: 'fromDate', to: 'toDate' }, // Required! Maps to query model properties
+  dateFormat: 'YYYY-MM-DD',      // Optional: default format
 }
 ```
 
 **Critical**: The `rangeKeys` property is **required** for `dateRange` type fields. It tells the Advanced Filter component:
 
-- Which query model properties map to the from/to dates
-- How to generate proper filter chips
-- Which fields to clear when the chip is removed
+- Which query model properties map to the from/to dates (`fromDate`, `toDate`)
+- How to generate a **single chip** combining both dates: `"2025-01-01 → 2025-01-31"`
+- Which fields to clear when the chip is removed (clears both from and to)
+- The chip key will be the `from` key (`fromDate` in this example)
+
+**Chip Behavior**:
+
+- Creates ONE chip for the entire date range (not two separate chips)
+- Displays as: `"Date Range: 2025-01-01 → 2025-01-31"`
+- Removing the chip clears both `fromDate` and `toDate` from query model
 
 Without `rangeKeys`, date range filters will not generate chips correctly and chip removal will fail.
 
@@ -1235,7 +1271,6 @@ export class RoleListComponent implements OnInit, OnDestroy {
   // Advanced filter
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
-  appliedFilters: { key: string; label: string; value: any }[] = []; // Parent-managed chips
 
   // Memory management
   private $unsubscribe = new Subject<void>();
@@ -1404,14 +1439,22 @@ export class RoleListComponent implements OnInit, OnDestroy {
             { label: 'Inactive', value: 'false' },
           ],
         },
-        { key: 'fromDate', label: 'Date Range', type: 'dateRange' },
+        {
+          key: 'dateRange',
+          label: 'Date Range',
+          type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' }, // Required for chip generation
+        },
       ];
 
+      // Pre-populate filter values from current query model
       this.initialFilterValues = {
         name: this.queryModel.name || null,
         status: this.queryModel.status || null,
-        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
-        toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null,
+        dateRange:
+          this.queryModel.fromDate && this.queryModel.toDate
+            ? [new Date(this.queryModel.fromDate), new Date(this.queryModel.toDate)]
+            : null,
       };
     }
     this.advancedFilter?.toggle(event);
@@ -1419,17 +1462,24 @@ export class RoleListComponent implements OnInit, OnDestroy {
 
   onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
     const f = event.filters;
+
+    // Simple fields - map directly
     this.queryModel.name = f['name'] ?? null;
     this.queryModel.status = f['status'] ?? null;
+
+    // Date range fields - already formatted by AdvancedFilter
     this.queryModel.fromDate = f['fromDate'] ?? null;
     this.queryModel.toDate = f['toDate'] ?? null;
+
+    // Reset pagination and fetch data
     this.queryModel.pageNumber = 0;
     this.loadRoles();
+
+    // ❌ NO chip building needed - AdvancedFilter handles it automatically!
   }
 
   onAdvancedFilterReset(): void {
     this.queryModel = new IRoleFilter(0, 10);
-    this.appliedFilters = []; // Clear parent chips
     if (this.advancedFilter) {
       this.advancedFilter.resetFilters();
     }
@@ -1510,7 +1560,32 @@ this.service.getData()
 - Check network tab for API errors
 - Verify Content-Type header
 
-### 6. **Filter Chips Not Appearing or Not Clearing** 🆕
+### 6. **Filter Chips Not Appearing** 🆕
+
+**Problem**: Filter chips don't show up after applying filters.
+
+**Root Cause**: Missing `[enableAppliedFilterChips]="true"` on AdvancedFilter component.
+
+**Solution**:
+
+```html
+<!-- ❌ Wrong - Chips disabled -->
+<app-advanced-filter
+  #advancedFilter
+  [fields]="advancedFilterFields"
+  (apply)="onAdvancedFilterApply($event)"
+></app-advanced-filter>
+
+<!-- ✅ Correct - Chips enabled -->
+<app-advanced-filter
+  #advancedFilter
+  [fields]="advancedFilterFields"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+></app-advanced-filter>
+```
+
+### 7. **Date Range Chips Not Working** 🆕
 
 **Problem**: Date range filter chips don't show up or can't be removed.
 
@@ -1528,32 +1603,76 @@ this.service.getData()
 
 // ✅ Correct - With rangeKeys
 {
-  key: 'fromDate',
+  key: 'dateRange',              // Internal key for picker
   label: 'Date Range',
   type: 'dateRange',
-  rangeKeys: { from: 'fromDate', to: 'toDate' },
+  rangeKeys: { from: 'fromDate', to: 'toDate' }, // Maps to query model
 }
 ```
 
 **Why It's Needed**:
 
-- Advanced Filter needs to know which query model properties map to from/to dates
-- Chip generation requires knowing both field names
-- Chip removal needs to clear both fields simultaneously
+- AdvancedFilter needs `rangeKeys` to know which query model properties to populate
+- Chip generation collapses from/to into single chip using the `from` key
+- Chip removal must clear both `fromDate` and `toDate` simultaneously
+- Without it, chips won't generate and removal won't work
 
-**Affected Components** (Fixed as of Nov 21, 2025):
+### 8. **Manual Chip Building Still Present** 🆕
 
-- ✅ Distributor list
-- ✅ Counter management pending list
-- ✅ Role list
-- ✅ PRA list
-- ✅ Merchant list
-- ✅ Customer list
-- ✅ Agent list
-- ✅ All Maker-Checker lists
-- ✅ DSR list
-- ✅ eKYC list
-- ✅ Promotion list
+**Problem**: Component has `appliedFilters` property and manual chip building logic.
+
+**Root Cause**: Using legacy pattern instead of internal chip management.
+
+**Solution**:
+
+```typescript
+// ❌ Wrong - Legacy pattern
+appliedFilters: { key: string; label: string; value: any }[] = [];
+
+onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+  const f = event.filters;
+  this.queryModel.name = f['name'] ?? null;
+
+  // Manual chip building
+  this.appliedFilters = [];
+  if (f['name']) {
+    this.appliedFilters.push({ key: 'name', label: 'Name', value: f['name'] });
+  }
+
+  this.loadData();
+}
+
+// ✅ Correct - Internal chip management
+// NO appliedFilters property
+// NO manual chip building
+
+onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+  const f = event.filters;
+  this.queryModel.name = f['name'] ?? null;
+  this.queryModel.pageNumber = 0;
+  this.loadData();
+  // Chips are built automatically by AdvancedFilter!
+}
+```
+
+**Migration Steps**:
+
+1. Remove `appliedFilters` property declaration
+2. Remove all manual chip building code in `onAdvancedFilterApply`
+3. Remove manual chip clearing in `onAdvancedFilterReset` and `clearFilters`
+4. Remove `[appliedFilters]` binding from template
+5. Add `[enableAppliedFilterChips]="true"` to advanced filter
+6. Verify `filterRemove` calls `advancedFilter.removeFilter()`
+
+**Components Migrated** (Nov 22, 2025):
+
+- ✅ user-management
+- ✅ promotion-list
+- ✅ maker-checker-request-list
+- ✅ maker-checker-approved-list
+- ✅ maker-checker-reject-list
+- ✅ gl-account-list
+- ✅ journal-list
 
 ---
 
@@ -1573,11 +1692,10 @@ this.service.getData()
 ✅ **Use `ResponseCodeEnum` for response checking**  
 ✅ **Clean query models before API calls**  
 ✅ **Test memory leaks with DevTools**  
-✅ **Use parent-managed `appliedFilters` array**  
-✅ **Clear `appliedFilters` in both `clearFilters` and `onAdvancedFilterReset`**  
+✅ **Use internal chip management** - NO `appliedFilters` property in parent  
+✅ **Enable chips with `[enableAppliedFilterChips]="true"`** in AdvancedFilter  
 ✅ **Add `rangeKeys` to all `dateRange` filter fields**  
 ✅ **Don't call `getList()` in `clearFilters` case** (lazyLoad will trigger it)  
-✅ **Bind `(appliedFiltersChange)="appliedFilters = $event"` in template**
 ✅ **Use `date-fns` for ALL date formatting** (`format`, `formatISO`, `startOfDay`, `endOfDay`) – avoid manual `toISOString().split('T')` and remove `moment` usage in new code
 
 ---

@@ -1,15 +1,16 @@
+import { DatePipe } from '@angular/common';
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { catchError, forkJoin, of, Subject, takeUntil } from 'rxjs';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
 import {
   AdvancedFilterApplyEvent,
   AdvancedFilterField,
 } from 'src/app/shared/components/advanced-filter/advanced-filter.model';
 import { DataTableConfig, DataTableEvent } from 'src/app/shared/models/data-table-config.model';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
 import { IPromotionBanner, PromotionBannerFilter, linkedFeatureResponse } from '../promotion.models';
 import { PromotionService } from '../promotion.service';
 
@@ -25,7 +26,6 @@ export class PromotionListComponent implements OnInit, OnDestroy {
   tableConfig!: DataTableConfig;
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
-  appliedFilters: { key: string; label: string; value: any }[] = [];
   loading = false;
   private unsubscribe$ = new Subject<void>();
   queryModel: PromotionBannerFilter = new PromotionBannerFilter(0, 10);
@@ -219,11 +219,13 @@ export class PromotionListComponent implements OnInit, OnDestroy {
 
       case 'filterRemove':
         if (event.filterKey) {
-          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
           if (event.filterKey === 'bannerTitle') this.queryModel.bannerTitle = null;
           if (event.filterKey === 'isActive') this.queryModel.isActive = null;
-          if (event.filterKey === 'fromDate') this.queryModel.fromDate = null;
-          if (event.filterKey === 'toDate') this.queryModel.toDate = null;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = null;
+            this.queryModel.toDate = null;
+          }
+          this.advancedFilter?.removeFilter(event.filterKey);
           this.queryModel.pageNumber = 0;
           this.fetchBankList();
         }
@@ -231,7 +233,6 @@ export class PromotionListComponent implements OnInit, OnDestroy {
 
       case 'clearFilters':
         this.queryModel = new PromotionBannerFilter(0, 10);
-        this.appliedFilters = [];
         if (this.advancedFilter) {
           this.advancedFilter.resetFilters();
         }
@@ -277,45 +278,11 @@ export class PromotionListComponent implements OnInit, OnDestroy {
     this.queryModel.fromDate = f['fromDate'] ?? null;
     this.queryModel.toDate = f['toDate'] ?? null;
     this.queryModel.pageNumber = 0;
-
-    // Build applied filters for display
-    this.appliedFilters = [];
-    if (f['bannerTitle']) {
-      this.appliedFilters.push({
-        key: 'bannerTitle',
-        label: 'Banner Title',
-        value: f['bannerTitle'],
-      });
-    }
-    if (f['isActive'] !== null && f['isActive'] !== undefined) {
-      const statusLabel = this.statusList.find((s: any) => s.value === f['isActive'])?.label;
-      this.appliedFilters.push({
-        key: 'isActive',
-        label: 'Status',
-        value: statusLabel || f['isActive'],
-      });
-    }
-    if (f['fromDate']) {
-      this.appliedFilters.push({
-        key: 'fromDate',
-        label: 'From Date',
-        value: f['fromDate'],
-      });
-    }
-    if (f['toDate']) {
-      this.appliedFilters.push({
-        key: 'toDate',
-        label: 'To Date',
-        value: f['toDate'],
-      });
-    }
-
     this.fetchBankList();
   }
 
   onAdvancedFilterReset(): void {
     this.queryModel = new PromotionBannerFilter(0, 10);
-    this.appliedFilters = [];
     if (this.advancedFilter) {
       this.advancedFilter.resetFilters();
     }

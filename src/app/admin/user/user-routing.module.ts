@@ -1,11 +1,12 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { UserManagementComponent } from './user-management.component';
-import { UserFormComponent } from './user-form/user-form.component';
-import { UserDetailsComponent } from './user-details/user-details.component';
-import { UserProfileComponent } from '../account/user-profile/user-profile.component';
-import { UserRoleFormComponent } from './user-role-form/user-role-form.component';
+
 import { DevicelistComponent } from './devicelist/devicelist.component';
+import { UserDetailsComponent } from './user-details/user-details.component';
+import { UserFormComponent } from './user-form/user-form.component';
+import { UserManagementComponent } from './user-management.component';
+import { UserRoleFormComponent } from './user-role-form/user-role-form.component';
+import { UserProfileComponent } from '../account/user-profile/user-profile.component';
 
 const routes: Routes = [
   {
