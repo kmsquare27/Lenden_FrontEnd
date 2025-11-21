@@ -4,7 +4,6 @@
   [data]="glAccountList"
   [totalRecords]="totalSize"
   [loading]="loading"
-  [appliedFilters]="appliedFilters"
   (tableEvent)="handleTableEvent($event)"
 ></app-reusable-data-table>
 
@@ -17,5 +16,4 @@
   [enableAppliedFilterChips]="true"
   (apply)="onAdvancedFilterApply($event)"
   (filterReset)="onAdvancedFilterReset()"
-  (appliedFiltersChange)="appliedFilters = $event"
 ></app-advanced-filter>

@@ -35,7 +35,6 @@ export class MakerCheckerRejectListComponent implements OnInit, OnDestroy {
   // Advanced filter configuration
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
-  appliedFilters: { key: string; label: string; value: any }[] = [];
 
   // Memory leak prevention
   private $unsubscribe = new Subject<void>();
@@ -192,7 +191,10 @@ export class MakerCheckerRejectListComponent implements OnInit, OnDestroy {
 
       case 'filterRemove':
         if (event.filterKey) {
-          this.onFilterRemove(event.filterKey);
+          this.clearFilterFromQuery(event.filterKey);
+          this.advancedFilter?.removeFilter(event.filterKey);
+          this.queryModel.pageNumber = 0;
+          this.getList();
         }
         break;
 
@@ -293,67 +295,23 @@ export class MakerCheckerRejectListComponent implements OnInit, OnDestroy {
     this.queryModel.toDate = f['toDate'] ?? null;
     this.queryModel.pageNumber = 0;
 
-    // Build applied filters
-    this.appliedFilters = [];
-
-    if (f['featureCode']) {
-      this.appliedFilters.push({
-        key: 'featureCode',
-        label: 'Feature Name',
-        value: f['featureCode'],
-      });
-    }
-
-    if (f['createdBy']) {
-      this.appliedFilters.push({
-        key: 'createdBy',
-        label: 'Created By',
-        value: f['createdBy'],
-      });
-    }
-
-    if (f['fromDate']) {
-      this.appliedFilters.push({
-        key: 'fromDate',
-        label: 'From Date',
-        value: f['fromDate'],
-      });
-    }
-
-    if (f['toDate']) {
-      this.appliedFilters.push({
-        key: 'toDate',
-        label: 'To Date',
-        value: f['toDate'],
-      });
-    }
-
     this.getList();
   }
 
   onAdvancedFilterReset(): void {
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
-    this.appliedFilters = [];
     if (this.advancedFilter) {
       this.advancedFilter.resetFilters();
     }
-    this.getList();
-  }
-
-  onFilterRemove(filterKey: string): void {
-    this.appliedFilters = this.appliedFilters.filter((f) => f.key !== filterKey);
-    this.clearFilterFromQuery(filterKey);
-    this.queryModel.pageNumber = 0;
     this.getList();
   }
 
   onClearAllFilters(): void {
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
-    this.appliedFilters = [];
     if (this.advancedFilter) {
       this.advancedFilter.resetFilters();
     }
-    // Note: getList() will be called automatically by lazy load event from table.clear()
+    // Note: getList() will be called automatically by lazy load event from table.clear()  }
   }
 
   private clearFilterFromQuery(key: string): void {
