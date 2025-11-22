@@ -1,16 +1,16 @@
-<div class="card min-h-screen">
+<div class="min-h-screen p-4">
   <div class="flex justify-center items-start min-h-screen py-10">
-    <div class="bg-white rounded-lg w-full max-w-2xl border border-gray-300">
+    <div class="bg-white rounded-lg w-full max-w-2xl border border-gray-300 shadow-sm">
       <!-- Header -->
-      <div class="px-6 py-3 border-b bg-[#E4EAF1]">
-        <h2 class="text-lg font-semibold text-gray-800">Create Wallet</h2>
+      <div class="px-6 py-4 border-b bg-gray-50">
+        <h2 class="text-xl font-semibold text-gray-800">Create Wallet</h2>
       </div>
 
       <!-- Form -->
-      <form [formGroup]="walletForm" class="px-6 py-4 space-y-4">
+      <form [formGroup]="walletForm" class="px-6 py-6 space-y-4">
         <!-- Wallet Name -->
         <div>
-          <label class="block text-sm font-medium text-gray-700">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
             Wallet Name <span class="text-red-500">*</span>
           </label>
           <input
@@ -18,13 +18,13 @@
             type="text"
             formControlName="walletTitle"
             placeholder="Wallet Title"
-            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+            class="w-full"
           />
         </div>
 
         <!-- Wallet Code -->
         <div>
-          <label class="block text-sm font-medium text-gray-700">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
             Wallet Code <span class="text-red-500">*</span>
           </label>
           <input
@@ -32,26 +32,27 @@
             type="text"
             formControlName="walletCode"
             placeholder="Wallet Code"
-            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring focus:ring-blue-200"
+            class="w-full"
           />
         </div>
 
         <!-- Wallet Description -->
         <div>
-          <label class="block text-sm font-medium text-gray-700">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
             Wallet Description <span class="text-red-500">*</span>
           </label>
           <textarea
+            pInputTextarea
             formControlName="walletDescription"
             placeholder="Wallet Description"
             rows="3"
-            class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring focus:ring-blue-200 focus:outline-none"
+            class="w-full"
           ></textarea>
         </div>
 
         <!-- User Type -->
-        <div class="mb-4">
-          <label class="block text-sm font-medium text-gray-700">
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">
             User Type <span class="text-red-500">*</span>
           </label>
           <p-dropdown
@@ -65,24 +66,22 @@
         </div>
 
         <!-- Is Active -->
-        <div class="flex items-center gap-2 mb-4">
+        <div class="flex items-center gap-2">
           <p-checkbox
             inputId="isActive"
             formControlName="isActive"
             [binary]="true"
           ></p-checkbox>
-          <label for="isActive" class="text-sm text-gray-700">Is Active</label>
+          <label for="isActive" class="text-sm font-medium text-gray-700">Is Active</label>
         </div>
 
         <!-- Inherit Charges -->
-        <div
-          class="rounded-md border border-gray-200 bg-[#E4EAF1] p-3 flex justify-between items-start"
-        >
+        <div class="rounded-lg border border-gray-200 bg-gray-50 p-4 flex justify-between items-start gap-4">
           <div class="flex-1">
-            <p class="text-lg font-sans font-medium text-gray-800">
+            <p class="text-base font-semibold text-gray-800">
               Inherit Charges from Primary Wallet
             </p>
-            <p class="text-sm font-inter text-gray-500">
+            <p class="text-sm text-gray-600 mt-1">
               Apply primary wallet charges to this wallet, note that this charge
               configuration can be changed later.
             </p>
@@ -95,20 +94,19 @@
 
         <!-- Buttons -->
         <div class="flex justify-center gap-3 pt-4">
-          <button
+          <p-button
             type="button"
-            class="rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-          >
-            Cancel
-          </button>
-          <button
+            label="Cancel"
+            severity="secondary"
+            [outlined]="true"
+          ></p-button>
+          <p-button
             type="button"
-            (click)="submit()"
+            label="Save"
+            severity="primary"
+            (onClick)="submit()"
             [disabled]="walletForm.invalid"
-            class="rounded-md bg-[#0083CB] px-4 py-2 text-sm font-medium text-white hover:bg-[#0083CB] disabled:bg-gray-300"
-          >
-            Save
-          </button>
+          ></p-button>
         </div>
       </form>
     </div>
