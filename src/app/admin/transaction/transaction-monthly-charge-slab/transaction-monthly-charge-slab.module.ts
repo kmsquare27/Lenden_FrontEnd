@@ -1,24 +1,14 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
-import { TransactionMonthlyChargeSlabRoutingModule } from './transaction-monthly-charge-slab-routing.module';
-import { TransactionMonthlyChargeSlabListComponent } from './transaction-monthly-charge-slab-list/transaction-monthly-charge-slab-list.component';
-import { TransactionMonthlyChargeSlabFormComponent } from './transaction-monthly-charge-slab-form/transaction-monthly-charge-slab-form.component';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { SharedModule } from 'src/app/shared/shared.module';
 
+import { TransactionMonthlyChargeSlabFormComponent } from './transaction-monthly-charge-slab-form/transaction-monthly-charge-slab-form.component';
+import { TransactionMonthlyChargeSlabListComponent } from './transaction-monthly-charge-slab-list/transaction-monthly-charge-slab-list.component';
+import { TransactionMonthlyChargeSlabRoutingModule } from './transaction-monthly-charge-slab-routing.module';
 
 @NgModule({
-  declarations: [
-    TransactionMonthlyChargeSlabListComponent,
-    TransactionMonthlyChargeSlabFormComponent
-  ],
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    UIComponentModule,
-    TransactionMonthlyChargeSlabRoutingModule
-  ]
+  declarations: [TransactionMonthlyChargeSlabListComponent, TransactionMonthlyChargeSlabFormComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, TransactionMonthlyChargeSlabRoutingModule, SharedModule],
 })
-export class TransactionMonthlyChargeSlabModule { }
+export class TransactionMonthlyChargeSlabModule {}

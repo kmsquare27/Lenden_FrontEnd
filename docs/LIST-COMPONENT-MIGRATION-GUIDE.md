@@ -1,7 +1,7 @@
 # List Component Migration Guide
 
-**Version**: 1.0  
-**Date**: November 21, 2025  
+**Version**: 1.1  
+**Date**: November 22, 2025  
 **Angular**: 19  
 **PrimeNG**: 19  
 **Author**: AI Assistant
@@ -22,6 +22,7 @@
 10. [Common Patterns](#common-patterns)
 11. [Before & After Examples](#before--after-examples)
 12. [Troubleshooting](#troubleshooting)
+13. [Schema Reference & Legacy Pitfalls](#schema-reference--legacy-pitfalls)
 
 ---
 
@@ -37,6 +38,233 @@ This guide provides a comprehensive approach to migrating list components from l
 - ✅ **Type Safety**: Proper TypeScript interfaces and models
 - ✅ **Performance**: Lazy loading, virtual scrolling, optimized rendering
 - ✅ **Maintainability**: Clean code, separation of concerns, consistent patterns
+
+---
+
+## Schema Reference & Legacy Pitfalls
+
+This section codifies the **authoritative schema** for the reusable data table & advanced filter integration and lists all deprecated/legacy patterns that MUST NOT reappear. Use it for quick audits before committing list components.
+
+### 1. Authoritative Interfaces (Excerpt)
+
+```typescript
+// data-table-config.model.ts (canonical excerpt)
+export interface DataTableConfig {
+  tableId: string;
+  columns: DataTableColumn[];
+  features?: {
+    create?: boolean;
+    filter?: boolean;
+    export?: boolean;
+    rowHover?: boolean;
+    frozenActionColumn?: boolean;
+    alignFrozenActionColumn?: 'left' | 'right';
+    showFilterChips?: boolean; // auto-enabled when filter true unless set explicitly
+  };
+  actions?: DataTableAction[]; // ALWAYS an array, never a route object
+  dataKey?: string; // primary key
+  lazy?: boolean; // enable lazy events
+  emptyMessage?: string;
+  card?: { enabled: boolean; title?: string };
+}
+
+export interface DataTableColumn {
+  field: string;
+  header: string;
+  width?: string;
+  minWidth?: string;
+  dataType?: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'status' | 'custom';
+  filterable?: boolean;
+  bodyClass?: string; // alignment & styling (e.g. 'text-right')
+  truncate?: boolean;
+  truncateLength?: number;
+  copyable?: boolean;
+  badgeSeverityMap?: Record<string | number | boolean, string>; // for badge/status types
+  badgeRounded?: boolean;
+  dateDisplayMode?: 'date-only' | 'date-time';
+  remarksButtonConfig?: { severity?: string };
+  remarksButtonLabel?: string;
+  remarksShowEllipsis?: boolean;
+  remarksThreshold?: number;
+}
+
+export interface DataTableAction {
+  id: string; // emitted in DataTableEvent.action
+  label: string;
+  icon?: string;
+  severity?: string; // Prime severity token
+  variant?: 'text' | 'outlined' | 'contained';
+  showLabel?: boolean;
+  visible?: (row: any) => boolean; // conditional visibility
+}
+
+// Unified event contract
+export interface DataTableEvent {
+  type: 'lazyLoad' | 'create' | 'filter' | 'export' | 'action' | 'filterRemove' | 'clearFilters';
+  event?: any; // original PrimeNG lazy event or DOM event
+  action?: string; // id from DataTableAction when type === 'action'
+  data?: any; // row data when action fired
+  filterKey?: string; // key of filter being removed in filterRemove case
+}
+```
+
+### 2. Advanced Filter Field Rules
+
+```typescript
+export interface AdvancedFilterField {
+  key: string; // NEVER use 'name'
+  label: string;
+  type: 'text' | 'number' | 'boolean' | 'select' | 'multiselect' | 'date' | 'dateRange' | 'rangeNumber';
+  placeholder?: string;
+  options?: { label: string; value: any }[]; // select/multiselect
+  rangeKeys?: { from: string; to: string }; // REQUIRED when type === 'dateRange'
+  min?: number; // number/rangeNumber
+  max?: number; // number/rangeNumber
+}
+```
+
+DATE RANGE CHIP BEHAVIOR:
+
+- Provide a single `key` for the picker (e.g. 'dateRange').
+- `rangeKeys: { from: 'fromDate', to: 'toDate' }` ties the picker to query model properties.
+- Chip is emitted under the `from` key (e.g. `fromDate`). Removing it clears BOTH properties.
+
+### 3. Response Code Enum Path (Canonical)
+
+```
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+```
+
+Check success: `if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) { ... }`.
+
+### 4. Data Transformation Pattern
+
+ALWAYS map API results before assignment to table:
+
+```typescript
+this.items = res.data.data.map((item, index) => ({
+  ...item,
+  rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+  statusLabel: item.isActive ? 'Active' : 'Inactive',
+  amountFormatted: this.commonService.formatNumberWithFourDecimals(item.amount),
+}));
+```
+
+Do NOT put formatting logic directly in templates or rely on deprecated `customRender` functions.
+
+### 5. Legacy vs Current Mapping Quick Reference
+
+| Legacy / Wrong                                      | Current / Correct                                | Rationale                                         |
+| --------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------- |
+| `column.type`                                       | `column.dataType`                                | Unified enum for rendering behaviors              |
+| `align: 'right'`                                    | `bodyClass: 'text-right'`                        | Styling belongs to CSS utility classes            |
+| `customRender: fn`                                  | Pre-mapped formatted fields                      | Improves clarity & testability                    |
+| Actions object `{ editRoute: ... }`                 | `actions: DataTableAction[]`                     | Standard event-driven action emission             |
+| `event.lazyLoadEvent` / `event.originalEvent`       | `event.event`                                    | Single event property simplifies handling         |
+| Filter field `name`                                 | Filter field `key`                               | Eliminates naming ambiguity; matches internal map |
+| Manual chip arrays in parent                        | Automatic chips via `[enableAppliedFilterChips]` | Reduces boilerplate & sync bugs                   |
+| Missing `rangeKeys` on dateRange                    | `rangeKeys: { from: 'fromDate', to: 'toDate' }`  | Enables correct chip collapse & removal           |
+| Enum path `shared/enums/response-code.enum`         | `shared/Entity/response.enum`                    | Actual file location                              |
+| Raw date manipulations (`toISOString().split('T')`) | `date-fns` helpers (`format`, `startOfDay`)      | Consistency & readability                         |
+
+### 6. Mandatory Checks Before Merging a List Component
+
+Run through these every time:
+
+1. Columns use only supported keys (NO `align`, NO `type`, NO `customRender`).
+2. Numeric alignment done via `bodyClass: 'text-right'` or appropriate Tailwind class.
+3. Actions are an array; each `id` is handled in `handleTableEvent` case `'action'`.
+4. `DataTableEvent` switch only uses `event.type` and unified `event.event`.
+5. Advanced filter fields all use `key`; any `dateRange` includes `rangeKeys`.
+6. Success responses checked against `ResponseCodeEnum.OPERATION_SUCCESSFUL`.
+7. All derived display values created during data mapping (NOT inline in template).
+8. Pagination reset on filter apply: `this.queryModel.pageNumber = 0`.
+9. Clearing all filters relies on lazy load (do NOT duplicate API call).
+10. No stray legacy imports (e.g., unused PrimeNG v15 overlay panels for filtering).
+
+### 7. Common Anti-Patterns to Remove Immediately
+
+- Using `appliedFilters` property + manual chip array manipulation.
+- Calling `getList()` both in `clearFilters` AND again in subsequent lazy event.
+- Inconsistent response code path (mixing old enums directory).
+- Creating row index in template (`i + 1`) instead of mapped `rowIndex` field.
+- Inline ternary formatting for amounts/dates instead of pre-mapped fields.
+- Re-using outdated badge configuration key (`badgeConfig` instead of `badgeSeverityMap`).
+- Attempting to freeze action column with custom CSS instead of feature flag.
+
+### 8. Minimal Skeleton (Reference)
+
+```typescript
+tableConfig: DataTableConfig = {
+  tableId: 'example-list',
+  columns: [
+    { field: 'rowIndex', header: 'SL', width: '70px', filterable: false },
+    { field: 'name', header: 'Name', minWidth: '180px', filterable: false },
+    { field: 'statusLabel', header: 'Status', width: '110px', dataType: 'badge', badgeSeverityMap: { Active: 'success', Inactive: 'danger' }, badgeRounded: true },
+    { field: 'createdAt', header: 'Created', minWidth: '170px', dataType: 'date', dateDisplayMode: 'date-time' },
+  ],
+  features: { filter: true, showFilterChips: true, create: true, rowHover: true, frozenActionColumn: true, alignFrozenActionColumn: 'right' },
+  actions: [ { id: 'edit', label: 'Edit', icon: 'pi pi-pencil', severity: 'secondary', variant: 'text', showLabel: false } ],
+  dataKey: 'id',
+  lazy: true,
+  emptyMessage: 'No records found',
+  card: { enabled: true, title: 'Example Items' },
+};
+
+advancedFilterFields: AdvancedFilterField[] = [
+  { key: 'name', label: 'Name', type: 'text', placeholder: 'Enter name' },
+  { key: 'status', label: 'Status', type: 'select', options: [ { label: 'Active', value: 'true' }, { label: 'Inactive', value: 'false' } ] },
+  { key: 'dateRange', label: 'Created Range', type: 'dateRange', rangeKeys: { from: 'fromDate', to: 'toDate' } },
+];
+
+handleTableEvent(event: DataTableEvent) {
+  switch (event.type) {
+    case 'lazyLoad': {
+      const lazy = event.event; // Prime lazy load event
+      this.queryModel = { ...this.commonService.getPaginationQuery(lazy, this.queryModel) };
+      this.loadItems();
+      break;
+    }
+    case 'action':
+      if (event.action === 'edit') this.router.navigate(['/admin/example/edit', event.data.id]);
+      break;
+    case 'filter':
+      this.advancedFilter.toggle(event.event);
+      break;
+    case 'filterRemove':
+      if (event.filterKey === 'fromDate') { this.queryModel.fromDate = null; this.queryModel.toDate = null; }
+      else if (event.filterKey) { (this.queryModel as any)[event.filterKey] = null; }
+      this.queryModel.pageNumber = 0;
+      this.loadItems();
+      this.advancedFilter.removeFilter(event.filterKey!);
+      break;
+    case 'clearFilters':
+      this.queryModel = new ExampleFilterModel(0, this.queryModel.pageSize);
+      this.advancedFilter.resetFilters();
+      // Lazy load will fire next for single API call
+      break;
+    case 'create':
+      this.router.navigate(['/admin/example/create']);
+      break;
+  }
+}
+```
+
+### 9. Quick Self-Audit Script (Optional Idea)
+
+Consider adding an ESLint/TS rule or schematic later that flags: `align:`, `customRender:`, `type:`, `appliedFilters`, missing `rangeKeys` on `dateRange`, wrong `ResponseCodeEnum` import path.
+
+### 10. Why Mistakes Happened (Retrospective Summary)
+
+Root causes identified during migration:
+
+1. Inferred column schema from legacy components instead of referencing the central model file.
+2. Mixed patterns from prior PrimeNG versions (direct template logic, overlay-driven filters) while implementing new abstraction.
+3. Lack of an explicit “deprecated vs current” matrix early in the migration cycle.
+4. Manual chip management habit persisted without documenting the automatic internal approach.
+5. Enum path copy-paste from older modules predating directory restructuring.
+
+Prevented now by: this section + consistent pre-commit review + mapped transformation strategy.
 
 ---
 
