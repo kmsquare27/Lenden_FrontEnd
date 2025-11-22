@@ -1,24 +1,25 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
+import saveAs from 'file-saver';
+import { ConfirmationService } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { EMONEY_STATUS } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { IEmoneyRequest } from '../../emoney/emoney.model';
+
+import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
-import saveAs from 'file-saver';
 
 @Component({
-    selector: 'app-payout-all-request-list',
-    templateUrl: './payout-all-request-list.component.html',
-    styleUrls: ['./payout-all-request-list.component.scss'],
-    providers: [DialogService],
-    standalone: false
+  selector: 'app-payout-all-request-list',
+  templateUrl: './payout-all-request-list.component.html',
+  styleUrls: ['./payout-all-request-list.component.scss'],
+  providers: [DialogService],
+  standalone: false,
 })
 export class PayoutAllRequestListComponent {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
@@ -49,11 +50,10 @@ export class PayoutAllRequestListComponent {
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService,
     private emoneyService: EmoneyService
   ) {}
 
-  ngOnInit(): void {}
+  // ngOnInit(): void {}
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -95,12 +95,8 @@ export class PayoutAllRequestListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
+      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
+      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
     }
 
     if (
@@ -132,23 +128,17 @@ export class PayoutAllRequestListComponent {
       next: (res: any) => {
         this.downloadFile(res);
         if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.responseMessage,
-          err.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
       },
     });
   }
 
   downloadFile(res: any) {
-    const fileName = 'e-money-request-history';
+    const fileName = 'payout-request-history';
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
     const file = new File([blob], fileName + '.xlsx', {
       type: 'application/vnd.ms.excel',
