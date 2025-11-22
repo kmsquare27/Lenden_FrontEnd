@@ -20,7 +20,7 @@ export class ISettlementAggregatorFilter extends QueryModel {
 }
 
 export class IDisputeTransactionFilter extends QueryModel {
-  transactionCategoryCode?: string;
-  transactionFeatureCode?: string;
-  transactionRefNo?: string;
+  transactionCategoryCode?: string | null;
+  transactionFeatureCode?: string | null;
+  transactionRefNo?: string | null;
 }

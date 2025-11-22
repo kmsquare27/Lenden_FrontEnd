@@ -316,6 +316,7 @@
             pFrozenColumn
             [frozen]="col.frozen"
             [alignFrozen]="col.alignFrozen || 'left'"
+            [ngStyle]="{ width: col.width, 'min-width': col.minWidth }"
           >
             <!-- Custom Template -->
             <ng-container *ngIf="hasCustomTemplate(col)">

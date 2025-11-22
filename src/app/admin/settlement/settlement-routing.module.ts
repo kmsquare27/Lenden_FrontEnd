@@ -1,11 +1,12 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
-import { SettlementMerchantListComponent } from './merchant/settlement-merchant-list/settlement-merchant-list.component';
+
 import { SettlementAggregatorListComponent } from './aggregator/settlement-aggregator-list/settlement-aggregator-list.component';
+import { DisputeDetailsComponent } from './dispute-details/dispute-details.component';
+import { DisputeTransactionComponent } from './dispute-transaction/dispute-transaction.component';
+import { SettlementMerchantListComponent } from './merchant/settlement-merchant-list/settlement-merchant-list.component';
 // import { RefundableComponent } from './refundable/refundable.component';
 import { PendingSettlementComponent } from './pending-settlement/pending-settlement.component';
-import { DisputeTransactionComponent } from './dispute-transaction/dispute-transaction.component';
-import { DisputeDetailsComponent } from './dispute-details/dispute-details.component';
 
 const routes: Routes = [
   {
