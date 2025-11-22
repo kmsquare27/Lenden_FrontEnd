@@ -20,6 +20,7 @@ import { GenerateReportService } from '../../../shared/services/generate-report.
   selector: 'app-dynamic-bill-report',
   templateUrl: './dynamic-bill-report.component.html',
   styleUrls: ['./dynamic-bill-report.component.scss'],
+  standalone: false,
 })
 export class DynamicBillReportComponent implements OnInit {
   @ViewChild('filterPanel') filterPanel!: OverlayPanel;
@@ -61,13 +62,13 @@ export class DynamicBillReportComponent implements OnInit {
 
   ngOnInit(): void {
     // Get report code from route data
-    console.log('DynamicBillReportComponent initialized');
+    // console.log('DynamicBillReportComponent initialized');
     this.route.data.subscribe((data) => {
-      console.log('Route data received:', data);
+      // console.log('Route data received:', data);
       this.reportCode = data['reportCode'] || '';
       this.reportTitle = data['reportTitle'] || 'Bill Details Report';
-      console.log('Report Code:', this.reportCode);
-      console.log('Report Title:', this.reportTitle);
+      // console.log('Report Code:', this.reportCode);
+      // console.log('Report Title:', this.reportTitle);
 
       if (this.reportCode) {
         this.loadReportDefinition();
