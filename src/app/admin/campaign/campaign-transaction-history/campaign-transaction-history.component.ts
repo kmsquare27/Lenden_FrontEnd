@@ -4,17 +4,18 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
 import { CampaignService } from '../campaign.service';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { catchError, of } from 'rxjs';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { DatePipe } from '@angular/common';
 
 
 @Component({
-  selector: 'app-campaign-transaction-history',
-  templateUrl: './campaign-transaction-history.component.html',
-  styleUrls: ['./campaign-transaction-history.component.scss']
+    selector: 'app-campaign-transaction-history',
+    templateUrl: './campaign-transaction-history.component.html',
+    styleUrls: ['./campaign-transaction-history.component.scss'],
+    standalone: false
 })
 export class CampaignTransactionHistoryComponent {
   transactionList!: CampaignTransactionHistory[];
@@ -72,7 +73,7 @@ export class CampaignTransactionHistoryComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

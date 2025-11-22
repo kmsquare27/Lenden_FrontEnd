@@ -1,9 +1,10 @@
-<!-- Empty State -->
-<div *ngIf="!isLoading && isEmpty" class="empty-state-container text-center p-6">
-  <div class="flex flex-column align-items-center justify-content-center" style="min-height: 400px;">
-    <i [class]="emptyIcon" style="font-size: 4rem; color: #6c757d; margin-bottom: 1rem;"></i>
-    <h4 class="text-muted mb-2">{{ emptyTitle }}</h4>
-    <p class="text-muted mb-3" style="max-width: 400px;">
+<!-- Empty State (PrimeNG v19 + Tailwind tokens) -->
+<div *ngIf="!isLoading && isEmpty">
+  <div
+    class="flex flex-col items-center justify-center text-center rounded-lg border border-dashed border-surface-200 bg-surface-0 min-h-[400px]">
+    <i [class]="emptyIcon" class="text-5xl text-surface-500 mb-3"></i>
+    <h4 class="m-0 text-surface-700 font-semibold">{{ emptyTitle }}</h4>
+    <p class="mt-2 text-surface-600 max-w-[420px]">
       {{ emptyMessage }}
     </p>
   </div>

@@ -1,6 +1,6 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import * as moment from 'moment';
+import moment from 'moment';
 import { Observable } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';

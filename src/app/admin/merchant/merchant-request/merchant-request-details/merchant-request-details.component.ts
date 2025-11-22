@@ -13,9 +13,10 @@ import {
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-merchant-request-details',
-  templateUrl: './merchant-request-details.component.html',
-  styleUrls: ['./merchant-request-details.component.scss'],
+    selector: 'app-merchant-request-details',
+    templateUrl: './merchant-request-details.component.html',
+    styleUrls: ['./merchant-request-details.component.scss'],
+    standalone: false
 })
 export class MerchantRequestDetailsComponent {
   base64Image: string = '';

@@ -2,16 +2,17 @@ import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { MerchantBulkRegistrationService } from '../merchant-bulk-registration.service';
 import { IMerchantBatchInfo } from '../merchant-bulk-registration.models';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-bulk-registration',
-  templateUrl: './bulk-registration.component.html',
-  styleUrls: ['./bulk-registration.component.scss'],
+    selector: 'app-bulk-registration',
+    templateUrl: './bulk-registration.component.html',
+    styleUrls: ['./bulk-registration.component.scss'],
+    standalone: false
 })
 export class BulkRegistrationComponent implements OnInit {
   queryModel: IMerchantBatchInfo = new IMerchantBatchInfo(0, 10);
@@ -73,7 +74,7 @@ export class BulkRegistrationComponent implements OnInit {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

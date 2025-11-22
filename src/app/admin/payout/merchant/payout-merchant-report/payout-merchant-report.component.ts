@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
+import saveAs from 'file-saver';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ALL_ITEMS, ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -10,9 +10,10 @@ import { IPayoutReportFilter } from '../../payout.model';
 import { PayoutService } from '../../payout.service';
 
 @Component({
-  selector: 'app-payout-merchant-report',
-  templateUrl: './payout-merchant-report.component.html',
-  styleUrls: ['./payout-merchant-report.component.scss']
+    selector: 'app-payout-merchant-report',
+    templateUrl: './payout-merchant-report.component.html',
+    styleUrls: ['./payout-merchant-report.component.scss'],
+    standalone: false
 })
 export class PayoutMerchantReportComponent {
   queryModel: IPayoutReportFilter = new IPayoutReportFilter(0, 10);
@@ -96,7 +97,7 @@ export class PayoutMerchantReportComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.queryModel.approvedFromDate = this.queryModel.fromDate;
     this.queryModel.approvedToDate = this.queryModel.toDate;

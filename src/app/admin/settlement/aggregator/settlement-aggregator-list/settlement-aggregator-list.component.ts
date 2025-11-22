@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -9,9 +9,10 @@ import { SettlementService } from '../../settlement.service';
 import { ISettlementAggregatorFilter } from '../../settlement.model';
 
 @Component({
-  selector: 'app-settlement-aggregator-list',
-  templateUrl: './settlement-aggregator-list.component.html',
-  styleUrls: ['./settlement-aggregator-list.component.scss']
+    selector: 'app-settlement-aggregator-list',
+    templateUrl: './settlement-aggregator-list.component.html',
+    styleUrls: ['./settlement-aggregator-list.component.scss'],
+    standalone: false
 })
 export class SettlementAggregatorListComponent {
   queryModel: ISettlementAggregatorFilter = new ISettlementAggregatorFilter(0, 10);
@@ -85,7 +86,7 @@ export class SettlementAggregatorListComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

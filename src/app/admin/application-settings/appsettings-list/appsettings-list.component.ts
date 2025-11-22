@@ -1,23 +1,23 @@
 import { Component, OnInit } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AppSettingsFilter } from '../app-settings.models';
 import { AppsettingsService } from '../appsettings.service';
 import { ActivatedRoute } from '@angular/router';
 import {
-  DynamicDialogModule,
   DialogService,
   DynamicDialogRef,
 } from 'primeng/dynamicdialog';
 import { AppSettingsValuePopupComponent } from '../app-settings-value-popup/app-settings-value-popup.component';
 
 @Component({
-  selector: 'app-appsettings-list',
-  templateUrl: './appsettings-list.component.html',
-  styleUrls: ['./appsettings-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-appsettings-list',
+    templateUrl: './appsettings-list.component.html',
+    styleUrls: ['./appsettings-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class AppsettingsListComponent implements OnInit {
   ref: DynamicDialogRef | undefined;
@@ -61,7 +61,7 @@ export class AppsettingsListComponent implements OnInit {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

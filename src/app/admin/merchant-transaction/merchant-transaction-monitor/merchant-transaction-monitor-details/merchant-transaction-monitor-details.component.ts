@@ -4,9 +4,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MerchantTransactionMonitorService } from '../merchant-transaction-monitor.service';
 
 @Component({
-  selector: 'app-merchant-transaction-monitor-details',
-  templateUrl: './merchant-transaction-monitor-details.component.html',
-  styleUrls: ['./merchant-transaction-monitor-details.component.scss'],
+    selector: 'app-merchant-transaction-monitor-details',
+    templateUrl: './merchant-transaction-monitor-details.component.html',
+    styleUrls: ['./merchant-transaction-monitor-details.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionMonitorDetailsComponent {
   transactionDetails: IMerchantTransaction | any;

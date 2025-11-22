@@ -1,18 +1,19 @@
 import { MerchantBulkRegistrationService } from './../merchant-bulk-registration.service';
 import { Component, ViewChild } from '@angular/core';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { LazyLoadEvent } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { BulkRegistrationEkycDetailsComponent } from '../bulk-registration-ekyc-details/bulk-registration-ekyc-details.component';
 import { BulkRegistrationDocumentDetailsComponent } from '../bulk-registration-document-details/bulk-registration-document-details.component';
 
 @Component({
-  selector: 'app-bulk-registration-pending-action-details',
-  templateUrl: './bulk-registration-pending-action-details.component.html',
-  styleUrls: ['./bulk-registration-pending-action-details.component.scss'],
-  providers: [DialogService],
+    selector: 'app-bulk-registration-pending-action-details',
+    templateUrl: './bulk-registration-pending-action-details.component.html',
+    styleUrls: ['./bulk-registration-pending-action-details.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class BulkRegistrationPendingActionDetailsComponent {
   details: any[] = [];
@@ -81,7 +82,7 @@ export class BulkRegistrationPendingActionDetailsComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.getDetails();
   }
 

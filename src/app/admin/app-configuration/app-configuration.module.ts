@@ -4,7 +4,7 @@ import { AppConfigurationRoutingModule } from './app-configuration-routing.modul
 import { AppConfigListComponent } from './app-config-list/app-config-list.component';
 import { AppConfigFormComponent } from './app-config-form/app-config-form.component';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { DropdownModule } from 'primeng/dropdown';
 import { CheckboxModule } from 'primeng/checkbox';
 import { ButtonModule } from 'primeng/button';
@@ -13,7 +13,7 @@ import { TableModule } from 'primeng/table';
 import { TagModule } from 'primeng/tag';
 import { FormsModule } from '@angular/forms';
 import { DialogModule } from 'primeng/dialog';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
+
 
 @NgModule({
   declarations: [
@@ -25,15 +25,14 @@ import { DynamicDialogModule } from 'primeng/dynamicdialog';
     AppConfigurationRoutingModule,
     ReactiveFormsModule,
     InputTextModule,
-    InputTextareaModule,
+    TextareaModule,
     DropdownModule,
     CheckboxModule,
     ButtonModule,
     TableModule,
     TagModule,
     FormsModule,
-    DialogModule,
-    DynamicDialogModule
+    DialogModule
   ]
 })
 export class AppConfigurationModule { }

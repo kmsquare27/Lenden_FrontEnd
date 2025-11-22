@@ -2,9 +2,10 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
-  selector: 'app-customer-filter',
-  templateUrl: './customer-filter.component.html',
-  styleUrls: ['./customer-filter.component.scss']
+    selector: 'app-customer-filter',
+    templateUrl: './customer-filter.component.html',
+    styleUrls: ['./customer-filter.component.scss'],
+    standalone: false
 })
 export class CustomerFilterComponent {
   @Output() filterEvent = new EventEmitter<any>();

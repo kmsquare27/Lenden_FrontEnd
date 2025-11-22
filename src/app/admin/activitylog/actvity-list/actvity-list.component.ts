@@ -1,5 +1,5 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -9,9 +9,10 @@ import { ActivityService } from '../activity.service';
 import { ButtonModule } from 'primeng/button';
 import { Calendar } from 'primeng/calendar';
 @Component({
-  selector: 'app-actvity-list',
-  templateUrl: './actvity-list.component.html',
-  styleUrls: ['./actvity-list.component.scss'],
+    selector: 'app-actvity-list',
+    templateUrl: './actvity-list.component.html',
+    styleUrls: ['./actvity-list.component.scss'],
+    standalone: false
 })
 export class ActvityListComponent implements OnInit {
   queryModel: ActivityFilter = new ActivityFilter(0, 10);
@@ -101,7 +102,7 @@ export class ActvityListComponent implements OnInit {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

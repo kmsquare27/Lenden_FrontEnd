@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -9,9 +9,10 @@ import { ITransactionConfigSelector, ITransactionConfigSelectorFilter } from '..
 import { TransactionConfigSelectorService } from '../transaction-config-selector.service';
 
 @Component({
-  selector: 'app-transaction-config-selector-list',
-  templateUrl: './transaction-config-selector-list.component.html',
-  styleUrls: ['./transaction-config-selector-list.component.scss']
+    selector: 'app-transaction-config-selector-list',
+    templateUrl: './transaction-config-selector-list.component.html',
+    styleUrls: ['./transaction-config-selector-list.component.scss'],
+    standalone: false
 })
 export class TransactionConfigSelectorListComponent {
   queryModel: ITransactionConfigSelectorFilter = new ITransactionConfigSelectorFilter(0, 10);
@@ -66,7 +67,7 @@ export class TransactionConfigSelectorListComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

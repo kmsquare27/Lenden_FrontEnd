@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import {
   IMAGE_BASE_URL,
   USER_TYPE_LIST,
@@ -12,9 +12,10 @@ import { IPushNotificationFilter } from '../../notification-template.model';
 import { NotificationTemplateService } from '../../notification-template.service';
 
 @Component({
-  selector: 'app-push-notification-list',
-  templateUrl: './push-notification-list.component.html',
-  styleUrls: ['./push-notification-list.component.scss'],
+    selector: 'app-push-notification-list',
+    templateUrl: './push-notification-list.component.html',
+    styleUrls: ['./push-notification-list.component.scss'],
+    standalone: false
 })
 export class PushNotificationListComponent {
   queryModel: IPushNotificationFilter = new IPushNotificationFilter(0, 10);
@@ -55,7 +56,7 @@ export class PushNotificationListComponent {
         },
       });
   }
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

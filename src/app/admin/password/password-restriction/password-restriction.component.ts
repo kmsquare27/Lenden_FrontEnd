@@ -5,9 +5,10 @@ import { PasswordRestriction } from '../password-policy.model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 @Component({
-  selector: 'app-password-restriction',
-  templateUrl: './password-restriction.component.html',
-  styleUrls: ['./password-restriction.component.scss'],
+    selector: 'app-password-restriction',
+    templateUrl: './password-restriction.component.html',
+    styleUrls: ['./password-restriction.component.scss'],
+    standalone: false
 })
 export class PasswordRestrictionComponent implements OnInit {
   restrictionForm!: FormGroup;

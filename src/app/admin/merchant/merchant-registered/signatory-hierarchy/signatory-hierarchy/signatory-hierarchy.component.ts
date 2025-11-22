@@ -29,9 +29,10 @@ type HierarchyLevelMax =
   | 'numberOfChecker9Max'
   | 'numberOfApproverMax';
 @Component({
-  selector: 'app-signatory-hierarchy',
-  templateUrl: './signatory-hierarchy.component.html',
-  styleUrls: ['./signatory-hierarchy.component.scss'],
+    selector: 'app-signatory-hierarchy',
+    templateUrl: './signatory-hierarchy.component.html',
+    styleUrls: ['./signatory-hierarchy.component.scss'],
+    standalone: false
 })
 export class SignatoryHierarchyComponent implements OnInit {
   signatoryForm: FormGroup | null = null;

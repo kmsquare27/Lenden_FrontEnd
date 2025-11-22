@@ -59,9 +59,10 @@ export type MerchantTransactionCategoryFormGroup =
   FormGroup<MerchantTransactionCategoryFormGroupContent>;
 
 @Component({
-  selector: 'app-merchant-transaction-category-form',
-  templateUrl: './merchant-transaction-category-form.component.html',
-  styleUrls: ['./merchant-transaction-category-form.component.scss'],
+    selector: 'app-merchant-transaction-category-form',
+    templateUrl: './merchant-transaction-category-form.component.html',
+    styleUrls: ['./merchant-transaction-category-form.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionCategoryFormComponent {
   transactionCategoryForm: FormGroup | null = null;

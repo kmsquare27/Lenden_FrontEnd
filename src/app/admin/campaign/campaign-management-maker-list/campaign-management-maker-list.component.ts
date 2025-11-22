@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { CampaignFilter } from '../campaign.model';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
@@ -8,9 +8,10 @@ import { CampaignService } from '../campaign.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
 
 @Component({
-  selector: 'app-campaign-management-maker-list',
-  templateUrl: './campaign-management-maker-list.component.html',
-  styleUrls: ['./campaign-management-maker-list.component.scss']
+    selector: 'app-campaign-management-maker-list',
+    templateUrl: './campaign-management-maker-list.component.html',
+    styleUrls: ['./campaign-management-maker-list.component.scss'],
+    standalone: false
 })
 export class CampaignManagementMakerListComponent {
   queryModel: CampaignFilter = new CampaignFilter(0, 10);
@@ -61,7 +62,7 @@ export class CampaignManagementMakerListComponent {
     //   });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

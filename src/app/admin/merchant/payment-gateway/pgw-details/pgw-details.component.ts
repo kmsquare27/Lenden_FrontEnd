@@ -12,9 +12,10 @@ interface Merchant {
 }
 
 @Component({
-  selector: 'app-pgw-details',
-  templateUrl: './pgw-details.component.html',
-  styleUrls: ['./pgw-details.component.scss'],
+    selector: 'app-pgw-details',
+    templateUrl: './pgw-details.component.html',
+    styleUrls: ['./pgw-details.component.scss'],
+    standalone: false
 })
 export class PgwDetailsComponent implements OnInit {
   merchant!: Merchant;

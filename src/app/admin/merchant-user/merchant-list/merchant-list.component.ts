@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -7,9 +7,10 @@ import { MerchantFilter } from '../merchant-user.models';
 import { MerchantUserService } from '../merchant-user.service';
 
 @Component({
-  selector: 'app-merchant-list',
-  templateUrl: './merchant-list.component.html',
-  styleUrls: ['./merchant-list.component.scss'],
+    selector: 'app-merchant-list',
+    templateUrl: './merchant-list.component.html',
+    styleUrls: ['./merchant-list.component.scss'],
+    standalone: false
 })
 export class MerchantListComponent implements OnInit {
   queryModel: MerchantFilter = new MerchantFilter(0, 10);
@@ -57,7 +58,7 @@ export class MerchantListComponent implements OnInit {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

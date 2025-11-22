@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { Month, MONTHS } from '../rit-report/rit-report.modal';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ITcsReportFilter } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-bank-wise-tcsreport',
-  templateUrl: './bank-wise-tcsreport.component.html',
-  styleUrls: ['./bank-wise-tcsreport.component.scss'],
+    selector: 'app-bank-wise-tcsreport',
+    templateUrl: './bank-wise-tcsreport.component.html',
+    styleUrls: ['./bank-wise-tcsreport.component.scss'],
+    standalone: false
 })
 export class BankWiseTcsreportComponent implements OnInit {
   constructor(

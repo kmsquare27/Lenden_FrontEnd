@@ -1,6 +1,8 @@
-// 
+@use "sass:color";
+
+//
 // light-mode.scss
-// 
+//
 
 
 :root, [data-theme="light"] {
@@ -8,7 +10,7 @@
     // <=============================================>
     // Bootstrap variable
     // <=============================================>
-    
+
     // scss-docs-start box-shadow-variables
     --#{$prefix}box-shadow:                                    0px 0px 35px 0px #{rgba(154, 161, 171, 0.15)};
     --#{$prefix}box-shadow-sm:                                 0 .125rem .25rem #{rgba($black, .075)};
@@ -34,10 +36,10 @@
         --#{$prefix}table-active-bg-custom:                         #{rgba($gray-100, $table-active-bg-factor)};
         --#{$prefix}table-hover-color:                              #{$table-color};
         --#{$prefix}table-hover-bg-custom:                          #{rgba($gray-100, $table-hover-bg-factor)};
-        --#{$prefix}table-group-separator-color:                    #{lighten($gray-300, 5%)};
+        --#{$prefix}table-group-separator-color:                    #{color.adjust($gray-300, $lightness: 5%)};
         --#{$prefix}table-caption-color:                            #{$text-muted};
     }
-    
+
     // scss-docs-start dropdown-variables
     .dropdown-menu, .select2-dropdown, .daterangepicker, .ql-toolbar, .tt-menu {
         --#{$prefix}dropdown-color:                                 #{$body-color};
@@ -52,7 +54,7 @@
         --#{$prefix}dropdown-link-active-bg:                        #{tint-color($light, 24%)};
         --#{$prefix}dropdown-link-disabled-color:                   #{$gray-600};
     }
-    
+
     // scss-docs-s art dropdown-dark-variables
     .dropdown-menu-dark, .select2-dropdown, .daterangepicker, .ql-toolbar {
         --#{$prefix}dropdown-dark-color:                            #{$gray-300};
@@ -161,7 +163,7 @@
         --#{$prefix}toast-header-border-color:                      #{rgba($gray-900, .05)};
     }
 
-    
+
     // scss-docs-start modal-variables.
     .modal, .modal-backdrop, .offcanvas, .offcanvas-backdrop {
         --#{$prefix}modal-content-bg:                               #{$white};
@@ -197,8 +199,8 @@
         --#{$prefix}popover-arrow-color:                            #{$white};
         --#{$prefix}popover-arrow-outer-color:                      #{$gray-400};
     }
-    
-    
+
+
     // scss-docs-start form-text-variables
     --#{$prefix}form-text-color:                                #{$text-muted};
 
@@ -264,7 +266,7 @@
     --#{$prefix}kbd-bg:                                         #{$gray-900};
     --#{$prefix}pre-color:                                      #{null};
 
-    
+
     // <=============================================>
     // Custome variable
     // <=============================================>
@@ -280,7 +282,7 @@
     // Topbar
     --#{$prefix}bg-topbar:                       #{$white};
     --#{$prefix}bg-topbar-search:                #{tint-color($gray-200,10%)};
-    --#{$prefix}nav-user-bg-topbar:              #{lighten($gray-100, 1%)};
+    --#{$prefix}nav-user-bg-topbar:              #{color.adjust($gray-100, $lightness: 1%)};
     --#{$prefix}nav-user-border-topbar:          #414d5d;
     --#{$prefix}notification-border-color:       #{$gray-200};
     --#{$prefix}notification-bg:                 #{$gray-100};

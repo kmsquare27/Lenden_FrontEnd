@@ -11,9 +11,10 @@ import { MenuResponse, MenuItem } from '../menu-add.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-api-permission-add',
-  templateUrl: './api-permission-add.component.html',
-  styleUrls: ['./api-permission-add.component.scss'],
+    selector: 'app-api-permission-add',
+    templateUrl: './api-permission-add.component.html',
+    styleUrls: ['./api-permission-add.component.scss'],
+    standalone: false
 })
 export class ApiPermissionAddComponent implements OnInit {
   apiPermissionForm: FormGroup;

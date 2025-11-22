@@ -1,12 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Editor, Toolbar } from 'ngx-editor';
 import { catchError, forkJoin, of } from 'rxjs';
@@ -15,17 +9,16 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { AppsettingsService } from '../../application-settings/appsettings.service';
-import {
-  ISliderBannerForm,
-  linkedFeatureResponse,
-} from '../slider-banner.model';
+import { ISliderBannerForm, linkedFeatureResponse } from '../slider-banner.model';
 import { SliderBannerService } from '../slider-banner.service';
 
 @Component({
   selector: 'app-slider-banner-form',
   templateUrl: './slider-banner-form.component.html',
   styleUrls: ['./slider-banner-form.component.scss'],
+  standalone: false,
 })
 export class SliderBannerFormComponent implements OnInit {
   roles: any[] = [];
@@ -158,32 +151,23 @@ export class SliderBannerFormComponent implements OnInit {
 
   getDropDowns() {
     forkJoin({
-      scheduleTypeResponse: this.bannerService
-        .getScheduleTypeList()
-        .pipe(catchError((error) => of(error))),
-      linkedFeatureResponse: this.bannerService
-        .getlinkedFeatureTypeDropDown()
-        .pipe(catchError((error) => of(error))),
+      scheduleTypeResponse: this.bannerService.getScheduleTypeList().pipe(catchError((error) => of(error))),
+      linkedFeatureResponse: this.bannerService.getlinkedFeatureTypeDropDown().pipe(catchError((error) => of(error))),
     }).subscribe({
       next: (res: any) => {
         this.schedulingDropdown = res?.scheduleTypeResponse.data;
-        this.schedulingDropdown = this.schedulingDropdown.filter(
-          (item: any) => item.scheduleTypeCode !== 3
-        );
+        this.schedulingDropdown = this.schedulingDropdown.filter((item: any) => item.scheduleTypeCode !== 3);
         this.linkedFeatures = [...(res?.linkedFeatureResponse.data ?? [])];
       },
       error: (err: any) => {
-        this.alertService.showAlertMessage(
-          err.error.responseCode,
-          err.error.responseMessage
-        );
+        this.alertService.showAlertMessage(err.error.responseCode, err.error.responseMessage);
         this.router.navigateByUrl('/admin/slider-banner');
       },
     });
   }
 
   updateCountdownPush(value: any) {
-    let currentLength = value.length;
+    const currentLength = value.length;
     this.remainingCharsPush = this.maxLength - currentLength;
   }
 
@@ -193,23 +177,14 @@ export class SliderBannerFormComponent implements OnInit {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.bannerDetails = res.body.data;
           this.updateForm(this.bannerDetails);
-          this.fileServer = this.getBaseUrl(
-            this.bannerDetails?.bannerImage,
-            '/api/v1/'
-          );
+          this.fileServer = this.getBaseUrl(this.bannerDetails?.bannerImage, '/api/v1/');
         } else {
-          this.alertService.showAlertMessage(
-            res.body.responseCode,
-            res.body.responseMessage
-          );
+          this.alertService.showAlertMessage(res.body.responseCode, res.body.responseMessage);
           this.router.navigate(['/admin/slider-banner']);
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
         this.router.navigate(['/admin/slider-banner']);
       },
     });
@@ -266,7 +241,7 @@ export class SliderBannerFormComponent implements OnInit {
   onFiledSourceChange(event: any) {
     this.imageChanged = true;
     if (event?.target?.files?.length > 0) {
-      let file = event.target.files[0];
+      const file = event.target.files[0];
 
       // Check file size - max 2MB
       const maxSize = 2 * 1024 * 1024; // 2MB in bytes
@@ -278,9 +253,7 @@ export class SliderBannerFormComponent implements OnInit {
         );
 
         this.bannerForm.value.fileSource = null;
-        const inputElement = document.getElementById(
-          'bannerImage'
-        ) as HTMLInputElement;
+        const inputElement = document.getElementById('bannerImage') as HTMLInputElement;
         if (inputElement) {
           inputElement.value = '';
         }
@@ -295,8 +268,7 @@ export class SliderBannerFormComponent implements OnInit {
           const requiredAspectRatio = 3.28;
           const imageAspectRatio = img.width / img.height;
           console.log(imageAspectRatio);
-          const isValidSize =
-            Math.abs(imageAspectRatio - requiredAspectRatio) < 0.03;
+          const isValidSize = Math.abs(imageAspectRatio - requiredAspectRatio) < 0.03;
           if (isValidSize) {
             this.image = e.target.result;
             this.isImageUploaded = true;
@@ -311,16 +283,10 @@ export class SliderBannerFormComponent implements OnInit {
                   this.updatedImage = this.fileServer + res.body.data;
                 }
 
-                this.alertService.showCommonAlertMessage(
-                  res.body.responseMessage,
-                  res.body.responseCode
-                );
+                this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
               },
               error: (err: any) => {
-                this.alertService.showCommonAlertMessage(
-                  err.error.responseMessage,
-                  err.error.responseCode
-                );
+                this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
               },
             });
           } else {
@@ -332,9 +298,7 @@ export class SliderBannerFormComponent implements OnInit {
 
             this.bannerForm.value.fileSource = null;
 
-            const inputElement = document.getElementById(
-              'bannerImage'
-            ) as HTMLInputElement;
+            const inputElement = document.getElementById('bannerImage') as HTMLInputElement;
             if (inputElement) {
               inputElement.value = '';
             }
@@ -367,26 +331,19 @@ export class SliderBannerFormComponent implements OnInit {
   }
 
   getlinkedFeatureLabel(Code: any) {
-    return (
-      this.linkedFeatures.find((item) => item.featureCode === Code)
-        ?.featureName ?? 'Unknown'
-    );
+    return this.linkedFeatures.find((item) => item.featureCode === Code)?.featureName ?? 'Unknown';
   }
 
   loadData() {
     this.previousData = {
       id: this.bannerDetails?.id,
       userType: this.getUserTypeLabel(this.bannerDetails?.userType),
-      linkedFeatureName: this.getlinkedFeatureLabel(
-        this.bannerDetails?.linkedFeatureCode
-      ),
+      linkedFeatureName: this.getlinkedFeatureLabel(this.bannerDetails?.linkedFeatureCode),
       bannerUrl: this.bannerDetails?.bannerUrl,
       bannerTitle: this.bannerDetails?.bannerTitle,
       bannerImage: this.bannerDetails?.bannerImage,
       isActive: this.bannerDetails?.isActive,
-      schedulerType: this.getScheduleTypeName(
-        this.bannerDetails?.schedulerType
-      ),
+      schedulerType: this.getScheduleTypeName(this.bannerDetails?.schedulerType),
       startDate: this.bannerDetails?.startDate,
       endDate: this.bannerDetails?.endDate,
       bannerOrder: this.bannerDetails?.bannerOrder,
@@ -396,16 +353,12 @@ export class SliderBannerFormComponent implements OnInit {
     this.updatedData = {
       id: this.bannerForm?.value?.id,
       userType: this.getUserTypeLabel(this.bannerForm?.value.userType),
-      linkedFeatureName: this.getlinkedFeatureLabel(
-        this.bannerForm?.value.linkedFeatureCode
-      ),
+      linkedFeatureName: this.getlinkedFeatureLabel(this.bannerForm?.value.linkedFeatureCode),
       bannerUrl: this.bannerForm?.value.bannerUrl,
       bannerTitle: this.bannerForm?.value.bannerTitle,
       bannerImage: this.bannerForm?.value.bannerImage,
       isActive: this.bannerForm?.value.isActive,
-      schedulerType: this.getScheduleTypeName(
-        this.bannerForm?.value.schedulerType
-      ),
+      schedulerType: this.getScheduleTypeName(this.bannerForm?.value.schedulerType),
       startDate: this.bannerForm?.value.startDate,
       endDate: this.bannerForm?.value.endDate,
       bannerOrder: this.bannerForm?.value.bannerOrder,
@@ -417,9 +370,7 @@ export class SliderBannerFormComponent implements OnInit {
   }
 
   getScheduleTypeName(data: any) {
-    return this.schedulingDropdown.find(
-      (value: any) => value.scheduleTypeCode === data
-    )?.scheduleTypeName;
+    return this.schedulingDropdown.find((value: any) => value.scheduleTypeCode === data)?.scheduleTypeName;
   }
 
   getFrequencyTypeName(data: any) {
@@ -428,14 +379,11 @@ export class SliderBannerFormComponent implements OnInit {
 
   update() {
     this.loadData();
-    this.remarksDetails = this.tempRequestService.compareChanges(
-      this.previousData,
-      this.updatedData
-    );
+    this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
 
-    let payload = { ...this.bannerForm?.value };
+    const payload = { ...this.bannerForm?.value };
 
-    let payloadForValidateUpdate = { ...this.bannerForm?.value };
+    const payloadForValidateUpdate = { ...this.bannerForm?.value };
     // delete payloadForValidateUpdate.id;
     delete payloadForValidateUpdate.fileSource;
 
@@ -457,30 +405,20 @@ export class SliderBannerFormComponent implements OnInit {
 
           if (this.makerPermissionUpdate === true) {
             if (this.remarksDetails?.startsWith('F')) {
-              this.bannerService
-                .update(payload, this.displayData, this.remarksDetails)
-                .subscribe({
-                  next: (res: any) => {
-                    this.alertService.showCommonAlertMessage(
-                      res.body.responseMessage,
-                      res.body.responseCode
-                    );
-                    this.router.navigate(['/admin/slider-banner']);
-                  },
-                  error: (err: any) => {
-                    // this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-                  },
-                });
+              this.bannerService.update(payload, this.displayData, this.remarksDetails).subscribe({
+                next: (res: any) => {
+                  this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+                  this.router.navigate(['/admin/slider-banner']);
+                },
+                error: (err: any) => {
+                  // this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+                },
+              });
             } else {
-              this.alertService.showCommonAlertMessage(
-                "You haven't made any changes"
-              );
+              this.alertService.showCommonAlertMessage("You haven't made any changes");
             }
           } else {
-            this.alertService.showCommonAlertMessage(
-              'Enter Valid Data',
-              'Error'
-            );
+            this.alertService.showCommonAlertMessage('Enter Valid Data', 'Error');
           }
         } else {
           this.alertService.showCommonAlertMessage(res.data.message, 'Error');
@@ -488,15 +426,9 @@ export class SliderBannerFormComponent implements OnInit {
       },
       error: (err: any) => {
         if (err.status === 400) {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            'Error'
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, 'Error');
         } else {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         }
       },
     });
@@ -508,20 +440,17 @@ export class SliderBannerFormComponent implements OnInit {
 
     // Check if form is valid before proceeding
     if (this.bannerForm.invalid) {
-      this.alertService.showAlertMessage(
-        'Please fill all required fields correctly',
-        'error'
-      );
+      this.alertService.showAlertMessage('Please fill all required fields correctly', 'error');
       return;
     }
 
-    let payload = { ...this.bannerForm?.value };
+    const payload = { ...this.bannerForm?.value };
 
     this.loadData();
 
     this.remarksDetails = 'New data has been created';
 
-    let payloadforValidateCreate = { ...this.bannerForm?.value };
+    const payloadforValidateCreate = { ...this.bannerForm?.value };
     delete payloadforValidateCreate.id;
     delete payloadforValidateCreate.fileSource;
 
@@ -537,28 +466,17 @@ export class SliderBannerFormComponent implements OnInit {
           // this.alertService.showSuccessMessage(mes, "Success");
 
           if (this.makerPermissionCreate === true) {
-            this.bannerService
-              .create(payload, this.displayData, this.remarksDetails)
-              .subscribe({
-                next: (res: any) => {
-                  this.alertService.showCommonAlertMessage(
-                    res.body.responseMessage,
-                    res.body.responseCode
-                  );
-                  this.router.navigate(['/admin/slider-banner']);
-                },
-                error: (err: any) => {
-                  this.alertService.showCommonAlertMessage(
-                    err.error.responseMessage,
-                    err.error.responseCode
-                  );
-                },
-              });
+            this.bannerService.create(payload, this.displayData, this.remarksDetails).subscribe({
+              next: (res: any) => {
+                this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+                this.router.navigate(['/admin/slider-banner']);
+              },
+              error: (err: any) => {
+                this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+              },
+            });
           } else {
-            this.alertService.showCommonAlertMessage(
-              'Enter Valid Data',
-              'Error'
-            );
+            this.alertService.showCommonAlertMessage('Enter Valid Data', 'Error');
           }
         } else {
           this.alertService.showCommonAlertMessage(res.data.message, 'Error');
@@ -566,15 +484,9 @@ export class SliderBannerFormComponent implements OnInit {
       },
       error: (err: any) => {
         if (err.status === 400) {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            'Error'
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, 'Error');
         } else {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         }
       },
     });
@@ -598,25 +510,20 @@ export class SliderBannerFormComponent implements OnInit {
 
   change12hourFormat(date: string) {
     const [datePart, timePart] = date.split(' ');
-    const [hours, minutes] = timePart
-      .split(':')
-      .map((part) => parseInt(part, 10));
+    const [hours, minutes] = timePart.split(':').map((part) => parseInt(part, 10));
     const meridiem = hours >= 12 ? 'PM' : 'AM';
 
     let hours12 = hours % 12;
     hours12 = hours12 === 0 ? 12 : hours12;
 
-    const formattedTime = `${hours12}:${minutes
-      .toString()
-      .padStart(2, '0')} ${meridiem}`;
+    const formattedTime = `${hours12}:${minutes.toString().padStart(2, '0')} ${meridiem}`;
 
     const finalDate = `${datePart} ${formattedTime}`;
     return finalDate;
   }
 
   changeColor(index: any) {
-    this.recuringWeekDaysColor[index] =
-      this.recuringWeekDaysColor[index] === true ? false : true;
+    this.recuringWeekDaysColor[index] = this.recuringWeekDaysColor[index] === true ? false : true;
   }
 
   previousState(): void {
@@ -626,11 +533,15 @@ export class SliderBannerFormComponent implements OnInit {
   setRequiredValidator(controlName: string, isRequired: boolean): void {
     const control: AbstractControl = this.bannerForm.get(controlName);
 
-    if (control) {
-      isRequired
-        ? control.setValidators([Validators.required])
-        : control.clearValidators();
+    if (!control) {
+      return;
     }
+    if (isRequired) {
+      control.setValidators([Validators.required]);
+    } else {
+      control.clearValidators();
+    }
+
     control.updateValueAndValidity();
   }
 

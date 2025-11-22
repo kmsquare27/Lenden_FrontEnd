@@ -5,9 +5,9 @@ import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { TopupHeadtitleService } from '../topup-headtitle.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import {catchError, tap} from "rxjs/operators";
@@ -16,9 +16,10 @@ import { switchMap } from 'rxjs/operators';
 
 
 @Component({
-  selector: 'app-your-component',
-  templateUrl: './topup-headtitle-form.component.html',
-  styleUrls: ['./topup-headtitle-form.component.css'],
+    selector: 'app-your-component',
+    templateUrl: './topup-headtitle-form.component.html',
+    styleUrls: ['./topup-headtitle-form.component.css'],
+    standalone: false
 })
 export class TopupHeadtitleFormComponent implements OnInit {
   topupHeadTitleForm: FormGroup | any;

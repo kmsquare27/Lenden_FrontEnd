@@ -1,8 +1,8 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { IAggregatorReportFilter } from '../reconciliation.model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ReconciliationService } from '../reconciliation.service';
@@ -16,15 +16,16 @@ import {
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subject, takeUntil } from 'rxjs';
 import { addDays, format, isAfter } from 'date-fns';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 const MAX_DAYS_RANGE = 30;
 
 @Component({
-  selector: 'app-aggregator-transaction-mismatch',
-  templateUrl: './aggregator-transaction-mismatch.component.html',
-  styleUrls: ['./aggregator-transaction-mismatch.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-aggregator-transaction-mismatch',
+    templateUrl: './aggregator-transaction-mismatch.component.html',
+    styleUrls: ['./aggregator-transaction-mismatch.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class AggregatorTransactionMismatchComponent
   implements OnInit, OnDestroy
@@ -176,7 +177,7 @@ export class AggregatorTransactionMismatchComponent
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     if (this.isResetting) {
       return;
     }

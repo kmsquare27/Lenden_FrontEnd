@@ -3,15 +3,20 @@ import { Router } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Subject, takeUntil } from 'rxjs';
+import {
+  EMONEY_STATUS,
+  EMONEY_STATUS_STYLE,
+  formatNumberWithFourDecimals,
+} from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
-import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
 import { PayoutService } from '../../payout/payout.service';
-import { Subject, takeUntil } from 'rxjs';
+import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -106,8 +111,8 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit, OnD
   }
 
   protected getList() {
-  this.isLoading = true;
-  this.queryModel.userType = UserType.Distributor;
+    this.isLoading = true;
+    this.queryModel.userType = UserType.Distributor;
 
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
@@ -122,20 +127,21 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit, OnD
       apiQuery.toDate = toDate.toISOString().split('T')[0];
     }
 
-    this.emoneyService.queryCheckerPayout(apiQuery)
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage;
-        this.queryModel.pageSize = res.body.data.pageSize;
-        this.totalSize = res.body.data.totalItems;
-        this.requestList = [...res.body.data.data];
-        this.isLoading = false;
-      },
-      error: (err: any) => {
-        this.isLoading = false;
-      },
-    });
+    this.emoneyService
+      .queryCheckerPayout(apiQuery)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageSize = res.body.data.pageSize;
+          this.totalSize = res.body.data.totalItems;
+          this.requestList = [...res.body.data.data];
+          this.isLoading = false;
+        },
+        error: (err: any) => {
+          this.isLoading = false;
+        },
+      });
   }
 
   protected loadData(event: LazyLoadEvent) {
@@ -204,31 +210,27 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit, OnD
         status: 4,
         comments: this.remarks,
       };
-      this.emoneyService.updatePayoutStatus(payload)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res) => {
-          if (res?.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.queryModel.pageNumber = 0;
-            this.queryModel.pageSize = ITEMS_PER_PAGE;
-            this.getList();
-          }
-          else {
-            this.alertService.showCommonAlertMessage(
-              res?.body?.responseMessage || 'Failed to approve request',
-              res?.body?.responseCode || 'ERROR'
-            );
-          }
-        },
-        error: (err) => {
-          console.log(err);
-
-        },
-      });
+      this.emoneyService
+        .updatePayoutStatus(payload)
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe({
+          next: (res) => {
+            if (res?.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+              this.queryModel.pageNumber = 0;
+              this.queryModel.pageSize = ITEMS_PER_PAGE;
+              this.getList();
+            } else {
+              this.alertService.showCommonAlertMessage(
+                res?.body?.responseMessage || 'Failed to approve request',
+                res?.body?.responseCode || 'ERROR'
+              );
+            }
+          },
+          error: (err) => {
+            console.log(err);
+          },
+        });
       this.displayDialog = false;
       this.remarks = '';
     }
@@ -241,55 +243,50 @@ export class DistributorPayoutRequestPendingListComponent implements OnInit, OnD
         status: 5,
         comments: this.remarks,
       };
-      this.emoneyService.updatePayoutStatus(payload)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res) => {
-          if (res?.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.queryModel.pageNumber = 0;
-            this.queryModel.pageSize = ITEMS_PER_PAGE;
-            this.getList();
-          }
-          else {
-            this.alertService.showCommonAlertMessage(
-              res?.body?.responseMessage || 'Failed to reject request',
-              res?.body?.responseCode || 'ERROR'
-            );
-          }
-        },
-        error: (err) => {
-          console.log(err);
-        },
-      });
+      this.emoneyService
+        .updatePayoutStatus(payload)
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe({
+          next: (res) => {
+            if (res?.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+              this.queryModel.pageNumber = 0;
+              this.queryModel.pageSize = ITEMS_PER_PAGE;
+              this.getList();
+            } else {
+              this.alertService.showCommonAlertMessage(
+                res?.body?.responseMessage || 'Failed to reject request',
+                res?.body?.responseCode || 'ERROR'
+              );
+            }
+          },
+          error: (err) => {
+            console.log(err);
+          },
+        });
       this.displayDialog = false;
       this.remarks = '';
     }
   }
 
   getBankList() {
-    this.payoutService.getBankList()
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe({
-      next: (res) => {
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankList = res.data.map((bank: any) => ({
-            label: bank.bankName,
-            value: bank.bankName,
-          }));
-        } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load banks',
-            'ERROR'
-          );
-        }
-      },
-      error: (err) => {
-        console.error('Error loading banks:', err);
-      },
-    });
+    this.payoutService
+      .getBankList()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.bankList = res.data.map((bank: any) => ({
+              label: bank.bankName,
+              value: bank.bankName,
+            }));
+          } else {
+            this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
+          }
+        },
+        error: (err) => {
+          console.error('Error loading banks:', err);
+        },
+      });
   }
 }

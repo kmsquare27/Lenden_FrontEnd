@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { BankFilter } from '../bank-management.models';
 import { BankManagementService } from '../bank-management.service';
 
 @Component({
-  selector: 'app-bank-info-list',
-  templateUrl: './bank-info-list.component.html',
-  styleUrls: ['./bank-info-list.component.scss'],
+    selector: 'app-bank-info-list',
+    templateUrl: './bank-info-list.component.html',
+    styleUrls: ['./bank-info-list.component.scss'],
+    standalone: false
 })
 export class BankInfoListComponent implements OnInit {
   queryModel: BankFilter = new BankFilter(0, 10);
@@ -56,7 +57,7 @@ export class BankInfoListComponent implements OnInit {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

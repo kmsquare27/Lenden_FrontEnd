@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AccountStatus } from 'src/app/shared/common/common.constant';
@@ -10,9 +10,10 @@ import { ICustomer, ICustomerFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
 
 @Component({
-  selector: 'app-customer-list',
-  templateUrl: './customer-list.component.html',
-  styleUrls: ['./customer-list.component.scss'],
+    selector: 'app-customer-list',
+    templateUrl: './customer-list.component.html',
+    styleUrls: ['./customer-list.component.scss'],
+    standalone: false
 })
 export class CustomerListComponent {
   protected AccountStatus = AccountStatus;
@@ -116,7 +117,7 @@ export class CustomerListComponent {
     return this.accountStatus.find((el) => el.value === value)?.name;
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

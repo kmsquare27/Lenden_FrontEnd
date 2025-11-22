@@ -2,15 +2,13 @@ import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { saveAs } from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import {
-  MobileRechargeReportService,
-  Transaction,
-} from '../mobile-recharge-report.service';
+
+import { MobileRechargeReportService, Transaction } from '../mobile-recharge-report.service';
 import { TransactionFilter } from './mobile-recharge-transaction-history-list.model';
 
 enum Status {
@@ -26,6 +24,7 @@ enum Status {
   templateUrl: './mobile-recharge-transaction-history-list.component.html',
   styleUrls: ['./mobile-recharge-transaction-history-list.component.scss'],
   providers: [DatePipe],
+  standalone: false,
 })
 export class MobileRechargeTransactionHistoryListComponent implements OnInit {
   searchForm: FormGroup;
@@ -63,24 +62,18 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
   private loadInitialTransactions() {
     this.transactionService.getTransactions(this.queryModel).subscribe({
       next: (res: any) => {
-        console.log(res);
+        // console.log(res);
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
           this.transactions = [...res.data.data];
         } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
-          );
+          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -96,23 +89,16 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
     this.queryModel.transactionRefNo = formValues.transactionRefNo;
     this.queryModel.transactionStatus = formValues.transactionStatus;
     this.queryModel.settlementStatus = formValues.settlementStatus;
-    this.queryModel.transactionRefundStatus =
-      formValues.transactionRefundStatus;
+    this.queryModel.transactionRefundStatus = formValues.transactionRefundStatus;
     this.queryModel.fromDate = formValues.fromDate;
     this.queryModel.toDate = formValues.toDate;
 
     // Format dates if they exist
     this.queryModel.fromDate = this.queryModel.fromDate
-      ? this.commonService
-          .getUTCDate(this.queryModel.fromDate)
-          .toISOString()
-          .split('T')[0]
+      ? this.commonService.getUTCDate(this.queryModel.fromDate).toISOString().split('T')[0]
       : null;
     this.queryModel.toDate = this.queryModel.toDate
-      ? this.commonService
-          .getUTCDate(this.queryModel.toDate)
-          .toISOString()
-          .split('T')[0]
+      ? this.commonService.getUTCDate(this.queryModel.toDate).toISOString().split('T')[0]
       : null;
 
     // Reset pagination when searching
@@ -140,10 +126,7 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
 
       if (currentValue !== initialValue) {
         if (key === 'fromDate' || key === 'toDate') {
-          const formattedDate = this.datePipe.transform(
-            currentValue,
-            'yyyy-MM-dd'
-          );
+          const formattedDate = this.datePipe.transform(currentValue, 'yyyy-MM-dd');
           if (formattedDate) {
             params[key] = formattedDate;
           }
@@ -156,7 +139,7 @@ export class MobileRechargeTransactionHistoryListComponent implements OnInit {
     return params;
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

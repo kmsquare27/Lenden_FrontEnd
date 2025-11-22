@@ -4,9 +4,10 @@ import { EmoneyService } from '../emoney.service';
 import { ConfirmationService } from 'primeng/api';
 
 @Component({
-  selector: 'app-emoney-uploaded-document-details',
-  templateUrl: './emoney-uploaded-document-details.component.html',
-  styleUrls: ['./emoney-uploaded-document-details.component.scss'],
+    selector: 'app-emoney-uploaded-document-details',
+    templateUrl: './emoney-uploaded-document-details.component.html',
+    styleUrls: ['./emoney-uploaded-document-details.component.scss'],
+    standalone: false
 })
 export class EmoneyUploadedDocumentDetailsComponent {
   documents: any;

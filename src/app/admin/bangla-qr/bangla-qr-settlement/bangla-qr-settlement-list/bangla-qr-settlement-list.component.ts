@@ -5,9 +5,9 @@ import { AlertService } from '../../../../shared/services/alert.service';
 import { CommonService } from '../../../../shared/services/common.service';
 import {
   ConfirmationService,
-  LazyLoadEvent,
   MessageService,
 } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { PayoutService } from '../../../payout/payout.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { saveAs } from 'file-saver';
@@ -16,9 +16,10 @@ import { IBanglaQrSettlementFilter } from '../bangla-qr-settlement.model';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-bangla-qr-settlement-list',
-  templateUrl: './bangla-qr-settlement-list.component.html',
-  styleUrls: ['./bangla-qr-settlement-list.component.scss'],
+    selector: 'app-bangla-qr-settlement-list',
+    templateUrl: './bangla-qr-settlement-list.component.html',
+    styleUrls: ['./bangla-qr-settlement-list.component.scss'],
+    standalone: false
 })
 export class BanglaQrSettlementListComponent {
   queryModel: IBanglaQrSettlementFilter = new IBanglaQrSettlementFilter(0, 10);
@@ -153,7 +154,7 @@ export class BanglaQrSettlementListComponent {
     this.exportId = id;
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

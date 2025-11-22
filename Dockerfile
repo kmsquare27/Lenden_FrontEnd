@@ -8,9 +8,6 @@ COPY package.json package-lock.json ./
 RUN npm install --legacy-peer-deps
 
 COPY . .
-RUN rm -f src/environments/environment.*
-COPY src/environments/env.${APP_ENV} src/environments/environment.ts
-RUN cat src/environments/environment.ts
 RUN npm run build
 
 

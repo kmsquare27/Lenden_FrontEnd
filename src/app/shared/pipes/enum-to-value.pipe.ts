@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'enumToValue'
+    name: 'enumToValue',
+    standalone: false
 })
 export class EnumToValuePipe implements PipeTransform {
 

@@ -4,9 +4,10 @@ import { FraudService } from '../fraud.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-suspiciouswalletdetails',
-  templateUrl: './suspiciouswalletdetails.component.html',
-  styleUrls: ['./suspiciouswalletdetails.component.scss'],
+    selector: 'app-suspiciouswalletdetails',
+    templateUrl: './suspiciouswalletdetails.component.html',
+    styleUrls: ['./suspiciouswalletdetails.component.scss'],
+    standalone: false
 })
 export class SuspiciouswalletdetailsComponent implements OnInit {
   walletDetails: any = null;

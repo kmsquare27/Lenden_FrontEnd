@@ -6,7 +6,7 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { BASE_URL, UserType } from 'src/app/shared/common/common.constant';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
-import * as moment from 'moment';
+import moment from 'moment';
 
 @Injectable({
   providedIn: 'root',

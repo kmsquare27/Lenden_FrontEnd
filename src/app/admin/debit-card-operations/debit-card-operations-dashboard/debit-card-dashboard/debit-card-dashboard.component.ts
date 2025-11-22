@@ -5,13 +5,13 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
 import { DebitCardDashboardFilter } from '../dashboard.model';
 import { catchError, forkJoin, of } from 'rxjs';
-import { LazyLoadEvent } from 'primeng/api';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 @Component({
-  selector: 'app-debit-card-dashboard',
-  templateUrl: './debit-card-dashboard.component.html',
-  styleUrls: ['./debit-card-dashboard.component.css'],
+    selector: 'app-debit-card-dashboard',
+    templateUrl: './debit-card-dashboard.component.html',
+    styleUrls: ['./debit-card-dashboard.component.css'],
+    standalone: false
 })
 export class DebitCardDashboardComponent implements OnInit {
   // requestHistoryList: ICardActivityObj[] = [];

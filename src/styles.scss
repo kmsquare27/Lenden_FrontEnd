@@ -1,77 +1,163 @@
-// @import 'assets/vendor/datatables.net-responsive-bs5/css/responsive.bootstrap5.min.css';
-// @import 'assets/vendor/datatables.net-bs5/css/dataTables.bootstrap5.min.css';
+// SCSS modules must come first (before any @import or other rules)
+@use "assets/layout/styles/layout/layout.scss";
 
-// @import './assets//css/icons.min.css';
-// @import './assets/css/app-modern-rtl.min.css';
-// @import './assets/css/app-modern.min.css';
-// @import "primeflex/primeflex.css";
-@import "assets/layout/styles/layout/layout.scss";
-@import "~@fortawesome/fontawesome-free/css/all.min.css";
-@import "~@flaticon/flaticon-uicons/css/all/all.css";
-@import "./assets/scss/app-modern.scss";
-@import "./assets/scss/icons.scss";
+// CSS Layers for proper specificity control (Tailwind v3 + PrimeNG v19)
+// Official integration pattern from: https://v19.primeng.org/tailwind
+@layer tailwind-base, primeng, tailwind-utilities;
 
-/* Demos */
-@import "./assets/demo/styles/flags/flags.css";
-@import "./assets/demo/styles/badges.scss";
-@import "./assets/demo/styles/code.scss";
-@import "@fontsource/inter/index.css";
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-body {
-  font-size: 14px;
+@layer tailwind-base {
+  @tailwind base;
 }
 
-.btn-wrapper {
-  text-align: center;
-  & > * {
-    margin-left: 5px;
+@layer tailwind-utilities {
+  @tailwind components;
+  @tailwind utilities;
+}
+
+// PrimeNG v19 with Aura theme (CSS variables based - no SCSS imports needed)
+// Theme is configured via providePrimeNG() in app.module.ts
+// All PrimeNG CSS variables are available as --p-* custom properties
+// PrimeIcons, FontAwesome, and Flaticon are imported via angular.json
+
+// DM Sans font import
+@import url("@fontsource/dm-sans/index.css");
+
+// Bootstrap-like utility classes using Tailwind (for migration compatibility)
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg border transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  }
+
+  .btn-primary {
+    @apply bg-primary-600 text-primary-contrast border-primary-600 hover:bg-primary-700 focus:ring-primary-500;
+  }
+
+  .btn-secondary {
+    @apply bg-surface-600 text-surface-0 border-surface-600 hover:bg-surface-700 focus:ring-surface-500;
+  }
+
+  .btn-outline-primary {
+    @apply bg-transparent text-primary-600 border-primary-600 hover:bg-primary-600 hover:text-primary-contrast focus:ring-primary-500;
+  }
+
+  .btn-outline-secondary {
+    @apply bg-transparent text-surface-600 border-surface-600 hover:bg-surface-600 hover:text-surface-0 focus:ring-surface-500;
+  }
+
+  .card {
+    @apply bg-surface-0 rounded-lg shadow border border-surface-200;
+  }
+
+  .card-title {
+    @apply text-lg font-semibold mb-4 text-surface-900;
+  }
+
+  .badge {
+    @apply inline-flex items-center px-2 py-1 text-xs font-medium rounded-full;
+  }
+
+  .badge-primary {
+    @apply bg-primary-100 text-primary-800;
+  }
+
+  .badge-secondary {
+    @apply bg-surface-100 text-surface-800;
+  }
+
+  .badge-success {
+    @apply bg-green-100 text-green-800;
+  }
+
+  .badge-danger {
+    @apply bg-red-100 text-red-800;
+  }
+
+  .badge-info {
+    @apply bg-primary-100 text-primary-800;
+  }
+
+  .badge-outline-secondary {
+    @apply bg-transparent text-surface-600 border border-surface-300;
   }
 }
 
+// Essential app-specific styles
+body {
+  font-size: 14px;
+  font-family: "DM Sans", var(--font-family), sans-serif;
+  color: var(--text-color);
+  @apply bg-surface-50;
+}
+
+// App-specific utility classes
+.btn-wrapper {
+  @apply text-center;
+  & > * {
+    @apply ml-1;
+  }
+}
 
 .confirm-dialog {
   &__accept {
-    background-color: #cd4425 !important;
-    border: none !important;
+    @apply bg-red-600 border-0 text-surface-0;
   }
 
   &__reject {
-    background-color: #0b8b49 !important;
-    border: none !important;
+    @apply bg-green-600 border-0 text-surface-0;
   }
 }
 
 .form-container {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  @apply flex flex-col items-center;
 }
 
-.required {
-  color: red;
+// .required {
+//   @apply text-red-500;
+// }
+
+// Override PrimeNG components
+.p-breadcrumb {
+  border: none !important;
+  overflow-x: auto;
 }
 
-.text-right {
-  text-align: right !important;
+// DatePicker button sizing consistency
+// PrimeNG v19 datepicker internal buttons (navigator, time picker) don't inherit size="small"
+// Must be explicitly sized to match our 2rem (32px) small button standard
+.p-datepicker {
+  // Navigation buttons (prev/next month/year)
+  .p-datepicker-header {
+    .p-datepicker-prev-button,
+    .p-datepicker-next-button {
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+  }
+
+  // Time picker buttons (AM/PM, hour/minute increment/decrement)
+  .p-datepicker-time-picker {
+    button {
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+  }
 }
 
-.text-center {
-  text-align: center !important;
-}
-
-.text-left {
-  text-align: left !important;
+// Dialog close button sizing consistency
+.p-dialog {
+  .p-dialog-header {
+    .p-dialog-header-close {
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+  }
 }
 
 input[readonly] {
-  background-color: #ebe9e6;
+  @apply bg-surface-100;
 }
 
-.p-breadcrumb {
-  border: none !important;
-  overflow-x: scroll;
+label.required::after {
+  content: " *";
+  @apply text-red-500;
 }

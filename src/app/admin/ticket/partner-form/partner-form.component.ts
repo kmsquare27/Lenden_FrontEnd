@@ -3,7 +3,6 @@ import { FormControl, FormGroup, Validators, FormBuilder, AbstractControl, Valid
 import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, forkJoin, min, of } from 'rxjs';
 import { WhiteSpaceValidator } from 'src/app/shared/common/common.validations';
-import { LazyLoadEvent } from 'primeng/api';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { IPartnerForm } from '../ticket.model';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
@@ -13,13 +12,15 @@ import { TicketService } from '../ticket.service';
 import { TransactionFeatureService } from '../../transaction/transaction-feature/transaction-feature.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { MessageService } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { MerchantService } from '../../merchant/merchant.service';
 import { IMerchantRegisteredFilter } from '../../merchant/merchant-registered/merchant-registered.model';
 
 @Component({
-  selector: 'app-partner-form',
-  templateUrl: './partner-form.component.html',
-  styleUrls: ['./partner-form.component.scss']
+    selector: 'app-partner-form',
+    templateUrl: './partner-form.component.html',
+    styleUrls: ['./partner-form.component.scss'],
+    standalone: false
 })
 export class PartnerFormComponent {
   queryModel: IPartnerForm = new IPartnerForm(0, 10);

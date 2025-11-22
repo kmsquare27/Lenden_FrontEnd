@@ -1,20 +1,13 @@
-import {
-  Component,
-  EventEmitter,
-  HostListener,
-  Input,
-  Output,
-  SimpleChanges,
-  ViewChild,
-} from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, ViewChild, OnInit } from '@angular/core';
 import { Calendar } from 'primeng/calendar';
 
 @Component({
   selector: 'app-custom-calendar',
   templateUrl: './custom-calendar.component.html',
   styleUrls: ['./custom-calendar.component.scss'],
+  standalone: false,
 })
-export class CustomCalendarComponent {
+export class CustomCalendarComponent implements OnInit {
   @Input() queryModel: any;
   @Input() calendarType: any;
   @Input() placeholder: string = 'Select date';
@@ -53,9 +46,7 @@ export class CustomCalendarComponent {
 
   setDays(count: number) {
     const currentDate = new Date();
-    const startDate = new Date(
-      currentDate.getTime() - count * 24 * 60 * 60 * 1000
-    );
+    const startDate = new Date(currentDate.getTime() - count * 24 * 60 * 60 * 1000);
     this.queryModel.fromDate = this.formatDate(startDate);
     this.queryModel.toDate = this.formatDate(currentDate);
     this.calendar.overlayVisible = false;

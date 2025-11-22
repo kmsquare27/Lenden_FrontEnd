@@ -8,9 +8,10 @@ import { CardRequisitionStatusEnum } from 'src/app/shared/Entity/card-requisitio
 import { environment } from 'src/environments/environment';
 
 @Component({
-  selector: 'app-debit-card-operations-request-history-details',
-  templateUrl: './debit-card-operations-request-history-details.component.html',
-  styleUrls: ['./debit-card-operations-request-history-details.component.css'],
+    selector: 'app-debit-card-operations-request-history-details',
+    templateUrl: './debit-card-operations-request-history-details.component.html',
+    styleUrls: ['./debit-card-operations-request-history-details.component.css'],
+    standalone: false
 })
 export class DebitCardOperationsRequestHistoryDetailsComponent
   implements OnInit

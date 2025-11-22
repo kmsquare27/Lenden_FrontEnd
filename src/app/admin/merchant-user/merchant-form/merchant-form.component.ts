@@ -17,9 +17,10 @@ import { IMerchant, MerchantEditPayload } from '../merchant-user.models';
 import { MerchantUserService } from '../merchant-user.service';
 
 @Component({
-  selector: 'app-merchant-form',
-  templateUrl: './merchant-form.component.html',
-  styleUrls: ['./merchant-form.component.scss'],
+    selector: 'app-merchant-form',
+    templateUrl: './merchant-form.component.html',
+    styleUrls: ['./merchant-form.component.scss'],
+    standalone: false
 })
 export class MerchantFormComponent {
   merchantForm: FormGroup | null = null;

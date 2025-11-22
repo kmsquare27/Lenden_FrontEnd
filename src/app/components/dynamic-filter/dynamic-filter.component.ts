@@ -1,23 +1,13 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  OnInit,
-  OnChanges,
-  SimpleChanges,
-} from '@angular/core';
-import {
-  DynamicParameter,
-  DropdownOption,
-  FilterValues,
-} from './dynamic-filter.interface';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+
+import { DynamicParameter, DropdownOption, FilterValues } from './dynamic-filter.interface';
 import { DynamicFilterService } from './dynamic-filter.service';
 
 @Component({
   selector: 'app-dynamic-filter',
   templateUrl: './dynamic-filter.component.html',
   styleUrls: ['./dynamic-filter.component.scss'],
+  standalone: false,
 })
 export class DynamicFilterComponent implements OnInit, OnChanges {
   @Input() parameters: DynamicParameter[] = [];
@@ -50,21 +40,12 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
   initializeFilters(): void {
     // Sort parameters by order and filter visible ones
     this.visibleParameters = this.parameters
-      .filter(
-        (p) =>
-          p.isVisible &&
-          p.parameterKey !== 'pageNumber' &&
-          p.parameterKey !== 'pageSize'
-      )
+      .filter((p) => p.isVisible && p.parameterKey !== 'pageNumber' && p.parameterKey !== 'pageSize')
       .sort((a, b) => a.parameterOrder - b.parameterOrder);
 
     // Separate date and non-date parameters
-    this.nonDateParameters = this.visibleParameters.filter(
-      (p) => p.parameterDataType !== 'Date'
-    );
-    this.dateParameters = this.visibleParameters.filter(
-      (p) => p.parameterDataType === 'Date'
-    );
+    this.nonDateParameters = this.visibleParameters.filter((p) => p.parameterDataType !== 'Date');
+    this.dateParameters = this.visibleParameters.filter((p) => p.parameterDataType === 'Date');
 
     // Initialize filter values
     this.visibleParameters.forEach((param) => {
@@ -83,8 +64,8 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
         const value = this.initialFilters[key];
         if (value !== null && value !== undefined && value !== '') {
           // Find the parameter to check if it's a date field
-          const param = this.visibleParameters.find(p => p.parameterKey === key);
-          
+          const param = this.visibleParameters.find((p) => p.parameterKey === key);
+
           // Convert date strings back to Date objects for calendar component
           if (param && param.parameterDataType === 'Date' && typeof value === 'string') {
             this.filterValues[key] = this.parseDate(value);
@@ -108,9 +89,7 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
   handleDependentFields(changedParam: DynamicParameter): void {
     // Find parameters that depend on the changed parameter
     const dependentParams = this.visibleParameters.filter(
-      (p) =>
-        p.hasDependency &&
-        p.dependencyParameterCode === changedParam.parameterCode
+      (p) => p.hasDependency && p.dependencyParameterCode === changedParam.parameterCode
     );
 
     dependentParams.forEach((depParam) => {
@@ -122,11 +101,7 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
 
       // Load new options if parent has a value
       if (this.filterValues[changedParam.parameterKey]) {
-        this.loadDependentOptions(
-          depParam,
-          changedParam.parameterKey,
-          this.filterValues[changedParam.parameterKey]
-        );
+        this.loadDependentOptions(depParam, changedParam.parameterKey, this.filterValues[changedParam.parameterKey]);
       } else {
         // Clear options if parent value is cleared
         depParam.dropdownOptionDtoList = [];
@@ -134,20 +109,11 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
     });
   }
 
-  loadDependentOptions(
-    param: DynamicParameter,
-    filterKey: string,
-    filterValue: string
-  ): void {
+  loadDependentOptions(param: DynamicParameter, filterKey: string, filterValue: string): void {
     this.loadingDependencies[param.parameterKey] = true;
 
     this.dynamicFilterService
-      .getDependentOptions(
-        this.reportCode,
-        param.parameterCode,
-        filterKey,
-        filterValue
-      )
+      .getDependentOptions(this.reportCode, param.parameterCode, filterKey, filterValue)
       .subscribe({
         next: (options: DropdownOption[]) => {
           param.dropdownOptionDtoList = options;
@@ -169,8 +135,8 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
       const value = this.filterValues[key];
       if (value !== null && value !== undefined && value !== '') {
         // Find the parameter to check if it's a date field
-        const param = this.visibleParameters.find(p => p.parameterKey === key);
-        
+        const param = this.visibleParameters.find((p) => p.parameterKey === key);
+
         // Format date values to yyyy-MM-dd
         if (param && param.parameterDataType === 'Date' && value instanceof Date) {
           queryParams[key] = this.formatDate(value);
@@ -201,9 +167,7 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
   isFieldDisabled(param: DynamicParameter): boolean {
     // Disable dependent fields if parent value is not selected
     if (param.hasDependency && param.dependencyParameterCode) {
-      const parentParam = this.visibleParameters.find(
-        (p) => p.parameterCode === param.dependencyParameterCode
-      );
+      const parentParam = this.visibleParameters.find((p) => p.parameterCode === param.dependencyParameterCode);
 
       if (parentParam) {
         const parentValue = this.filterValues[parentParam.parameterKey];
@@ -234,7 +198,7 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
 
   parseDate(dateString: string): Date | null {
     if (!dateString) return null;
-    
+
     // Handle yyyy-MM-dd format
     const parts = dateString.split('-');
     if (parts.length === 3) {
@@ -243,7 +207,7 @@ export class DynamicFilterComponent implements OnInit, OnChanges {
       const day = parseInt(parts[2], 10);
       return new Date(year, month, day);
     }
-    
+
     return null;
   }
 }

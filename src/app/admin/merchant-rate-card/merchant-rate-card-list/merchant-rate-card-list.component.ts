@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -9,9 +9,10 @@ import { IMerchantRateCardFilter } from '../merchant-rate-card.model';
 import { MerchantRateCardService } from '../merchant-rate-card.service';
 
 @Component({
-  selector: 'app-merchant-rate-card-list',
-  templateUrl: './merchant-rate-card-list.component.html',
-  styleUrls: ['./merchant-rate-card-list.component.scss'],
+    selector: 'app-merchant-rate-card-list',
+    templateUrl: './merchant-rate-card-list.component.html',
+    styleUrls: ['./merchant-rate-card-list.component.scss'],
+    standalone: false
 })
 export class MerchantRateCardListComponent {
   queryModel: IMerchantRateCardFilter = new IMerchantRateCardFilter(0, 10);
@@ -56,7 +57,7 @@ export class MerchantRateCardListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

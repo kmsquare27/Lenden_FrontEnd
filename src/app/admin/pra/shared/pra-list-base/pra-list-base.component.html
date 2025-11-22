@@ -1,200 +1,91 @@
-<div class="card">
-  <section class="user-list-header flex justify-between mb-2">
-    <div class="user-list-header__title text-left text-xl">
-      <h3>{{ config.title }}</h3>
-    </div>
-    <div class="user-list-header__action text-right">
-      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
-      </button>
-      <button class="btn btn-primary m-1" (click)="exportMerchantList()">
-        Export
-      </button>
-    </div>
-  </section>
-  <!-- <div class="card-body"> -->
-  <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-    <ng-template pTemplate>
-      <div class="col-12 form-container">
-        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-          <div class="form-group m-1 col-12 w-100" *ngIf="config.showStatusFilter">
-            <label htmlFor="kycStatus">KYC Status</label>
-            <!-- TODO: Uncomment below line in options array to enable KYC_REVERTED option -->
-            <!-- { label: 'Reverted', value: kycStatus.KYC_REVERTED } -->
-            <p-dropdown id="kycStatus" [options]="[
-                      {
-                        label: 'Not Submitted',
-                        value: kycStatus.KYC_NOT_SUBMITTED
-                      },
-                      { label: 'Submitted', value: kycStatus.KYC_SUBMITTED },
-                      { label: 'Approved', value: kycStatus.KYC_APPROVED },
-                      { label: 'Rejected', value: kycStatus.KYC_REJECTED }
-                    ]" [(ngModel)]="selectedStatus" optionLabel="label" optionValue="value" placeholder="Select Status"
-              [filter]="true">
-            </p-dropdown>
-          </div>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="PRAs"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  [appliedFilters]="appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+></app-reusable-data-table>
 
-          <div class="form-group m-1 col-12 w-100">
-            <label>Mobile Number</label>
-            <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.userIdentity" />
-          </div>
-
-          <div class="form-group m-1 col-12 w-100">
-            <label>NID</label>
-            <input type="text" pInputText class="w-100" [(ngModel)]="queryModel.nid" />
-          </div>
-
-          <div class="form-group m-1 col-12 w-100">
-            <label>Date of Birth</label>
-            <p-calendar [(ngModel)]="queryModel.dob" [showIcon]="true" dateFormat="yy-mm-dd" [showButtonBar]="true"
-              class="w-100"></p-calendar>
-          </div>
-          <div class="form-group m-1 col-12 w-100">
-            <label>Date Range</label>
-            <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
-              <div>
-                <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" dateFormat="yy-mm-dd"
-                  [showButtonBar]="true" placeholder="From Date" class="w-100"></p-calendar>
-              </div>
-              <div>
-                <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" dateFormat="yy-mm-dd"
-                  [showButtonBar]="true" placeholder="To Date" class="w-100"></p-calendar>
-              </div>
-            </div>
-          </div>
-
-          <div class="m-1 col-12 w-100 text-right">
-            <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-              Reset
-            </button>
-            <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-              Apply
-            </button>
-          </div>
-        </div>
-      </div>
-    </ng-template>
-  </p-overlayPanel>
-
-  <p-table #dataTable [value]="PRAs" [lazy]="true" [paginator]="true" [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" (onLazyLoad)="loadData($event)"
-    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [lazyLoadOnInit]="false" scrollHeight="flex"
-    [scrollable]="true"
-    class="xl:h-[calc(100vh-150px)] lg:h-[calc(100vh-130px)] md:h-[calc(100vh-250px)] h-[calc(100vh-300px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th>Mobile</th>
-        <th>Name</th>
-        <th>Business Name</th>
-        <th>NID</th>
-        <th>DOB</th>
-        <th>User Level</th>
-        <!-- <th>Gender</th> -->
-        <th>Onboarder</th>
-        <th>Requested At</th>
-        <th class='text-center'>Actions</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-pra let-i="rowIndex">
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td class='min-w-[120px]'>{{ pra.phoneNumber }}</td>
-        <td class="min-w-[120px]">{{ pra.fullName }}</td>
-        <td class="min-w-[120px]">{{ pra.businessName }}</td>
-        <td class="min-w-[120px]">{{ pra.nid }}</td>
-        <td class="min-w-[120px]">{{ pra.dob | date }}</td>
-        <td class="min-w-[120px]">
-          <!-- TODO: Uncomment below line in ngClass to enable KYC_REVERTED styling -->
-          <!-- , 'bg-orange-100 text-orange-800': pra.userLevel === 'KYC_REVERTED' -->
-          <span [ngClass]="{
-                'bg-green-100 text-green-800':
-                  pra.userLevel === 'KYC_APPROVED',
-                'bg-yellow-100 text-yellow-800':
-                  pra.userLevel === 'KYC_NOT_SUBMITTED',
-                'bg-blue-100 text-blue-800':
-                  pra.userLevel === 'KYC_SUBMITTED',
-                'bg-red-100 text-red-800':
-                pra.userLevel === 'KYC_REJECTED'
-              }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-            {{ pra.userLevel }}
-          </span>
-        </td>
-        <!-- <td>{{ pra.gender }}</td> -->
-        <td class='min-w-[120px]'>
-          {{ pra.onboarderIdentity }}
-          <small class="text-muted d-block">{{ pra.onboarderUserType }}</small>
-        </td>
-        <td class="min-w-[120px]">
-          {{ pra.requstedAt | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">{{
-            pra.requstedAt | date : "h:mm a" : "Asia/Dhaka"
-            }}</small>
-        </td>
-        <td class='min-w-[150px]'>
-          <div class="flex gap-1 justify-center items-center">
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top"
-              [routerLink]="['/admin/merchant/details', pra.phoneNumber]"></p-button>
-            <p-button icon="pi pi-file-edit"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
-              tooltipPosition="top" [routerLink]="['/admin/pra/edit', pra.phoneNumber]">
-            </p-button>
-            <p-button *ngIf="pra.userLevel !== 'KYC_APPROVED'" icon="pi pi-check-square"
-              styleClass="p-button-rounded p-button-warning p-button-text p-button-raised" pTooltip="Action"
-              tooltipPosition="top" (click)="updateMerchantStatus(pra)"></p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="9" class="text-center p-4">
-          {{
-          PRAs.length === 0
-          ? "Use the filter to load merchant data"
-          : "No matching recordsfound"
-          }}
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
-  <!-- </div> -->
-</div>
+<!-- Advanced Filter Popover -->
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter ' + config.title"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+  (appliedFiltersChange)="appliedFilters = $event"
+></app-advanced-filter>
 
 <!-- Status Update Dialog -->
-<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="Merchant KYC Status"
-  [modal]="true" [draggable]="false" [resizable]="false" styleClass="kyc-status-dialog"
-  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }" [closeOnEscape]="true" [dismissableMask]="true">
+<p-dialog
+  [(visible)]="displayDialog"
+  [style]="{ width: '90vw', maxWidth: '550px' }"
+  header="PRA KYC Status"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
+  [closeOnEscape]="true"
+  [dismissableMask]="true"
+>
   <div class="p-fluid">
-    <div class="merchant-info mb-2 border-round surface-ground">
+    <div class="pra-info mb-2 border-round surface-ground">
       <div class="grid">
         <div class="col-12 md:col-6">
           <label class="font-semibold block mb-1">Name</label>
-          <span>{{ selectedMerchant?.fullName }}</span>
+          <span>{{ selectedPRA?.fullName }}</span>
         </div>
         <div class="col-12 md:col-6">
           <label class="font-semibold block mb-1">Phone</label>
-          <span>{{ selectedMerchant?.phoneNumber }}</span>
+          <span>{{ selectedPRA?.phoneNumber }}</span>
         </div>
       </div>
     </div>
 
     <div class="field">
       <label for="remarks" class="font-medium required-field">Remarks</label>
-      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
-        placeholder="Please enter your remarks here..." class="w-full"></textarea>
+      <textarea
+        id="remarks"
+        pTextarea
+        [(ngModel)]="remarks"
+        rows="4"
+        [autoResize]="false"
+        placeholder="Please enter your remarks here..."
+        class="w-full"
+      ></textarea>
     </div>
   </div>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <!-- <button pButton label="Revert" class="p-button-warning" *ngIf="selectedMerchant?.userLevel !== 'KYC_REVERTED'" (click)="onRevert()" [disabled]="!remarks"></button> -->
-      <button pButton label="Reject" class="p-button-danger" *ngIf="selectedMerchant?.userLevel !== 'KYC_REJECTED'"
-        (click)="onReject()" [disabled]="!remarks"></button>
-      <button pButton label="Approve" class="p-button-success" (click)="onApprove()" [disabled]="!remarks"></button>
+      <p-button
+        label="Revert"
+        severity="warn"
+        size="small"
+        *ngIf="selectedPRA?.userLevel !== 'KYC_REVERTED'"
+        (onClick)="onRevert()"
+        [disabled]="!remarks"
+      ></p-button>
+      <p-button
+        label="Reject"
+        severity="danger"
+        size="small"
+        *ngIf="selectedPRA?.userLevel !== 'KYC_REJECTED'"
+        (onClick)="onReject()"
+        [disabled]="!remarks"
+      ></p-button>
+      <p-button
+        label="Approve"
+        severity="success"
+        size="small"
+        (onClick)="onApprove()"
+        [disabled]="!remarks"
+      ></p-button>
     </div>
   </ng-template>
 </p-dialog>

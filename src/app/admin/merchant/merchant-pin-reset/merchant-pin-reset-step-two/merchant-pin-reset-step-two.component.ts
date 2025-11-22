@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { MerchantService } from '../../merchant.service';
 
 @Component({
-  selector: 'app-merchant-pin-reset-step-two',
-  templateUrl: './merchant-pin-reset-step-two.component.html',
-  styleUrls: ['./merchant-pin-reset-step-two.component.scss']
+    selector: 'app-merchant-pin-reset-step-two',
+    templateUrl: './merchant-pin-reset-step-two.component.html',
+    styleUrls: ['./merchant-pin-reset-step-two.component.scss'],
+    standalone: false
 })
 export class MerchantPinResetStepTwoComponent {
   verifyOtpForm: FormGroup | any;

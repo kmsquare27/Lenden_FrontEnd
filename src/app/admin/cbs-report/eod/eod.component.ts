@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { IEodReportFilter } from '../cbs-report-response.model';
 import { CbsReportService } from '../cbs-report.service';
@@ -7,9 +7,10 @@ import {DatePipe} from "@angular/common";
 import {FormGroup} from "@angular/forms";
 
 @Component({
-  selector: 'app-eod',
-  templateUrl: './eod.component.html',
-  styleUrls: ['./eod.component.scss'],
+    selector: 'app-eod',
+    templateUrl: './eod.component.html',
+    styleUrls: ['./eod.component.scss'],
+    standalone: false
 })
 export class EODComponent implements OnInit {
   selectedFormat: string = 'xlsx';

@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
-import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
+import saveAs from 'file-saver';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import {
   formatNumberWithFourDecimals,
@@ -14,11 +13,13 @@ import {
 } from '../../merchant-transaction/merchant-transaction-monitor/merchant-transaction-monitor.model';
 import { MerchantTransactionMonitorService } from '../../merchant-transaction/merchant-transaction-monitor/merchant-transaction-monitor.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-merchant-settlement',
-  templateUrl: './merchant-settlement.component.html',
-  styleUrls: ['./merchant-settlement.component.scss'],
+    selector: 'app-merchant-settlement',
+    templateUrl: './merchant-settlement.component.html',
+    styleUrls: ['./merchant-settlement.component.scss'],
+    standalone: false
 })
 export class MerchantSettlementComponent {
   queryModel: MerchantTransactionFilter = new MerchantTransactionFilter(0, 10);
@@ -70,7 +71,7 @@ export class MerchantSettlementComponent {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

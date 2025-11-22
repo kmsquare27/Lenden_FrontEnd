@@ -1,41 +1,21 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
-import { DisputeService } from '../dispute.service';
-import { TableModule } from 'primeng/table';
-import { CommonModule } from '@angular/common';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { ComplainFilter } from '../dispute-management.model';
-import { InputTextModule } from 'primeng/inputtext';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { OverlayPanelModule } from 'primeng/overlaypanel';
-import { DropdownModule } from 'primeng/dropdown';
+import { format } from 'date-fns';
+import { saveAs } from 'file-saver';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
-import { SharedModule } from 'src/app/shared/shared.module';
-import { saveAs } from 'file-saver';
-import { ButtonModule } from 'primeng/button';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { format } from 'date-fns';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+
+import { ComplainFilter } from '../dispute-management.model';
+import { DisputeService } from '../dispute.service';
 
 @Component({
   selector: 'app-dispute-list',
   templateUrl: './disputelist.component.html',
   styleUrls: ['./disputelist.component.scss'],
-  standalone: true,
-  imports: [
-    CommonModule,
-    TableModule,
-    FormsModule,
-    InputTextModule,
-    OverlayPanelModule,
-    DropdownModule,
-    ReactiveFormsModule,
-    SharedModule,
-    ButtonModule,
-    SelectButtonModule,
-  ],
+  standalone: false,
 })
 export class DisputeListComponent implements OnInit, OnDestroy {
   disputes: any[] = [];
@@ -44,7 +24,7 @@ export class DisputeListComponent implements OnInit, OnDestroy {
   first = 1;
   isLoading = false;
   searchQuery = '';
-  sortField = 'createdDate';
+  sortField: string | string[] = 'createdDate';
   sortOrder = 'desc';
   queryModel: ComplainFilter = new ComplainFilter(0, 10);
   allDisputes: any[] = [];
@@ -74,22 +54,16 @@ export class DisputeListComponent implements OnInit, OnDestroy {
   ) {}
 
   get searchPlaceholder(): string {
-    return this.searchType === 'complainRefNo'
-      ? 'Search by Complain ID'
-      : 'Search by Transaction ID';
+    return this.searchType === 'complainRefNo' ? 'Search by Complain ID' : 'Search by Transaction ID';
   }
 
   ngOnInit(): void {
     // Initialize queryModel with default sort values
-    this.queryModel.sortBy = this.sortField;
+    this.queryModel.sortBy = Array.isArray(this.sortField) ? this.sortField[0] : this.sortField;
     this.queryModel.sortOrder = this.sortOrder;
 
     this.searchSubject
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged(),
-        takeUntil(this.unsubscribe$)
-      )
+      .pipe(debounceTime(500), distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe(({ query, type }) => {
         this.queryModel.complainRefNo = null;
         this.queryModel.transactionRefNo = null;
@@ -132,9 +106,7 @@ export class DisputeListComponent implements OnInit, OnDestroy {
               { name: 'Resolved', value: 'Resolved' },
             ];
           } else {
-            this.alertService.showCommonAlertMessage(
-              'Failed to fetch user roles'
-            );
+            this.alertService.showCommonAlertMessage('Failed to fetch user roles');
           }
         },
         error: (error) => {
@@ -232,8 +204,7 @@ export class DisputeListComponent implements OnInit, OnDestroy {
         Pending: '1',
         Resolved: '2',
       };
-      this.queryModel.complainStatus =
-        statusMap[this.selectedStatus.name] ?? null;
+      this.queryModel.complainStatus = statusMap[this.selectedStatus.name] ?? null;
     } else {
       this.queryModel.complainStatus = null;
     }
@@ -274,19 +245,16 @@ export class DisputeListComponent implements OnInit, OnDestroy {
   toggleSort(): void {
     // Toggle sort order in queryModel (single source of truth)
     this.queryModel.sortOrder = this.queryModel.sortOrder === 'asc' ? 'desc' : 'asc';
-    this.queryModel.sortBy = this.sortField;
+    this.queryModel.sortBy = Array.isArray(this.sortField) ? this.sortField[0] : this.sortField;
     // Sync component property with queryModel
     this.sortOrder = this.queryModel.sortOrder;
     this.loadDisputes();
   }
 
   viewDisputeDetails(dispute: any) {
-    this.router.navigate(
-      ['admin/complain/dispute-details', dispute.complainRefNo],
-      {
-        state: { disputeData: dispute },
-      }
-    );
+    this.router.navigate(['admin/complain/dispute-details', dispute.complainRefNo], {
+      state: { disputeData: dispute },
+    });
   }
 
   navigateToRaiseComplaint() {
@@ -335,7 +303,7 @@ export class DisputeListComponent implements OnInit, OnDestroy {
 
     // Filter out empty/null fields
     const filteredParams: any = {};
-    Object.keys(params).forEach(key => {
+    Object.keys(params).forEach((key) => {
       const value = params[key];
       if (value !== null && value !== undefined && value !== '') {
         filteredParams[key] = value;
@@ -345,10 +313,15 @@ export class DisputeListComponent implements OnInit, OnDestroy {
     return filteredParams;
   }
 
-  loadDisputesLazy(event: LazyLoadEvent): void {
-    if (event.first !== undefined && event.rows !== undefined) {
+  loadDisputesLazy(event: TableLazyLoadEvent): void {
+    if (event.first !== undefined && event.rows !== undefined && event.rows !== null) {
       this.queryModel.pageNumber = Math.floor(event.first / event.rows);
       this.queryModel.pageSize = event.rows;
+    }
+
+    if (event.sortField) {
+      this.sortField = Array.isArray(event.sortField) ? event.sortField[0] : event.sortField;
+      this.sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
     }
 
     this.loadDisputes();

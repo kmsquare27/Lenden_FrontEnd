@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -13,9 +13,10 @@ import {
 import { MerchantTransactionAmountChargeSlabService } from '../merchant-transaction-amount-charge-slab.service';
 
 @Component({
-  selector: 'app-merchant-transaction-amount-charge-slab-list',
-  templateUrl: './merchant-transaction-amount-charge-slab-list.component.html',
-  styleUrls: ['./merchant-transaction-amount-charge-slab-list.component.scss'],
+    selector: 'app-merchant-transaction-amount-charge-slab-list',
+    templateUrl: './merchant-transaction-amount-charge-slab-list.component.html',
+    styleUrls: ['./merchant-transaction-amount-charge-slab-list.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionAmountChargeSlabListComponent {
   queryModel: IMerchantTransactionAmountChargeSlabFilter =
@@ -68,7 +69,7 @@ export class MerchantTransactionAmountChargeSlabListComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

@@ -4,25 +4,26 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 // PrimeNG imports
 import { ConfirmationService } from 'primeng/api';
+import { CalendarModule } from 'primeng/calendar';
 import { ConfirmDialogModule } from 'primeng/confirmdialog';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { DialogService } from 'primeng/dynamicdialog';
 import { TableModule } from 'primeng/table';
+import { TextareaModule } from 'primeng/textarea';
 
 // App imports
+import { SharedModule } from 'src/app/shared/shared.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+
 import { AgentDetailsComponent } from './agent-details/agent-details.component';
+import { AgentEditDialogComponent } from './agent-details/agent-edit-dialog/agent-edit-dialog.component';
 import { AgentRegistrationComponent } from './agent-registration/agent-registration.component';
 import { AgentRoutingModule } from './agent-routing.module';
 import { AllAgentComponent } from './all-agent/all-agent.component';
-// import { ApprovedAgentComponent } from './approved-agent/approved-agent.component';
-import { CalendarModule } from 'primeng/calendar';
-import { AgentEditDialogComponent } from './agent-details/agent-edit-dialog/agent-edit-dialog.component';
+import { ApprovedAgentComponent } from './approved-agent/approved-agent.component';
 import { PendingAgentComponent } from './pending-agent/pending-agent.component';
 import { AgentListBaseComponent } from './shared/agent-list-base/agent-list-base.component';
-import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -30,7 +31,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     AgentListBaseComponent,
     AllAgentComponent,
     PendingAgentComponent,
-    // ApprovedAgentComponent,
+    ApprovedAgentComponent,
     AgentEditDialogComponent,
   ],
   imports: [
@@ -43,8 +44,7 @@ import { SharedModule } from 'src/app/shared/shared.module';
     // PrimeNG modules
     ConfirmDialogModule,
     DialogModule,
-    DynamicDialogModule,
-    InputTextareaModule,
+    TextareaModule,
     TableModule,
     UIComponentModule,
     CalendarModule,

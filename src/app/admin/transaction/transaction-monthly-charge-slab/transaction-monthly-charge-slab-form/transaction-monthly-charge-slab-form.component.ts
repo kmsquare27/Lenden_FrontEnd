@@ -8,9 +8,10 @@ import { TransactionMonthlyChargeSlabService } from '../transaction-monthly-char
 import { ITransactionMonthlyChargeSlabFilter } from '../transaction-monthly-charge-slab.model';
 
 @Component({
-  selector: 'app-transaction-monthly-charge-slab-form',
-  templateUrl: './transaction-monthly-charge-slab-form.component.html',
-  styleUrls: ['./transaction-monthly-charge-slab-form.component.scss']
+    selector: 'app-transaction-monthly-charge-slab-form',
+    templateUrl: './transaction-monthly-charge-slab-form.component.html',
+    styleUrls: ['./transaction-monthly-charge-slab-form.component.scss'],
+    standalone: false
 })
 export class TransactionMonthlyChargeSlabFormComponent {
   monthlyChargeSlabForm: FormGroup | any;

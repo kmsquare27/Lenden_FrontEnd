@@ -1,20 +1,19 @@
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import {
-  IUNSanctionedUser,
-  IUNSanctionedUserFilter,
-} from '../un-sanction.model';
+
+import { IUNSanctionedUser, IUNSanctionedUserFilter } from '../un-sanction.model';
 import { UnSanctionService } from '../un-sanction.service';
 
 @Component({
   selector: 'app-un-sanction-list',
   templateUrl: './un-sanction-list.component.html',
   styleUrls: ['./un-sanction-list.component.scss'],
+  standalone: false,
 })
 export class UnSanctionListComponent implements OnInit, OnDestroy {
   unSanctions: IUNSanctionedUser[] | any[] = [];
@@ -50,7 +49,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
     protected commonService: CommonService,
     protected unSanctionService: UnSanctionService,
     private alertService: AlertService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getList();
@@ -112,8 +111,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
       this.queryModel.nid?.trim() ||
       this.queryModel.phoneNumber?.trim() ||
       (this.queryModel.status !== null && this.queryModel.status !== undefined) ||
-      (this.queryModel.sanctionState !== null &&
-        this.queryModel.sanctionState !== undefined)
+      (this.queryModel.sanctionState !== null && this.queryModel.sanctionState !== undefined)
     );
   }
 
@@ -128,16 +126,11 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
           this.queryModel.pageNumber = res.data.currentPage;
           this.queryModel.pageSize = res.data.pageSize;
           this.totalSize = res.data.totalItems;
-          this.unSanctions = [...(res.data.data || [])].map(
-            (item: IUNSanctionedUser) => ({
-              ...item,
-              sanctionScreeningResponseRaw: item.sanctionScreeningResponse,
-              sanctionScreeningResponse:
-                this.parseSanctionScreeningResponse(
-                  item.sanctionScreeningResponse
-                ),
-            })
-          );
+          this.unSanctions = [...(res.data.data || [])].map((item: IUNSanctionedUser) => ({
+            ...item,
+            sanctionScreeningResponseRaw: item.sanctionScreeningResponse,
+            sanctionScreeningResponse: this.parseSanctionScreeningResponse(item.sanctionScreeningResponse),
+          }));
         },
         error: (err: any) => {
           this.isLoading = false;
@@ -146,7 +139,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -173,9 +166,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
   protected viewSanctionResponse(unSanction: IUNSanctionedUser) {
     if (!unSanction.sanctionScreeningResponse) return;
 
-    this.selectedSanctionResponse = this.parseSanctionScreeningResponse(
-      unSanction.sanctionScreeningResponse
-    );
+    this.selectedSanctionResponse = this.parseSanctionScreeningResponse(unSanction.sanctionScreeningResponse);
     this.selectedSanctionResponseRaw =
       typeof unSanction.sanctionScreeningResponse === 'string'
         ? unSanction.sanctionScreeningResponse
@@ -208,9 +199,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
     return [];
   }
 
-  private parseSanctionScreeningResponse(
-    response: any
-  ): any | null | undefined {
+  private parseSanctionScreeningResponse(response: any): any | null | undefined {
     if (!response) {
       return response;
     }
@@ -267,9 +256,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
         'application/vnd.ms-excel',
       ];
       if (!allowedTypes.includes(file.type)) {
-        this.alertService.showErrorMessage(
-          'Please select a valid Excel file (.xlsx or .xls)'
-        );
+        this.alertService.showErrorMessage('Please select a valid Excel file (.xlsx or .xls)');
         return;
       }
       this.selectedFile = file;
@@ -295,9 +282,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
           // Check if responseCode starts with 'S'
           if (response?.responseCode?.startsWith('S')) {
             // Show success message
-            this.alertService.showSuccessMessage(
-              response.responseMessage || 'Bulk upload completed successfully'
-            );
+            this.alertService.showSuccessMessage(response.responseMessage || 'Bulk upload completed successfully');
 
             // Show detailed results if available
             if (response.data) {
@@ -310,9 +295,7 @@ export class UnSanctionListComponent implements OnInit, OnDestroy {
             this.getList();
           } else {
             // Show error message if responseCode doesn't start with 'S'
-            this.alertService.showErrorMessage(
-              response.responseMessage || 'Bulk upload failed'
-            );
+            this.alertService.showErrorMessage(response.responseMessage || 'Bulk upload failed');
           }
         },
         error: (err: any) => {

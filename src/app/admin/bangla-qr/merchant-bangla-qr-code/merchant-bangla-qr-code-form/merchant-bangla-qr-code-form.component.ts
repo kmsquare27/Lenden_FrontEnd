@@ -6,9 +6,10 @@ import { CustomerGroupService } from '../../../customer-group/customer-group.ser
 import { TempRequestService } from '../../../../core/services/temp-request.service';
 
 @Component({
-  selector: 'app-merchant-bangla-qr-code-form',
-  templateUrl: './merchant-bangla-qr-code-form.component.html',
-  styleUrls: ['./merchant-bangla-qr-code-form.component.scss'],
+    selector: 'app-merchant-bangla-qr-code-form',
+    templateUrl: './merchant-bangla-qr-code-form.component.html',
+    styleUrls: ['./merchant-bangla-qr-code-form.component.scss'],
+    standalone: false
 })
 export class MerchantBanglaQrCodeFormComponent {
   groupForm: FormGroup | any;

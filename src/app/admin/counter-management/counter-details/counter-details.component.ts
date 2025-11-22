@@ -1,19 +1,20 @@
 import { Component } from '@angular/core';
 import { QueryModel } from '../../../shared/common/query.model';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICounterFilter } from '../counter-management.model';
 import { CounterService } from '../counter-management.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 
 @Component({
-  selector: 'app-counter-details',
-  templateUrl: './counter-details.component.html',
-  styleUrls: ['./counter-details.component.scss']
+    selector: 'app-counter-details',
+    templateUrl: './counter-details.component.html',
+    styleUrls: ['./counter-details.component.scss'],
+    standalone: false
 })
 export class CounterDetailsComponent {
   details:any;

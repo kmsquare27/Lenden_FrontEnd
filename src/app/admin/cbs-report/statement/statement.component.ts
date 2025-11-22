@@ -4,6 +4,7 @@ import { DatePipe } from '@angular/common';
 import { forkJoin, Subject, takeUntil } from 'rxjs';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { LazyLoadEvent } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { differenceInDays, isAfter, startOfDay, isSameDay, endOfDay } from 'date-fns';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { QueryModel } from './../../../shared/common/query.model';
@@ -14,9 +15,10 @@ import { CbsReportService } from '../cbs-report.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 
 @Component({
-  selector: 'app-statement',
-  templateUrl: './statement.component.html',
-  styleUrls: ['./statement.component.scss'],
+    selector: 'app-statement',
+    templateUrl: './statement.component.html',
+    styleUrls: ['./statement.component.scss'],
+    standalone: false
 })
 export class StatementComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
@@ -315,7 +317,7 @@ export class StatementComponent implements OnDestroy {
       });
   }
 
-  loadTransactionHistory(event?: LazyLoadEvent) {
+  loadTransactionHistory(event?: TableLazyLoadEvent) {
     if (!this.searchParams || this.hasHistoryError) {
       return;
     }

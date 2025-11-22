@@ -1,21 +1,22 @@
 import { QueryModel } from '../../../shared/common/query.model';
 import { Component } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { FormBuilder, FormControlName, FormGroup, Validators, FormControl } from '@angular/forms';
 import { ConfirmationService, MessageService } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CounterService } from '../counter-management.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 import { ICounterFilter } from '../counter-management.model'
 
 
 @Component({
-  selector: 'app-counter-management',
-  templateUrl: './counter-management.component.html',
-  styleUrls: ['./counter-management.component.scss']
+    selector: 'app-counter-management',
+    templateUrl: './counter-management.component.html',
+    styleUrls: ['./counter-management.component.scss'],
+    standalone: false
 })
 export class CounterManagementComponent {
   maxFromDate: any = new Date();
@@ -119,7 +120,7 @@ export class CounterManagementComponent {
 
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.fetchCounterList();
   }

@@ -1,18 +1,20 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICustomerActivityLogFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
 import { format } from 'date-fns';
+import { LazyLoadEvent } from 'primeng/api';
 
 @Component({
   selector: 'app-customer-activity-log',
   templateUrl: './customer-activity-log.component.html',
   styleUrls: ['./customer-activity-log.component.scss'],
+  standalone: false
 })
 export class CustomerActivityLogComponent {
   queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(
@@ -193,7 +195,11 @@ export class CustomerActivityLogComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent): void {
+    // Handle null values from TableLazyLoadEvent
+    const rows = event.rows ?? 10;
+    const first = event.first ?? 0;
+
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

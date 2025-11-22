@@ -4,9 +4,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { OfferService } from '../offer.service';
 
 @Component({
-  selector: 'app-offer-details',
-  templateUrl: './offer-details.component.html',
-  styleUrls: ['./offer-details.component.scss']
+    selector: 'app-offer-details',
+    templateUrl: './offer-details.component.html',
+    styleUrls: ['./offer-details.component.scss'],
+    standalone: false
 })
 export class OfferDetailsComponent implements OnInit {
 

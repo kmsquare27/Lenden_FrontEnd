@@ -1,17 +1,18 @@
 import { Component, NgZone } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ILinkedBankFilter } from '../bank-management.models';
 import { BankManagementService } from '../bank-management.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-linked-bank-list',
-  templateUrl: './linked-bank-list.component.html',
-  styleUrls: ['./linked-bank-list.component.scss'],
+    selector: 'app-linked-bank-list',
+    templateUrl: './linked-bank-list.component.html',
+    styleUrls: ['./linked-bank-list.component.scss'],
+    standalone: false
 })
 export class LinkedBankListComponent {
   queryModel: ILinkedBankFilter = new ILinkedBankFilter(0, 10);
@@ -73,7 +74,7 @@ export class LinkedBankListComponent {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

@@ -1,31 +1,32 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
+import { saveAs } from 'file-saver';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
+import { Subject, takeUntil } from 'rxjs';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import {
-  EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
   getOnlyStatusList,
 } from 'src/app/shared/common/common.constant';
-import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
+import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
-import { saveAs } from 'file-saver';
-import { Subject, takeUntil } from 'rxjs';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { PayoutService } from '../../payout/payout.service';
+import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
 
 @Component({
   selector: 'app-emoney-all-request-list',
   templateUrl: './payout-all-request-list.component.html',
   styleUrls: ['./payout-all-request-list.component.scss'],
   providers: [DialogService],
+  standalone: false,
 })
 export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
@@ -119,10 +120,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.isLoading = false;
           if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
             return;
           }
           this.queryModel.pageNumber = res.body.data.currentPage;
@@ -136,7 +134,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.isLoading = true;
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
@@ -158,12 +156,8 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
+      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
+      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
     }
 
     if (!this.isFilterEmpty()) {
@@ -215,10 +209,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.downloadFile(res);
           if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(
-              res.responseMessage,
-              res.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
           }
         },
         error: (err: any) => {
@@ -248,10 +239,7 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
               value: bank.bankName,
             }));
           } else {
-            this.alertService.showCommonAlertMessage(
-              'Failed to load banks',
-              'ERROR'
-            );
+            this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
           }
         },
         error: (err) => {

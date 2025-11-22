@@ -13,9 +13,10 @@ import { IMerchantBankAccount } from '../merchant-request.model';
 import { MerchantService } from '../../merchant.service';
 
 @Component({
-  selector: 'app-merchant-bank-account-form',
-  templateUrl: './merchant-bank-account-form.component.html',
-  styleUrls: ['./merchant-bank-account-form.component.scss'],
+    selector: 'app-merchant-bank-account-form',
+    templateUrl: './merchant-bank-account-form.component.html',
+    styleUrls: ['./merchant-bank-account-form.component.scss'],
+    standalone: false
 })
 export class MerchantBankAccountFormComponent {
   merchantForm: FormGroup | null = null;

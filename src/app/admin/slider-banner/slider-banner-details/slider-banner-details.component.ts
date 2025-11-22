@@ -1,16 +1,18 @@
-import { Component } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
 import { Location } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { SliderBannerService } from '../slider-banner.service';
 
 @Component({
   selector: 'app-slider-banner-details',
   templateUrl: './slider-banner-details.component.html',
   styleUrls: ['./slider-banner-details.component.scss'],
+  standalone: false,
 })
-export class SliderBannerDetailsComponent {
+export class SliderBannerDetailsComponent implements OnInit {
   details: any;
   storeLinkedFeatureName: any[] = [];
 
@@ -51,17 +53,12 @@ export class SliderBannerDetailsComponent {
   }
 
   getFeatureName(featureCode: string): string | undefined {
-    const foundFeature = this.storeLinkedFeatureName.find(
-      (item) => item.featureCode === featureCode
-    );
+    const foundFeature = this.storeLinkedFeatureName.find((item) => item.featureCode === featureCode);
     return foundFeature ? foundFeature.featureName : undefined;
   }
 
   getUserTypeName(userTypeValue: number): string {
-    return (
-      this.userTypes.find((type) => type.value === userTypeValue)?.name ||
-      'Unknown'
-    );
+    return this.userTypes.find((type) => type.value === userTypeValue)?.name || 'Unknown';
   }
 
   onBannerImageClick(bannerUrl: string) {
@@ -70,10 +67,7 @@ export class SliderBannerDetailsComponent {
       window.open(bannerUrl, '_blank');
     } else {
       // Show message if no URL available
-      this.alertService.showCommonAlertMessage(
-        'No banner URL available for this item',
-        'INFO'
-      );
+      this.alertService.showCommonAlertMessage('No banner URL available for this item', 'INFO');
     }
   }
 
@@ -94,10 +88,7 @@ export class SliderBannerDetailsComponent {
         console.log(this.details);
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }

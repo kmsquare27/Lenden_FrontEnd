@@ -1,19 +1,20 @@
 import { Component } from '@angular/core';
 import { QueryModel } from './../../../shared/common/query.model';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICogFilter } from '../cog.model';
 import { CogService } from '../cog.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 
 @Component({
-  selector: 'app-cog-schedule-service',
-  templateUrl: './cog-schedule-service.component.html',
-  styleUrls: ['./cog-schedule-service.component.scss']
+    selector: 'app-cog-schedule-service',
+    templateUrl: './cog-schedule-service.component.html',
+    styleUrls: ['./cog-schedule-service.component.scss'],
+    standalone: false
 })
 export class CogScheduleServiceComponent {
 
@@ -103,7 +104,7 @@ export class CogScheduleServiceComponent {
     return `${date}`.replace('T', ' ').split('.')[0];
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.fetchCogScheduleServiceList();
   }

@@ -5,9 +5,10 @@ import { ReportService } from '../../report.service';
 import { GenderEnum } from 'src/app/shared/Entity/gender.enum';
 
 @Component({
-  selector: 'app-customer-report-details',
-  templateUrl: './customer-report-details.component.html',
-  styleUrls: ['./customer-report-details.component.scss']
+    selector: 'app-customer-report-details',
+    templateUrl: './customer-report-details.component.html',
+    styleUrls: ['./customer-report-details.component.scss'],
+    standalone: false
 })
 export class CustomerReportDetailsComponent {
 

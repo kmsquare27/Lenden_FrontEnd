@@ -1,21 +1,21 @@
 import { Component } from '@angular/core';
 import { QueryModel } from '../../../shared/common/query.model';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
+import { ConfirmationService ,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { ActivatedRoute, Router } from '@angular/router';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { TicketService } from '../ticket.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ITicketFilter} from '../ticket.model';
 
 @Component({
-  selector: 'app-ticket-details',
-  templateUrl: './ticket-details.component.html',
-  styleUrls: ['./ticket-details.component.scss'],
-  providers: [ConfirmationService]
-
+    selector: 'app-ticket-details',
+    templateUrl: './ticket-details.component.html',
+    styleUrls: ['./ticket-details.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class TicketDetailsComponent {
   queryModel: ITicketFilter = new ITicketFilter(0, 10);
@@ -132,7 +132,7 @@ export class TicketDetailsComponent {
 
 
   
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.fetchDetails(this.eventDetailsCode);
   }

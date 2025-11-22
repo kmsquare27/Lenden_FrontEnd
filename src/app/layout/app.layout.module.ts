@@ -1,26 +1,14 @@
 import { NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { InputTextModule } from 'primeng/inputtext';
-import { SidebarModule } from 'primeng/sidebar';
-import { BadgeModule } from 'primeng/badge';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { InputSwitchModule } from 'primeng/inputswitch';
-import { RippleModule } from 'primeng/ripple';
-import { AppMenuComponent } from './app.menu.component';
-import { AppMenuitemComponent } from './app.menuitem.component';
+import { AppMenuComponent } from './menu/app.menu.component';
+import { AppMenuitemComponent } from './menu-item/app.menuitem.component';
 import { RouterModule } from '@angular/router';
-import { AppTopBarComponent } from './app.topbar.component';
-import { AppFooterComponent } from './app.footer.component';
-import { AppConfigModule } from './config/config.module';
-import { AppSidebarComponent } from "./app.sidebar.component";
+import { AppTopBarComponent } from './topbar/app.topbar.component';
+import { AppFooterComponent } from './footer/app.footer.component';
+import { AppSidebarComponent } from "./sidebar/app.sidebar.component";
 import { AppLayoutComponent } from "./app.layout.component";
 import { CommonModule } from '@angular/common';
-import { TooltipModule } from 'primeng/tooltip';
-import { MenuModule } from 'primeng/menu';
-import { ButtonModule } from 'primeng/button';
 import { SortPipe } from '../shared/pipes/sort.pipe';
-import { BreadcrumbModule } from 'primeng/breadcrumb';
-import { BreadcrumbComponent } from '../shared/components/breadcrumb/breadcrumb.component';
 import { SharedModule } from '../shared/shared.module';
 
 @NgModule({
@@ -36,19 +24,8 @@ import { SharedModule } from '../shared/shared.module';
     imports: [
         CommonModule,
         FormsModule,
-        InputTextModule,
-        SidebarModule,
-        BadgeModule,
-        RadioButtonModule,
-        InputSwitchModule,
-        RippleModule,
-        TooltipModule,
         RouterModule,
-        AppConfigModule,
-        MenuModule,
-        ButtonModule,
-        BreadcrumbModule,
-        SharedModule
+        SharedModule,
     ],
     exports: [AppLayoutComponent]
 })

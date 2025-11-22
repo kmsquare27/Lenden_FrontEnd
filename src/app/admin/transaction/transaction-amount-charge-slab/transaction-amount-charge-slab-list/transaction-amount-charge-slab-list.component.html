@@ -1,132 +1,19 @@
-<div class="card p-3 pb-0 mb-0">
-  <section class="flex justify-between items-center mb-2">
-    <div class="text-left text-xl">
-      <h3>Transaction Amount Charge Slab List</h3>
-    </div>
-    <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton class="p-button-outlined p-button-sm" icon="pi pi-filter" label="Filter" type="button" (click)="op.toggle($event)">
-      </button>
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="transactionAmountChargeSlabs"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
 
-      <button pButton class="p-button-primary p-button-sm" icon="pi pi-plus" label="Create" [routerLink]="['create']">
-      </button>
-    </div>
-  </section>
-
-  <!-- Data Table -->
-  <p-table [value]="isLoading ? [] : transactionAmountChargeSlabs" [lazy]="true" [lazyLoadOnInit]="false"
-    [loading]="isLoading" [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
-    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th>Feature Name</th>
-        <th>Feature Code</th>
-        <th>Feature Description</th>
-        <th>Sender Group</th>
-        <th>Receiver Group</th>
-        <th>User Type</th>
-        <th class="text-center">Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-amountChargeSlab>
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td class="min-w-[200px]">
-          <app-tooltip-text [text]="amountChargeSlab?.transactionFeatureName" [maxLength]="35"></app-tooltip-text>
-        </td>
-        <td class="min-w-[250px]">
-          <app-tooltip-text [text]="amountChargeSlab?.transactionFeatureCode" [maxLength]="45"></app-tooltip-text>
-        </td>
-        <td class="min-w-[250px]">
-          <app-tooltip-text [text]="amountChargeSlab?.transactionFeatureDescription" [maxLength]="45"></app-tooltip-text>
-        </td>
-        <td class="min-w-[250px]">
-          <app-tooltip-text [text]="amountChargeSlab?.senderGroupCode" [maxLength]="45"></app-tooltip-text>
-        </td>
-        <td class="min-w-[250px]">
-          <app-tooltip-text [text]="amountChargeSlab?.receiverGroupCode" [maxLength]="45"></app-tooltip-text>
-        </td>
-        <td class="min-w-[120px]">
-          <app-tooltip-text [text]="amountChargeSlab?.userTypeName" [maxLength]="20"></app-tooltip-text>
-        </td>
-        <td class="min-w-[100px]">
-          <div class="flex justify-center items-center gap-2">
-            <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit" tooltipPosition="top"
-              class="p-button-rounded p-button-sm p-button-secondary p-button-text p-button-raised leading-[0]"
-              (click)="navigateToEdit(amountChargeSlab)"></button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-
-    <!-- Loading template -->
-    <ng-template pTemplate="loadingbody">
-      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8]" [class.min-w-[150px]]="j > 1">
-          <p-skeleton height="2rem"></p-skeleton>
-        </td>
-      </tr>
-    </ng-template>
-
-    <!-- Empty state template -->
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="5">
-          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox"
-            emptyTitle="No Charge Slabs Found"
-            emptyMessage="There are currently no transaction amount charge slabs available. Create your first charge slab to get started.">
-          </app-empty-state>
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
-</div>
-
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="flex flex-col gap-2 w-full">
-      <div class="flex flex-col w-full">
-        <label htmlFor="userTypeFilter">User Type</label>
-        <p-dropdown id="userTypeFilter" [options]="userTypeOptions" placeholder="Select User Type"
-          optionLabel="userTypeName" optionValue="userTypeCode" styleClass="w-full p-dropdown-sm"
-          [(ngModel)]="selectedUserType" [filter]="true" [showClear]="true" appendTo="body"
-          (onChange)="onUserTypeFilterChange($event.value)">
-        </p-dropdown>
-      </div>
-
-      <div class="flex flex-col w-full">
-        <label htmlFor="featureFilter">Feature</label>
-        <p-dropdown id="featureFilter" [options]="featuresByUserType" placeholder="Select Feature"
-          optionLabel="displayName" optionValue="transactionFeatureCode" appendTo="body"
-          styleClass="w-full p-dropdown-sm"
-          [(ngModel)]="selectedFeatureCode" [filter]="true" [showClear]="true"
-          [disabled]="!selectedUserType"
-          (onChange)="onFeatureFilterChange($event.value)">
-        </p-dropdown>
-      </div>
-
-      <div class="flex flex-col w-full">
-        <label htmlFor="groupFilter">Group</label>
-        <p-dropdown id="groupFilter" [options]="groupsByFeature" placeholder="Select Group"
-          optionLabel="groupName" optionValue="groupCode" styleClass="w-full p-dropdown-sm" appendTo="body"
-          [(ngModel)]="queryModel.senderGroup" [filter]="true" [showClear]="true"
-          [disabled]="!selectedFeatureCode">
-        </p-dropdown>
-      </div>
-
-      <div class="flex gap-2 justify-end items-center text-right">
-        <button pButton label="Reset" class="p-button-outlined p-button-secondary p-button-sm"
-          [disabled]="!hasActiveFilters()"
-          (click)="onReset(op, $event)">
-        </button>
-        <button pButton label="Apply" class="p-button-primary p-button-sm"
-          (click)="onFilter(op, $event)">
-        </button>
-      </div>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Amount Charge Slabs'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+>
+</app-advanced-filter>

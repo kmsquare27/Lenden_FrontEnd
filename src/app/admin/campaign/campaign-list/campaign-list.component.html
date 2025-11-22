@@ -40,8 +40,9 @@
                 <td>{{ campaignInfo.campaignName }}</td>
                 <td>{{ campaignInfo.merchantId }}</td>
                 <td>{{ getCampaignAppliedLabel(campaignInfo.campaignAppliedCategory) }}</td>
-                <td>{{ campaignInfo.ownershipCode === 1 ? 'POCKET Owned' : (campaignInfo.ownershipCode === 2 ? 'Merchant
-                    Owned' : 'Partnership') }}</td>
+                <td>
+                    {{ campaignInfo.ownershipCode === 1 ? 
+                    'POCKET Owned' : (campaignInfo.ownershipCode === 2 ? 'Merchant Owned' : 'Partnership') }}</td>
                 <td>{{ campaignInfo.campaignCategory == 1 ? 'Cashback':'Cash bonus' }}</td>
                 <td>{{ campaignInfo.offerAppliedAsType === 1 ? campaignInfo.offerAppliedAsValue : '' }}</td>
                 <td>{{ campaignInfo.offerAppliedAsType === 2 ? campaignInfo.offerAppliedAsValue + '%' : '' }}</td>
@@ -180,13 +181,13 @@
         </div>
     </ng-template>
     <ng-template pTemplate="footer">
-        <button type="button" pButton icon="pi pi-times" label="Reject"
+        <!-- <button type="button" pButton icon="pi pi-times" label="Reject"
             style="background-color: #CD4426; border-color: white;" (click)="cd.reject()">
         </button>
 
         <button type="button" pButton icon="pi pi-check" label="Confirm"
             style="background-color: #0B8B49; border-color: white;" (click)="cd.accept()" [disabled]="!this.comments">
-        </button>
+        </button> -->
     </ng-template>
 </p-confirmDialog>
 

@@ -25,9 +25,10 @@ import { ReconciliationService } from '../../reconciliation.service';
 import { SettlementConfigurationService } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.service';
 
 @Component({
-  selector: 'app-settelement-create',
-  templateUrl: './settelement-create.component.html',
-  styleUrls: ['./settelement-create.component.scss'],
+    selector: 'app-settelement-create',
+    templateUrl: './settelement-create.component.html',
+    styleUrls: ['./settelement-create.component.scss'],
+    standalone: false
 })
 export class SettelementCreateComponent implements OnInit, OnDestroy {
   settlementForm!: FormGroup;

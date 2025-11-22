@@ -8,13 +8,14 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from '../../../../shared/services/alert.service';
 import { CommonService } from '../../../../shared/services/common.service';
 import { TransactionConfigSelectorService } from '../../../transaction/transaction-config-selector/transaction-config-selector.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-bangla-qr-charge-fee-config-list',
-  templateUrl: './bangla-qr-charge-fee-config-list.component.html',
-  styleUrls: ['./bangla-qr-charge-fee-config-list.component.scss'],
+    selector: 'app-bangla-qr-charge-fee-config-list',
+    templateUrl: './bangla-qr-charge-fee-config-list.component.html',
+    styleUrls: ['./bangla-qr-charge-fee-config-list.component.scss'],
+    standalone: false
 })
 export class BanglaQrChargeFeeConfigListComponent {
   queryModel: ITransactionConfigSelectorFilter =
@@ -69,7 +70,7 @@ export class BanglaQrChargeFeeConfigListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

@@ -3,8 +3,7 @@ import {
   IMerchantTransaction,
   MerchantTransactionFilter,
 } from '../merchant-transaction-monitor.model';
-import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
+import saveAs from 'file-saver';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { TRANSACTION_STATUS } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -14,17 +13,18 @@ import { MerchantTransactionFeatureService } from '../../merchant-transaction-fe
 import { MerchantTransactionCategoryService } from '../../merchant-transaction-category/merchant-transaction-category.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import {
-  DynamicDialogModule,
   DialogService,
   DynamicDialogRef,
 } from 'primeng/dynamicdialog';
 import { DynamicDetailsPopupComponent } from '../transaction-details-popup/transaction-details-popup.component';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-merchant-transaction-monitor-list',
-  templateUrl: './merchant-transaction-monitor-list.component.html',
-  styleUrls: ['./merchant-transaction-monitor-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-merchant-transaction-monitor-list',
+    templateUrl: './merchant-transaction-monitor-list.component.html',
+    styleUrls: ['./merchant-transaction-monitor-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class MerchantTransactionMonitorListComponent {
   @ViewChild('dataTable') dataTable: any;
@@ -160,7 +160,7 @@ export class MerchantTransactionMonitorListComponent {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

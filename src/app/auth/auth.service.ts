@@ -50,12 +50,18 @@ export class AuthService {
 
   logout(): Observable<void> {
     return new Observable((observer) => {
-      this.localStorageService.clear();
-      this.sessionStorageService.clear();
-      this.cookieService.removeAll();
+      this.clearSession();
       this.router.navigate(['/auth/login']);
       observer.complete();
     });
+  }
+
+  clearSession(): void {
+    localStorage.removeItem('userAssignedMenus');
+    this.accountService.authenticate(null);
+    this.localStorageService.clear();
+    this.sessionStorageService.clear();
+    this.cookieService.removeAll();
   }
 
   // logout(): void {

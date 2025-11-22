@@ -1,16 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
-import { UserType } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.model';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { IEmoneyRequestFilter } from 'src/app/admin/emoney/emoney.model';
 import { EmoneyService } from 'src/app/admin/emoney/emoney.service';
-import { HttpClient } from '@angular/common/http';
+import { UserType } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.model';
+import {
+  EMONEY_STATUS,
+  EMONEY_STATUS_STYLE,
+  formatNumberWithFourDecimals,
+} from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
 import { PayoutService } from '../../payout.service';
 
 const ITEMS_PER_PAGE = 10;
@@ -20,6 +24,7 @@ const ITEMS_PER_PAGE = 10;
   templateUrl: './payout-pending-list.component.html',
   styleUrls: ['./payout-pending-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
+  standalone: false,
 })
 export class PayoutPendingListComponent implements OnInit {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
@@ -55,7 +60,7 @@ export class PayoutPendingListComponent implements OnInit {
     private alertService: AlertService,
     private commonService: CommonService,
     private emoneyService: EmoneyService,
-        private payoutService: PayoutService,
+    private payoutService: PayoutService
   ) {}
 
   ngOnInit(): void {
@@ -101,7 +106,7 @@ export class PayoutPendingListComponent implements OnInit {
 
   protected getList() {
     this.isLoading = true;
-  this.queryModel.userType = UserType.Merchant;
+    this.queryModel.userType = UserType.Merchant;
 
     // Create a copy of queryModel for API call with formatted dates
     const apiQuery = { ...this.queryModel };
@@ -130,7 +135,7 @@ export class PayoutPendingListComponent implements OnInit {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -203,19 +208,13 @@ export class PayoutPendingListComponent implements OnInit {
       };
       this.emoneyService.updatePayoutStatus(payload).subscribe({
         next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
           this.queryModel.pageNumber = 0;
           this.queryModel.pageSize = ITEMS_PER_PAGE;
           this.getList();
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
       this.displayDialog = false;
@@ -232,19 +231,13 @@ export class PayoutPendingListComponent implements OnInit {
       };
       this.emoneyService.updatePayoutStatus(payload).subscribe({
         next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
           this.queryModel.pageNumber = 0;
           this.queryModel.pageSize = ITEMS_PER_PAGE;
           this.getList();
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
       this.displayDialog = false;
@@ -261,10 +254,7 @@ export class PayoutPendingListComponent implements OnInit {
             value: bank.bankName,
           }));
         } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load banks',
-            'ERROR'
-          );
+          this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
         }
       },
       error: (err) => {

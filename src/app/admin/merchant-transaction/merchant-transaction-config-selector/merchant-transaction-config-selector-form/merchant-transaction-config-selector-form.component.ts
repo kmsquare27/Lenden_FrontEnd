@@ -15,9 +15,10 @@ interface Group {
   groupName: string;
 }
 @Component({
-  selector: 'app-merchant-transaction-config-selector-form',
-  templateUrl: './merchant-transaction-config-selector-form.component.html',
-  styleUrls: ['./merchant-transaction-config-selector-form.component.scss'],
+    selector: 'app-merchant-transaction-config-selector-form',
+    templateUrl: './merchant-transaction-config-selector-form.component.html',
+    styleUrls: ['./merchant-transaction-config-selector-form.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionConfigSelectorFormComponent {
   configSelectorForm: FormGroup | any;

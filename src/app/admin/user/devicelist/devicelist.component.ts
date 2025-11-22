@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -8,9 +8,10 @@ import { UserManagementService } from '../user-management.service';
 import { IDevice, IDeviceFilter } from './devicelist.model';
 
 @Component({
-  selector: 'app-devicelist',
-  templateUrl: './devicelist.component.html',
-  styleUrls: ['./devicelist.component.scss'],
+    selector: 'app-devicelist',
+    templateUrl: './devicelist.component.html',
+    styleUrls: ['./devicelist.component.scss'],
+    standalone: false
 })
 export class DevicelistComponent implements OnInit {
   devices: IDevice[] = [];
@@ -100,7 +101,7 @@ export class DevicelistComponent implements OnInit {
     }
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

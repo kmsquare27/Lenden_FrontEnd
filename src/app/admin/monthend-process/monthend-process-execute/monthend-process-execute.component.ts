@@ -9,9 +9,10 @@ import { MonthendProcessDetailsComponent } from '../monthend-process-details/mon
 import { MonthendProcessService } from '../monthend-process.service';
 
 @Component({
-  selector: 'app-monthend-process-execute',
-  templateUrl: './monthend-process-execute.component.html',
-  styleUrls: ['./monthend-process-execute.component.scss'],
+    selector: 'app-monthend-process-execute',
+    templateUrl: './monthend-process-execute.component.html',
+    styleUrls: ['./monthend-process-execute.component.scss'],
+    standalone: false
 })
 export class MonthendProcessExecuteComponent {
   queryModel: any; //IMonthendProcessFilter = new IMonthendProcessFilter(0, 10);

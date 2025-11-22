@@ -1,17 +1,18 @@
 import { MerchantBulkRegistrationService } from './../merchant-bulk-registration.service';
 import { Component, ViewChild } from '@angular/core';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { LazyLoadEvent } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { BulkRegistrationEkycDetailsComponent } from '../bulk-registration-ekyc-details/bulk-registration-ekyc-details.component';
 
 @Component({
-  selector: 'app-bulk-approved-actions-details',
-  templateUrl: './bulk-approved-actions-details.component.html',
-  styleUrls: ['./bulk-approved-actions-details.component.scss'],
-  providers: [DialogService],
+    selector: 'app-bulk-approved-actions-details',
+    templateUrl: './bulk-approved-actions-details.component.html',
+    styleUrls: ['./bulk-approved-actions-details.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class BulkApprovedActionsDetailsComponent {
   details: any[] = [];
@@ -74,7 +75,7 @@ export class BulkApprovedActionsDetailsComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.getDetails();
   }
 

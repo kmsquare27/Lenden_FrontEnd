@@ -1,5 +1,6 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { TableLazyLoadEvent } from 'primeng/table';
 import {} from '../../../merchant-transaction/merchant-transaction-monitor/merchant-transaction-monitor.model';
 import { TRANSACTION_STATUS } from '../../../../shared/common/common.constant';
 import { MerchantTransactionCategoryService } from '../../../merchant-transaction/merchant-transaction-category/merchant-transaction-category.service';
@@ -9,8 +10,7 @@ import { AlertService } from '../../../../shared/services/alert.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { DynamicDetailsPopupComponent } from '../../../merchant-transaction/merchant-transaction-monitor/transaction-details-popup/transaction-details-popup.component';
-import { LazyLoadEvent } from 'primeng/api';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import {
   BanglaQrMerchantTransactionFilter,
   IBanglaQrMerchantTransaction,
@@ -18,10 +18,11 @@ import {
 import { BanglaQrMerchantService } from '../bangla-qr-merchant.service';
 
 @Component({
-  selector: 'app-bangla-qr-merchant-transaction-list',
-  templateUrl: './bangla-qr-merchant-transaction-list.component.html',
-  styleUrls: ['./bangla-qr-merchant-transaction-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-bangla-qr-merchant-transaction-list',
+    templateUrl: './bangla-qr-merchant-transaction-list.component.html',
+    styleUrls: ['./bangla-qr-merchant-transaction-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class BanglaQrMerchantTransactionListComponent implements OnInit {
   @ViewChild('dataTable') dataTable: any;
@@ -129,7 +130,7 @@ export class BanglaQrMerchantTransactionListComponent implements OnInit {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

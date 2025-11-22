@@ -1,18 +1,11 @@
-import {
-  Directive,
-  ElementRef,
-  Input,
-  Renderer2,
-  AfterViewInit,
-  OnDestroy,
-  ChangeDetectorRef,
-} from '@angular/core';
+import { Directive, ElementRef, Input, Renderer2, AfterViewInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { ClipboardService } from 'ngx-clipboard';
 import { Subject, timer } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Directive({
   selector: '[appTruncateCopy]',
+  standalone: false,
 })
 export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
   @Input('appTruncateCopy') text!: string;
@@ -53,16 +46,12 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
     this.renderer.addClass(this.copyIcon, 'pi');
     this.renderer.addClass(this.copyIcon, 'pi-copy');
     this.renderer.addClass(this.copyIcon, 'cursor-pointer');
-    this.renderer.addClass(this.copyIcon, 'text-sm');
+    this.renderer.addClass(this.copyIcon, 'text-base');
     this.renderer.addClass(this.copyIcon, this.copyIconColor);
     this.renderer.addClass(this.copyIcon, 'transition-opacity');
     this.renderer.addClass(this.copyIcon, 'duration-200');
     this.renderer.addClass(this.copyIcon, 'ease-in-out');
-    this.renderer.setAttribute(
-      this.copyIcon,
-      'aria-label',
-      'Copy to clipboard'
-    );
+    this.renderer.setAttribute(this.copyIcon, 'aria-label', 'Copy to clipboard');
     this.renderer.setAttribute(this.copyIcon, 'role', 'button');
 
     // Setup success icon
@@ -103,9 +92,7 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
         }
       })
     );
-    this.eventListeners.push(
-      this.renderer.listen(this.copyIcon, 'click', () => this.handleCopy())
-    );
+    this.eventListeners.push(this.renderer.listen(this.copyIcon, 'click', () => this.handleCopy()));
   }
 
   ngAfterViewInit(): void {
@@ -132,9 +119,7 @@ export class TruncateCopyDirective implements AfterViewInit, OnDestroy {
 
     // Add text content
     const truncated =
-      this.text.length > this.truncateLength
-        ? this.text.substring(0, this.truncateLength) + '...'
-        : this.text;
+      this.text.length > this.truncateLength ? this.text.substring(0, this.truncateLength) + '...' : this.text;
 
     const textNode = this.renderer.createText(truncated);
     this.renderer.appendChild(this.textSpan, textNode);

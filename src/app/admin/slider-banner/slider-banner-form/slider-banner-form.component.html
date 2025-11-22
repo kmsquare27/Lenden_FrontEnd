@@ -2,17 +2,15 @@
   <div class="card" *ngIf="bannerForm">
     <div class="card-title">
       <h2>
-        {{ isEditMode ? "Edit Slider Banner" : "Slider Banner Configuration" }}
+        {{ isEditMode ? 'Edit Slider Banner' : 'Slider Banner Configuration' }}
       </h2>
     </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="bannerForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="bannerTitle"
-              >Banner Title<span class="required">*</span></label
+    <div class="w-full">
+      <form [formGroup]="bannerForm">
+        <div class="flex flex-col items-center w-full max-w-2xl mx-auto">
+          <div class="w-full mb-4">
+            <label htmlFor="bannerTitle" class="block font-medium mb-2"
+              >Banner Title<span class="text-red-500 ml-1">*</span></label
             >
             <input
               pInputText
@@ -22,10 +20,7 @@
               placeholder="Enter banner title (required)"
             />
             <div
-              *ngIf="
-                bannerForm.get('bannerTitle')?.invalid &&
-                bannerForm.get('bannerTitle')?.touched
-              "
+              *ngIf="bannerForm.get('bannerTitle')?.invalid && bannerForm.get('bannerTitle')?.touched"
               class="error-message"
               style="color: red; font-size: 12px"
             >
@@ -33,17 +28,17 @@
             </div>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="bannerImage"
-              >Banner Image<span class="required">*</span> (Image aspect ratio
-              must be 3.28 : 1 & size max 2MB)</label
+          <div class="w-full mb-4">
+            <label htmlFor="bannerImage" class="block font-medium mb-2"
+              >Banner Image<span class="text-red-500 ml-1">*</span>
+              <span class="text-sm text-surface-600">(Image aspect ratio must be 3.28 : 1 & size max 2MB)</span></label
             >
-            <div class="p-inputgroup">
+            <div class="flex">
               <input
                 id="bannerImage"
                 type="file"
                 accept="image/*"
-                class="form-control"
+                class="w-full p-2 border border-surface-300 rounded-md"
                 formControlName="fileSource"
                 (change)="onFiledSourceChange($event)"
               />
@@ -69,9 +64,7 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType"
-              >User Type <span class="required">*</span></label
-            >
+            <label htmlFor="userType">User Type <span class="required">*</span></label>
             <p-dropdown
               [options]="userTypes"
               [filter]="true"
@@ -81,10 +74,7 @@
               formControlName="userType"
             ></p-dropdown>
             <div
-              *ngIf="
-                bannerForm.get('userType')?.invalid &&
-                bannerForm.get('userType')?.touched
-              "
+              *ngIf="bannerForm.get('userType')?.invalid && bannerForm.get('userType')?.touched"
               class="error-message"
               style="color: red; font-size: 12px"
             >
@@ -93,10 +83,8 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="description"
-              >Scheduling <span class="required">*</span></label
-            >
-            <p-dropdown
+            <label htmlFor="description">Scheduling <span class="required">*</span></label>
+            <p-select
               [options]="schedulingDropdown"
               [filter]="true"
               placeholder="Select Scheduling Type (required)"
@@ -104,12 +92,9 @@
               optionValue="scheduleTypeCode"
               formControlName="schedulerType"
               (onChange)="onSchedulingTypeChange($event)"
-            ></p-dropdown>
+            ></p-select>
             <div
-              *ngIf="
-                bannerForm.get('schedulerType')?.invalid &&
-                bannerForm.get('schedulerType')?.touched
-              "
+              *ngIf="bannerForm.get('schedulerType')?.invalid && bannerForm.get('schedulerType')?.touched"
               class="error-message"
               style="color: red; font-size: 12px"
             >
@@ -119,10 +104,8 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <div *ngIf="selectedScheduleTypeCode === 1">
-              <label htmlFor="startDate"
-                >Start Date <span class="required">*</span></label
-              >
-              <p-calendar
+              <label htmlFor="startDate">Start Date <span class="required">*</span></label>
+              <p-datepicker
                 appendTo="body"
                 dataType="string"
                 formControlName="startDate"
@@ -135,14 +118,12 @@
                 [showTime]="true"
                 [showSeconds]="true"
                 placeholder="Select start date (required)"
-              ></p-calendar>
+              ></p-datepicker>
             </div>
 
             <div *ngIf="selectedScheduleTypeCode != 1">
-              <label htmlFor="startDate"
-                >Start Date <span class="required">*</span></label
-              >
-              <p-calendar
+              <label htmlFor="startDate">Start Date <span class="required">*</span></label>
+              <p-datepicker
                 appendTo="body"
                 dataType="string"
                 formControlName="startDate"
@@ -154,14 +135,12 @@
                 [showTime]="true"
                 [showSeconds]="true"
                 placeholder="Select start date (required)"
-              ></p-calendar>
+              ></p-datepicker>
             </div>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="endDate"
-              >End Date <span class="required">*</span></label
-            >
+            <label htmlFor="endDate">End Date <span class="required">*</span></label>
             <p-calendar
               appendTo="body"
               dataType="string"
@@ -175,19 +154,13 @@
               [showSeconds]="true"
               placeholder="Select end date (required)"
             ></p-calendar>
-            <div
-              *ngIf="bannerForm.get('endDate')?.hasError('invalidEndDate')"
-              class="error-message"
-              style="color: red"
-            >
+            <div *ngIf="bannerForm.get('endDate')?.hasError('invalidEndDate')" class="error-message" style="color: red">
               End Date cannot be before Start Date
             </div>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="linkedFeature"
-              >Linked Feature <span class="required">*</span></label
-            >
+            <label htmlFor="linkedFeature">Linked Feature <span class="required">*</span></label>
             <p-dropdown
               [options]="linkedFeatures"
               [filter]="true"
@@ -197,18 +170,10 @@
               optionLabel="featureName"
               optionValue="featureCode"
               formControlName="linkedFeatureCode"
-              (click)="
-                setRequiredValidator(
-                  'bannerUrl',
-                  this.bannerForm?.value.linkedFeatureCode === 'URL'
-                )
-              "
+              (click)="setRequiredValidator('bannerUrl', this.bannerForm?.value.linkedFeatureCode === 'URL')"
             ></p-dropdown>
             <div
-              *ngIf="
-                bannerForm.get('linkedFeatureCode')?.invalid &&
-                bannerForm.get('linkedFeatureCode')?.touched
-              "
+              *ngIf="bannerForm.get('linkedFeatureCode')?.invalid && bannerForm.get('linkedFeatureCode')?.touched"
               class="error-message"
               style="color: red; font-size: 12px"
             >
@@ -216,12 +181,9 @@
             </div>
           </div>
 
-          <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-            *ngIf="this.bannerForm?.value.linkedFeatureCode == 'URL'"
-          >
-            <label htmlFor="bannerUrl"
-              >Linked URL <span class="required">*</span></label
+          <div class="w-full mb-4" *ngIf="this.bannerForm?.value.linkedFeatureCode === 'URL'">
+            <label htmlFor="bannerUrl" class="block font-medium mb-2"
+              >Linked URL <span class="text-red-500 ml-1">*</span></label
             >
             <input
               pInputText
@@ -233,9 +195,7 @@
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="bannerOrder"
-              >Banner Order <span class="required">*</span></label
-            >
+            <label htmlFor="bannerOrder">Banner Order <span class="required">*</span></label>
             <input
               pInputText
               id="bannerOrder"
@@ -244,29 +204,19 @@
               placeholder="Enter banner order (required)"
             />
             <div
-              *ngIf="
-                bannerForm.get('bannerOrder')?.invalid &&
-                bannerForm.get('bannerOrder')?.touched
-              "
+              *ngIf="bannerForm.get('bannerOrder')?.invalid && bannerForm.get('bannerOrder')?.touched"
               class="error-message"
               style="color: red; font-size: 12px"
             >
-              <span *ngIf="bannerForm.get('bannerOrder')?.hasError('required')"
-                >Banner order is required</span
-              >
-              <span
-                *ngIf="
-                  bannerForm.get('bannerOrder')?.hasError('invalidBannerOrder')
-                "
+              <span *ngIf="bannerForm.get('bannerOrder')?.hasError('required')">Banner order is required</span>
+              <span *ngIf="bannerForm.get('bannerOrder')?.hasError('invalidBannerOrder')"
                 >Banner order must be a positive number</span
               >
             </div>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="bgColorCode"
-              >Background Color Code<span class="required">*</span></label
-            >
+            <label htmlFor="bgColorCode">Background Color Code<span class="required">*</span></label>
             <div class="p-inputgroup">
               <input
                 pInputText
@@ -278,52 +228,38 @@
               />
               <span
                 class="p-inputgroup-addon"
-                [style.background-color]="
-                  bannerForm.get('bgColorCode')?.value || '#ffffff'
-                "
+                [style.background-color]="bannerForm.get('bgColorCode')?.value || '#ffffff'"
                 [style.border]="'1px solid #ced4da'"
                 [style.border-left]="'none'"
                 [style.width]="'40px'"
                 [style.cursor]="'pointer'"
-                [pTooltip]="
-                  bannerForm.get('bgColorCode')?.value || 'No color selected'
-                "
+                [pTooltip]="bannerForm.get('bgColorCode')?.value || 'No color selected'"
                 tooltipPosition="top"
               >
               </span>
             </div>
             <div
-              *ngIf="
-                bannerForm.get('bgColorCode')?.invalid &&
-                bannerForm.get('bgColorCode')?.touched
-              "
+              *ngIf="bannerForm.get('bgColorCode')?.invalid && bannerForm.get('bgColorCode')?.touched"
               class="error-message"
               style="color: red; font-size: 12px"
             >
               Background color code is required
             </div>
-            <small class="text-muted"
-              >Enter a valid hex color code (e.g., #FF5733)</small
-            >
+            <small class="text-muted">Enter a valid hex color code (e.g., #FF5733)</small>
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="isActive"
-              >Status <span class="required">*</span></label
-            >
-            <p-dropdown
+            <label htmlFor="isActive">Status <span class="required">*</span></label>
+            <p-select
               [options]="status"
               [filter]="true"
               placeholder="Select Status (required)"
               optionLabel="name"
               optionValue="value"
               formControlName="isActive"
-            ></p-dropdown>
+            ></p-select>
             <div
-              *ngIf="
-                bannerForm.get('isActive')?.invalid &&
-                bannerForm.get('isActive')?.touched
-              "
+              *ngIf="bannerForm.get('isActive')?.invalid && bannerForm.get('isActive')?.touched"
               class="error-message"
               style="color: red; font-size: 12px"
             >
@@ -331,24 +267,20 @@
             </div>
           </div>
         </div>
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-danger m-1" (click)="previousState()">
-            Cancel
-          </button>
-          <button
+        <div class="flex justify-center gap-3 mt-6 w-full max-w-2xl mx-auto">
+          <p-button label="Cancel" icon="pi pi-times" (onClick)="previousState()" [text]="true" severity="danger" />
+          <p-button
+            [label]="isEditMode ? 'Update' : 'Create'"
+            icon="pi pi-check"
             [disabled]="bannerForm.invalid"
             class="btn btn-primary m-1"
             type="button"
             (click)="isEditMode ? update() : create()"
           >
-            {{ isEditMode ? "Update" : "Create" }}
-          </button>
+            {{ isEditMode ? 'Update' : 'Create' }}
+          </p-button>
           <!-- Debug info for form validation -->
-          <div
-            *ngIf="bannerForm.invalid"
-            class="mt-2"
-            style="color: red; font-size: 12px"
-          >
+          <div *ngIf="bannerForm.invalid" class="mt-2" style="color: red; font-size: 12px">
             Form is invalid. Please check all required fields.
           </div>
         </div>

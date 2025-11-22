@@ -8,9 +8,10 @@ import { FeatureManagementDetailsComponent } from '../feature-management-details
 import { FeatureManagementService } from '../feature-management.service';
 
 @Component({
-  selector: 'app-feature-management-list',
-  templateUrl: './feature-management-list.component.html',
-  styleUrls: ['./feature-management-list.component.scss']
+    selector: 'app-feature-management-list',
+    templateUrl: './feature-management-list.component.html',
+    styleUrls: ['./feature-management-list.component.scss'],
+    standalone: false
 })
 export class FeatureManagementListComponent {
   menus: any[] = [];

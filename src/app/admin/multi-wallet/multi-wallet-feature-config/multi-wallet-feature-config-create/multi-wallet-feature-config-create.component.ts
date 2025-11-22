@@ -7,9 +7,10 @@ import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, tap, finalize } from 'rxjs/operators';
 
 @Component({
-  selector: 'app-multi-wallet-feature-config-create',
-  templateUrl: './multi-wallet-feature-config-create.component.html',
-  styleUrls: ['./multi-wallet-feature-config-create.component.scss'],
+    selector: 'app-multi-wallet-feature-config-create',
+    templateUrl: './multi-wallet-feature-config-create.component.html',
+    styleUrls: ['./multi-wallet-feature-config-create.component.scss'],
+    standalone: false
 })
 export class MultiWalletFeatureConfigCreateComponent {
   featureConfigCreationForm!: FormGroup;

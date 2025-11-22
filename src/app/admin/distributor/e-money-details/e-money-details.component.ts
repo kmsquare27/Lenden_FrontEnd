@@ -9,12 +9,14 @@ import {
   getUserTypeLabel,
 } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
+
 import { EmoneyService } from '../../emoney/emoney.service';
 
 @Component({
   selector: 'app-e-money-details',
   templateUrl: './e-money-details.component.html',
   styleUrls: ['./e-money-details.component.scss'],
+  standalone: false,
 })
 export class EMoneyDetailsComponent implements OnInit, OnDestroy {
   selectedRequest: any;
@@ -37,11 +39,9 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Capture query parameter 'level'
-    this.route.queryParams
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((params) => {
-        this.level = params['level'] || null;
-      });
+    this.route.queryParams.pipe(takeUntil(this.unsubscribe$)).subscribe((params) => {
+      this.level = params['level'] || null;
+    });
 
     const navigation = this.router.getCurrentNavigation();
     const state = navigation?.extras?.state as {
@@ -53,8 +53,7 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
       this.showStatusUpdateAction = state.showStatusUpdateAction || false;
     } else if (history.state.selectedRequest) {
       this.selectedRequest = history.state.selectedRequest;
-      this.showStatusUpdateAction =
-        history.state.showStatusUpdateAction || false;
+      this.showStatusUpdateAction = history.state.showStatusUpdateAction || false;
     }
   }
 
@@ -92,18 +91,12 @@ export class EMoneyDetailsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
           this.displayDialog = false;
           this.goBack();
         },
         error: (err) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
   }

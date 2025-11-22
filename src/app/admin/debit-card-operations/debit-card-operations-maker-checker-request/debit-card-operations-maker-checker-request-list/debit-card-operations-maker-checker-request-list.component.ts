@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
@@ -14,13 +14,13 @@ import {
 import { DebitCardOperationsMakerCheckerRequestDetailsComponent } from '../debit-card-operations-maker-checker-request-details/debit-card-operations-maker-checker-request-details.component';
 
 @Component({
-  selector: 'app-maker-checker-request-list',
-  templateUrl:
-    './debit-card-operations-maker-checker-request-list.component.html',
-  styleUrls: [
-    './debit-card-operations-maker-checker-request-list.component.scss',
-  ],
-  providers: [DialogService],
+    selector: 'app-maker-checker-request-list',
+    templateUrl: './debit-card-operations-maker-checker-request-list.component.html',
+    styleUrls: [
+        './debit-card-operations-maker-checker-request-list.component.scss',
+    ],
+    providers: [DialogService],
+    standalone: false
 })
 export class DebitCardOperationsMakerCheckerRequestListComponent {
   queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(
@@ -85,7 +85,7 @@ export class DebitCardOperationsMakerCheckerRequestListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

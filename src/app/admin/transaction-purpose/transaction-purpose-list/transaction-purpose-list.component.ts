@@ -7,16 +7,17 @@ import {
 import { TransactionPurposeService } from '../transaction-purpose.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { catchError, forkJoin, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { ChargeService } from '../../charges-fees/charge.service';
 
 @Component({
-  selector: 'app-transaction-purpose-list',
-  templateUrl: './transaction-purpose-list.component.html',
-  styleUrls: ['./transaction-purpose-list.component.scss'],
+    selector: 'app-transaction-purpose-list',
+    templateUrl: './transaction-purpose-list.component.html',
+    styleUrls: ['./transaction-purpose-list.component.scss'],
+    standalone: false
 })
 export class TransactionPurposeListComponent implements OnInit {
   queryModel: TransactionPurposeFilter = new TransactionPurposeFilter(0, 10);
@@ -75,7 +76,7 @@ export class TransactionPurposeListComponent implements OnInit {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

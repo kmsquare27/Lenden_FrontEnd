@@ -1,10 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { formatNumberWithFourDecimals, EMONEY_STATUS, EMONEY_STATUS_STYLE } from 'src/app/shared/common/common.constant';
-import { PayoutService } from '../payout.service';
-import { EmoneyService } from '../../emoney/emoney.service';
+import {
+  formatNumberWithFourDecimals,
+  EMONEY_STATUS,
+  EMONEY_STATUS_STYLE,
+} from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
+
+import { EmoneyService } from '../../emoney/emoney.service';
 import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
+import { PayoutService } from '../payout.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -12,6 +17,7 @@ const ITEMS_PER_PAGE = 10;
   selector: 'app-payout-details',
   templateUrl: './payout-details.component.html',
   styleUrls: ['./payout-details.component.scss'],
+  standalone: false,
 })
 export class PayoutDetailsComponent implements OnInit {
   selectedRequest: any;
@@ -47,7 +53,7 @@ export class PayoutDetailsComponent implements OnInit {
       } else if (this.userType === UserType.Distributor) {
         this.returnUrl = '/admin/payout/distributor-payout-level-1-pending';
       }
-    } else if(this.requestType === 'all-requests') {
+    } else if (this.requestType === 'all-requests') {
       this.returnUrl = '/admin/payout/merchant-all-payout-request';
     }
 
@@ -81,9 +87,10 @@ export class PayoutDetailsComponent implements OnInit {
       };
 
       // Choose the appropriate service based on request type
-      const updateService = this.requestType === 'first-level-payout'
-        ? this.payoutService.updatePayoutFirstLevelStatus(payload)
-        : this.emoneyService.updatePayoutStatus(payload);
+      const updateService =
+        this.requestType === 'first-level-payout'
+          ? this.payoutService.updatePayoutFirstLevelStatus(payload)
+          : this.emoneyService.updatePayoutStatus(payload);
 
       updateService.subscribe({
         next: (res) => {
@@ -114,9 +121,10 @@ export class PayoutDetailsComponent implements OnInit {
       };
 
       // Choose the appropriate service based on request type
-      const updateService = this.requestType === 'first-level-payout'
-        ? this.payoutService.updatePayoutFirstLevelStatus(payload)
-        : this.emoneyService.updatePayoutStatus(payload);
+      const updateService =
+        this.requestType === 'first-level-payout'
+          ? this.payoutService.updatePayoutFirstLevelStatus(payload)
+          : this.emoneyService.updatePayoutStatus(payload);
 
       updateService.subscribe({
         next: (res) => {
@@ -140,7 +148,7 @@ export class PayoutDetailsComponent implements OnInit {
 
   goBack() {
     this.router.navigate([this.returnUrl], {
-      replaceUrl: true
+      replaceUrl: true,
     });
   }
 }

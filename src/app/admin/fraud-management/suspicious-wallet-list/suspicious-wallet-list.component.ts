@@ -2,9 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   ConfirmationService,
-  LazyLoadEvent,
   MessageService,
 } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -13,9 +13,10 @@ import { FraudService } from '../fraud.service';
 import { ISuspiciousInfo, SuspiciousFilter } from '../fraud.model';
 
 @Component({
-  selector: 'app-suspicious-wallet-list',
-  templateUrl: './suspicious-wallet-list.component.html',
-  styleUrls: ['./suspicious-wallet-list.component.scss'],
+    selector: 'app-suspicious-wallet-list',
+    templateUrl: './suspicious-wallet-list.component.html',
+    styleUrls: ['./suspicious-wallet-list.component.scss'],
+    standalone: false
 })
 export class SuspiciousWalletListComponent implements OnInit {
   queryModel: SuspiciousFilter = new SuspiciousFilter();
@@ -73,7 +74,7 @@ export class SuspiciousWalletListComponent implements OnInit {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

@@ -71,9 +71,10 @@ export type BillingIntegrationFormGroup =
   FormGroup<BillingIntegrationFormGroupContent>;
 
 @Component({
-  selector: 'app-billing-integration-form',
-  templateUrl: './billing-integration-form.component.html',
-  styleUrls: ['./billing-integration-form.component.scss'],
+    selector: 'app-billing-integration-form',
+    templateUrl: './billing-integration-form.component.html',
+    styleUrls: ['./billing-integration-form.component.scss'],
+    standalone: false
 })
 export class BillingIntegrationFormComponent {
   billingIntegrationForm: FormGroup | null = null;

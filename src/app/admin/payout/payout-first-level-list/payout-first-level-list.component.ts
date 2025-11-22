@@ -3,14 +3,19 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { LazyLoadEvent } from 'primeng/api';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Subject, takeUntil } from 'rxjs';
+import { IEmoneyRequestFilter } from 'src/app/admin/emoney/emoney.model';
+import {
+  EMONEY_STATUS,
+  EMONEY_STATUS_STYLE,
+  formatNumberWithFourDecimals,
+} from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { EMONEY_STATUS, EMONEY_STATUS_STYLE, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
-import { IEmoneyRequestFilter } from 'src/app/admin/emoney/emoney.model';
-import { PayoutService } from '../payout.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+
 import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
-import { Subject, takeUntil } from 'rxjs';
+import { PayoutService } from '../payout.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -19,6 +24,7 @@ const ITEMS_PER_PAGE = 10;
   templateUrl: './payout-first-level-list.component.html',
   styleUrls: ['./payout-first-level-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
+  standalone: false,
 })
 export class PayoutFirstLevelListComponent implements OnInit, OnDestroy {
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
@@ -59,12 +65,12 @@ export class PayoutFirstLevelListComponent implements OnInit, OnDestroy {
     public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private payoutService: PayoutService,
+    private payoutService: PayoutService
   ) {}
 
   ngOnInit(): void {
     // Get userType from route data
-    this.activatedRoute.data.subscribe(data => {
+    this.activatedRoute.data.subscribe((data) => {
       this.userType = data['userType'] || null;
 
       // Set page title and label based on user type
@@ -231,22 +237,20 @@ export class PayoutFirstLevelListComponent implements OnInit, OnDestroy {
         status: 4,
         comments: this.remarks,
       };
-      this.payoutService.updatePayoutFirstLevelStatus(payload)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = ITEMS_PER_PAGE;
-          this.getList();
-        },
-        error: (err) => {
-          console.error('Error loading banks:', err);
-        },
-      });
+      this.payoutService
+        .updatePayoutFirstLevelStatus(payload)
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = ITEMS_PER_PAGE;
+            this.getList();
+          },
+          error: (err) => {
+            console.error('Error loading banks:', err);
+          },
+        });
       this.displayDialog = false;
       this.remarks = '';
     }
@@ -259,51 +263,47 @@ export class PayoutFirstLevelListComponent implements OnInit, OnDestroy {
         status: 5,
         comments: this.remarks,
       };
-      this.payoutService.updatePayoutFirstLevelStatus(payload)
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res) => {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-          this.queryModel.pageNumber = 0;
-          this.queryModel.pageSize = ITEMS_PER_PAGE;
-          this.getList();
-        },
-        error: (err) => {
-        console.error('Error loading banks:', err);
-          // this.alertService.showCommonAlertMessage(
-          //   err.error.responseMessage,
-          //   err.error.responseCode
-          // );
-        },
-      });
+      this.payoutService
+        .updatePayoutFirstLevelStatus(payload)
+        .pipe(takeUntil(this.unsubscribe$))
+        .subscribe({
+          next: (res) => {
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+            this.queryModel.pageNumber = 0;
+            this.queryModel.pageSize = ITEMS_PER_PAGE;
+            this.getList();
+          },
+          error: (err) => {
+            console.error('Error loading banks:', err);
+            // this.alertService.showCommonAlertMessage(
+            //   err.error.responseMessage,
+            //   err.error.responseCode
+            // );
+          },
+        });
       this.displayDialog = false;
       this.remarks = '';
     }
   }
 
   getBankList() {
-    this.payoutService.getBankList()
-    .pipe(takeUntil(this.unsubscribe$))
-    .subscribe({
-      next: (res) => {
-        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankList = res.data.map((bank: any) => ({
-            label: bank.bankName,
-            value: bank.bankName,
-          }));
-        } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load banks',
-            'ERROR'
-          );
-        }
-      },
-      error: (err) => {
-        console.error('Error loading banks:', err);
-      },
-    });
+    this.payoutService
+      .getBankList()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.bankList = res.data.map((bank: any) => ({
+              label: bank.bankName,
+              value: bank.bankName,
+            }));
+          } else {
+            this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
+          }
+        },
+        error: (err) => {
+          console.error('Error loading banks:', err);
+        },
+      });
   }
 }

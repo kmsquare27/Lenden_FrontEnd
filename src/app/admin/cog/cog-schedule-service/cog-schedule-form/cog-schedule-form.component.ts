@@ -12,9 +12,10 @@ import { TransactionFeatureService } from '../../../transaction/transaction-feat
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Component({
-  selector: 'app-cog-schedule-form',
-  templateUrl: './cog-schedule-form.component.html',
-  styleUrls: ['./cog-schedule-form.component.scss']
+    selector: 'app-cog-schedule-form',
+    templateUrl: './cog-schedule-form.component.html',
+    styleUrls: ['./cog-schedule-form.component.scss'],
+    standalone: false
 })
 export class CogScheduleFormComponent {
 

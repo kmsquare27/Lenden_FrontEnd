@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { NotificationTemplateService } from '../notification-template.service';
 
 @Component({
-  selector: 'app-notification-template-form',
-  templateUrl: './notification-template-form.component.html',
-  styleUrls: ['./notification-template-form.component.scss'],
+    selector: 'app-notification-template-form',
+    templateUrl: './notification-template-form.component.html',
+    styleUrls: ['./notification-template-form.component.scss'],
+    standalone: false
 })
 export class NotificationTemplateFormComponent {
   notificationTemplateForm: FormGroup | any;

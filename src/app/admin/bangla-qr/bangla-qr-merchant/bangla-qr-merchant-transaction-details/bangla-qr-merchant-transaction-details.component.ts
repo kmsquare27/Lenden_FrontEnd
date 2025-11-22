@@ -4,9 +4,10 @@ import { IBanglaQrMerchantTransaction } from '../bangla-qr-merchant.model';
 import { BanglaQrMerchantService } from '../bangla-qr-merchant.service';
 
 @Component({
-  selector: 'app-bangla-qr-merchant-transaction-details',
-  templateUrl: './bangla-qr-merchant-transaction-details.component.html',
-  styleUrls: ['./bangla-qr-merchant-transaction-details.component.scss'],
+    selector: 'app-bangla-qr-merchant-transaction-details',
+    templateUrl: './bangla-qr-merchant-transaction-details.component.html',
+    styleUrls: ['./bangla-qr-merchant-transaction-details.component.scss'],
+    standalone: false
 })
 export class BanglaQrMerchantTransactionDetailsComponent implements OnInit {
   transactionDetails: IBanglaQrMerchantTransaction | any;

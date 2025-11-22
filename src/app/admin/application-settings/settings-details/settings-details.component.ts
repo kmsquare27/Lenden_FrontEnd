@@ -6,9 +6,10 @@ import { IAppSettingDetails } from '../app-settings.models';
 import { AppsettingsService } from '../appsettings.service';
 
 @Component({
-  selector: 'app-settings-details',
-  templateUrl: './settings-details.component.html',
-  styleUrls: ['./settings-details.component.scss']
+    selector: 'app-settings-details',
+    templateUrl: './settings-details.component.html',
+    styleUrls: ['./settings-details.component.scss'],
+    standalone: false
 })
 export class SettingsDetailsComponent implements OnInit {
   settingsDetails: IAppSettingDetails | null = null;

@@ -10,9 +10,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { MultiWalletService } from '../../multi-wallet.service';
 
 @Component({
-  selector: 'app-multi-wallet-wallets-details',
-  templateUrl: './multi-wallet-wallets-details.component.html',
-  styleUrls: ['./multi-wallet-wallets-details.component.scss'],
+    selector: 'app-multi-wallet-wallets-details',
+    templateUrl: './multi-wallet-wallets-details.component.html',
+    styleUrls: ['./multi-wallet-wallets-details.component.scss'],
+    standalone: false
 })
 export class MultiWalletWalletsDetailsComponent implements OnInit {
   walletForm: FormGroup | any;

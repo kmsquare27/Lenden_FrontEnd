@@ -1,18 +1,19 @@
 import { Component } from '@angular/core';
 import { QueryModel } from './../../../shared/common/query.model';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICogFilter } from '../cog.model';
 import { CogService } from '../cog.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-cog-process-history',
-  templateUrl: './cog-process-history.component.html',
-  styleUrls: ['./cog-process-history.component.scss']
+    selector: 'app-cog-process-history',
+    templateUrl: './cog-process-history.component.html',
+    styleUrls: ['./cog-process-history.component.scss'],
+    standalone: false
 })
 export class CogProcessHistoryComponent {
 
@@ -95,7 +96,7 @@ export class CogProcessHistoryComponent {
 
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.fetchCogProcessHistory();
   }

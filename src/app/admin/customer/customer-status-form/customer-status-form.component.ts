@@ -9,9 +9,10 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { KYC_STATUS } from '../../../shared/common/common.constant';
 
 @Component({
-  selector: 'app-customer-status-form',
-  templateUrl: './customer-status-form.component.html',
-  styleUrls: ['./customer-status-form.component.scss'],
+    selector: 'app-customer-status-form',
+    templateUrl: './customer-status-form.component.html',
+    styleUrls: ['./customer-status-form.component.scss'],
+    standalone: false
 })
 export class CustomerStatusFormComponent {
   statusForm: FormGroup | any;

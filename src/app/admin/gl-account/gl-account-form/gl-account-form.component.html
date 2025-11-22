@@ -1,71 +1,209 @@
-<div class="col-12">
-  <div class="card">
-    <div class="card-title">
-      <h3>{{ isEditMode ? "Edit" : "Create" }} GL Account</h3>
-    </div>
-
-    <div class="col-12">
-      <form [formGroup]="glAccountForm" class="form-container">
-        <div class="p-fluid p-form grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="name">Account Name <span class="required">*</span></label>
-            <input pInputText id="name" type="text" formControlName="name" />
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="glCode">GL Code <span class="required">*</span></label>
-            <input pInputText id="glCode" type="text" formControlName="glCode" />
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="type">Type <span class="required">*</span></label>
-            <p-dropdown [options]="accountTypeList" placeholder="Select Type" formControlName="type" optionLabel="value"
-              optionValue="id"></p-dropdown>
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="usage">Usage <span class="required">*</span></label>
-            <p-dropdown [options]="usageList" placeholder="Select Usage" formControlName="usage" optionLabel="value"
-              optionValue="id"></p-dropdown>
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="parent">Parent</label>
-            <p-dropdown [options]="parentsList" placeholder="Select Parent" formControlName="parentId"
-              optionLabel="name" optionValue="id" [filter]="true" (click)="getParent()">
-              <ng-template let-account pTemplate="item">
-                {{ account.name + '(' + account.glCode + ')' }}
-              </ng-template>
-            </p-dropdown>
-          </div>
-
-          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-            <label htmlFor="description">Description</label>
-            <textarea pInputTextarea id="description" rows="4" formControlName="description"
-              class="form-control"></textarea>
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox formControlName="disabled" inputId="disabled" [binary]="true"></p-checkbox>
-            <label htmlFor="disabled" class="mx-2">IsActive <span class="required">*</span></label>
-
-            <p-checkbox formControlName="manualEntriesAllowed" inputId="manualEntriesAllowed"
-              [binary]="true"></p-checkbox>
-            <label htmlFor="manualEntriesAllowed" class="mx-2">Manual Entry<span class="required">*</span></label>
-          </div>
-
+<div class="w-full">
+  <p-card *ngIf="glAccountForm" styleClass="shadow-sm">
+    <!-- Card Header -->
+    <ng-template #header>
+      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-200">
+        <div>
+          <h3 class="text-xl font-semibold text-surface-900 mb-1">{{ isEditMode ? 'Edit' : 'Create' }} GL Account</h3>
+          <p class="text-sm text-surface-600">
+            {{ isEditMode ? 'Update GL account information' : 'Enter details to create a new GL account' }}
+          </p>
         </div>
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-danger m-1" (click)="previousState()">
-            Cancel
-          </button>
+      </div>
+    </ng-template>
 
-          <button [disabled]="glAccountForm.invalid" class="btn btn-primary m-1" type="button"
-            (click)="isEditMode ? edit() : create()">
-            {{ isEditMode ? "Update" : "Create" }}
-          </button>
+    <!-- Card Content -->
+    <form [formGroup]="glAccountForm" class="px-3">
+      <!-- Main Form Fields -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Account Name -->
+        <div class="flex flex-col mb-2">
+          <label for="name" class="block text-sm font-medium text-surface-700 mb-2">
+            Account Name <span class="text-red-500">*</span>
+          </label>
+          <input
+            pInputText
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="Enter account name"
+            class="w-full"
+            [class.p-invalid]="glAccountForm.get('name')?.hasError('required') && glAccountForm.get('name')?.touched"
+          />
+          <div class="mt-1 min-h-[1.25rem]">
+            <small
+              *ngIf="glAccountForm.get('name')?.hasError('required') && glAccountForm.get('name')?.touched"
+              class="text-red-500"
+            >
+              Account name is required
+            </small>
+          </div>
         </div>
-      </form>
-    </div>
-  </div>
+
+        <!-- GL Code -->
+        <div class="flex flex-col mb-2">
+          <label for="glCode" class="block text-sm font-medium text-surface-700 mb-2">
+            GL Code <span class="text-red-500">*</span>
+          </label>
+          <input
+            pInputText
+            id="glCode"
+            type="text"
+            formControlName="glCode"
+            placeholder="Enter GL code"
+            class="w-full"
+            [class.p-invalid]="
+              glAccountForm.get('glCode')?.hasError('required') && glAccountForm.get('glCode')?.touched
+            "
+          />
+          <div class="mt-1 min-h-[1.25rem]">
+            <small
+              *ngIf="glAccountForm.get('glCode')?.hasError('required') && glAccountForm.get('glCode')?.touched"
+              class="text-red-500"
+            >
+              GL code is required
+            </small>
+          </div>
+        </div>
+
+        <!-- Type -->
+        <div class="flex flex-col mb-2">
+          <label for="type" class="block text-sm font-medium text-surface-700 mb-2">
+            Type <span class="text-red-500">*</span>
+          </label>
+          <p-dropdown
+            inputId="type"
+            [options]="accountTypeList"
+            placeholder="Select Type"
+            formControlName="type"
+            optionLabel="value"
+            optionValue="id"
+            [styleClass]="
+              'w-full ' +
+              (glAccountForm.get('type')?.hasError('required') && glAccountForm.get('type')?.touched ? 'p-invalid' : '')
+            "
+            [showClear]="true"
+          ></p-dropdown>
+          <div class="mt-1 min-h-[1.25rem]">
+            <small
+              *ngIf="glAccountForm.get('type')?.hasError('required') && glAccountForm.get('type')?.touched"
+              class="text-red-500"
+            >
+              Type is required
+            </small>
+          </div>
+        </div>
+
+        <!-- Usage -->
+        <div class="flex flex-col mb-2">
+          <label for="usage" class="block text-sm font-medium text-surface-700 mb-2">
+            Usage <span class="text-red-500">*</span>
+          </label>
+          <p-dropdown
+            inputId="usage"
+            [options]="usageList"
+            placeholder="Select Usage"
+            formControlName="usage"
+            optionLabel="value"
+            optionValue="id"
+            [styleClass]="
+              'w-full ' +
+              (glAccountForm.get('usage')?.hasError('required') && glAccountForm.get('usage')?.touched
+                ? 'p-invalid'
+                : '')
+            "
+            [showClear]="true"
+          ></p-dropdown>
+          <div class="mt-1 min-h-[1.25rem]">
+            <small
+              *ngIf="glAccountForm.get('usage')?.hasError('required') && glAccountForm.get('usage')?.touched"
+              class="text-red-500"
+            >
+              Usage is required
+            </small>
+          </div>
+        </div>
+
+        <!-- Parent -->
+        <div class="flex flex-col mb-2">
+          <label for="parent" class="block text-sm font-medium text-surface-700 mb-2">Parent</label>
+          <p-dropdown
+            inputId="parent"
+            [options]="parentsList"
+            placeholder="Select Parent"
+            formControlName="parentId"
+            optionLabel="name"
+            optionValue="id"
+            [filter]="true"
+            (click)="getParent()"
+            styleClass="w-full"
+            [showClear]="true"
+          >
+            <ng-template let-account pTemplate="item">
+              <div class="flex flex-col">
+                <span class="font-medium">{{ account.name }}</span>
+                <span class="text-xs text-surface-500">{{ account.glCode }}</span>
+              </div>
+            </ng-template>
+          </p-dropdown>
+          <div class="mt-1 min-h-[1.25rem]"></div>
+        </div>
+      </div>
+
+      <!-- Description Field (Full Width) -->
+      <div class="mt-4 max-w-4xl">
+        <div class="flex flex-col mb-2">
+          <label for="description" class="block text-sm font-medium text-surface-700 mb-2">Description</label>
+          <textarea
+            pTextarea
+            id="description"
+            rows="4"
+            formControlName="description"
+            placeholder="Enter description"
+            class="w-full"
+          ></textarea>
+          <div class="mt-1 min-h-[1.25rem]"></div>
+        </div>
+      </div>
+
+      <!-- Checkboxes Section -->
+      <div class="flex flex-wrap gap-6 mt-6 max-w-4xl">
+        <div class="flex items-center gap-2">
+          <p-checkbox formControlName="disabled" inputId="disabled" [binary]="true"></p-checkbox>
+          <label for="disabled" class="text-sm font-medium text-surface-700 cursor-pointer">
+            IsActive <span class="text-red-500">*</span>
+          </label>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <p-checkbox
+            formControlName="manualEntriesAllowed"
+            inputId="manualEntriesAllowed"
+            [binary]="true"
+          ></p-checkbox>
+          <label for="manualEntriesAllowed" class="text-sm font-medium text-surface-700 cursor-pointer">
+            Manual Entry <span class="text-red-500">*</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end gap-3 mt-6 pt-4 border-t border-surface-200">
+        <p-button
+          label="Cancel"
+          icon="pi pi-times"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="previousState()"
+        ></p-button>
+        <p-button
+          [label]="isEditMode ? 'Update' : 'Create'"
+          [icon]="isEditMode ? 'pi pi-check' : 'pi pi-plus'"
+          severity="primary"
+          [disabled]="glAccountForm.invalid"
+          (onClick)="isEditMode ? edit() : create()"
+        ></p-button>
+      </div>
+    </form>
+  </p-card>
 </div>

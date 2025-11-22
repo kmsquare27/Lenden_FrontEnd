@@ -7,7 +7,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
@@ -54,20 +54,19 @@ interface FileUploadConfig {
 }
 
 @Component({
-  selector: 'app-customer-registration',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    NgIf,
-    NgClass,
-    NgFor,
-    UIComponentModule,
-    FileUploadModule,
-    ImageModule,
-    DialogModule,
-  ],
-  templateUrl: './customer-registration.component.html',
-  styleUrls: ['./customer-registration.component.scss'],
+    selector: 'app-customer-registration',
+    imports: [
+        ReactiveFormsModule,
+        NgIf,
+        NgClass,
+        NgFor,
+        UIComponentModule,
+        FileUploadModule,
+        ImageModule,
+        DialogModule,
+    ],
+    templateUrl: './customer-registration.component.html',
+    styleUrls: ['./customer-registration.component.scss']
 })
 export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups

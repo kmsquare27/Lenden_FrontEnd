@@ -6,8 +6,8 @@ import { AgentRegistrationService } from '../../agent-registration.service';
 import { AgentDetailsService } from '../agent-details.service';
 
 @Component({
-  selector: 'app-agent-edit-dialog',
-  template: `
+    selector: 'app-agent-edit-dialog',
+    template: `
     <form
       [formGroup]="editForm"
       (ngSubmit)="onSubmit()"
@@ -71,8 +71,8 @@ import { AgentDetailsService } from '../agent-details.service';
       </div>
     </form>
   `,
-  styles: [
-    `
+    styles: [
+        `
       :host ::ng-deep {
         .p-dropdown {
           width: 100%;
@@ -86,7 +86,8 @@ import { AgentDetailsService } from '../agent-details.service';
         }
       }
     `,
-  ],
+    ],
+    standalone: false
 })
 export class AgentEditDialogComponent implements OnInit {
   editForm!: FormGroup;

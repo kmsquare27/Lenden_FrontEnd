@@ -1,6 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -12,9 +12,10 @@ import {
 import { MerchantService } from '../../merchant.service';
 
 @Component({
-  selector: 'app-merchant-request-list',
-  templateUrl: './merchant-request-list.component.html',
-  styleUrls: ['./merchant-request-list.component.scss'],
+    selector: 'app-merchant-request-list',
+    templateUrl: './merchant-request-list.component.html',
+    styleUrls: ['./merchant-request-list.component.scss'],
+    standalone: false
 })
 export class MerchantRequestListComponent {
   merchantRequests: IMerchantRequest[] | any[] = [];
@@ -114,7 +115,7 @@ export class MerchantRequestListComponent {
   //   return this.accountStatus.find(el => el.value === value)?.name;
   // }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

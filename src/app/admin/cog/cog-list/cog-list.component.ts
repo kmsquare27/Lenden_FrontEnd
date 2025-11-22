@@ -1,18 +1,19 @@
 import { QueryModel } from './../../../shared/common/query.model';
 import { Component } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICogFilter } from '../cog.model';
 import { CogService } from '../cog.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-cog-list',
-  templateUrl: './cog-list.component.html',
-  styleUrls: ['./cog-list.component.scss']
+    selector: 'app-cog-list',
+    templateUrl: './cog-list.component.html',
+    styleUrls: ['./cog-list.component.scss'],
+    standalone: false
 })
 export class CogListComponent {
   queryModel: ICogFilter = new ICogFilter(0, 10);
@@ -81,7 +82,7 @@ export class CogListComponent {
     return `${date}`.replace('T', ' ').split('.')[0];
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.fetchCogList();
   }

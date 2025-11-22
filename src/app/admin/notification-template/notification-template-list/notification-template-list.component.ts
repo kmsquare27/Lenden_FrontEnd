@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -10,9 +10,10 @@ import { NotificationTemplateService } from '../notification-template.service';
 import { NotificationTypeEnum } from 'src/app/shared/Entity/notification-type.enum';
 
 @Component({
-  selector: 'app-notification-template-list',
-  templateUrl: './notification-template-list.component.html',
-  styleUrls: ['./notification-template-list.component.scss'],
+    selector: 'app-notification-template-list',
+    templateUrl: './notification-template-list.component.html',
+    styleUrls: ['./notification-template-list.component.scss'],
+    standalone: false
 })
 export class NotificationTemplateListComponent {
   queryModel: INotificationTemplateFilter = new INotificationTemplateFilter(
@@ -101,7 +102,7 @@ export class NotificationTemplateListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

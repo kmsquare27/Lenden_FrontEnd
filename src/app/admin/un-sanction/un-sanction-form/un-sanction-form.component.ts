@@ -54,9 +54,10 @@ const optionalValidator = (validatorFn: ValidatorFn): ValidatorFn => {
 };
 
 @Component({
-  selector: 'app-un-sanction-form',
-  templateUrl: './un-sanction-form.component.html',
-  styleUrls: ['./un-sanction-form.component.scss'],
+    selector: 'app-un-sanction-form',
+    templateUrl: './un-sanction-form.component.html',
+    styleUrls: ['./un-sanction-form.component.scss'],
+    standalone: false
 })
 export class UnSanctionFormComponent implements OnInit, OnDestroy {
   unSanction!: IUNSanctionedUser;

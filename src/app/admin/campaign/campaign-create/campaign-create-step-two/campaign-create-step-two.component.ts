@@ -8,10 +8,11 @@ import { greaterThanZeroValidator } from '../../campaign.model';
 import { catchError, of } from 'rxjs';
 
 @Component({
-  selector: 'app-campaign-create-step-two',
-  templateUrl: './campaign-create-step-two.component.html',
-  styleUrls: ['./campaign-create-step-two.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+    selector: 'app-campaign-create-step-two',
+    templateUrl: './campaign-create-step-two.component.html',
+    styleUrls: ['./campaign-create-step-two.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    standalone: false
 })
 
 export class CampaignCreateStepTwoComponent {

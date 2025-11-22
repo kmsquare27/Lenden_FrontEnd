@@ -3,13 +3,14 @@ import { BankFilter } from '../../../bank-management/bank-management.models';
 import { BankManagementService } from '../../../bank-management/bank-management.service';
 import { CommonService } from '../../../../shared/services/common.service';
 import { AlertService } from '../../../../shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-bulk-bangla-qr-code-list',
-  templateUrl: './bulk-bangla-qr-code-list.component.html',
-  styleUrls: ['./bulk-bangla-qr-code-list.component.scss'],
+    selector: 'app-bulk-bangla-qr-code-list',
+    templateUrl: './bulk-bangla-qr-code-list.component.html',
+    styleUrls: ['./bulk-bangla-qr-code-list.component.scss'],
+    standalone: false
 })
 export class BulkBanglaQrCodeListComponent {
   queryModel: BankFilter = new BankFilter(0, 10);
@@ -56,7 +57,7 @@ export class BulkBanglaQrCodeListComponent {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

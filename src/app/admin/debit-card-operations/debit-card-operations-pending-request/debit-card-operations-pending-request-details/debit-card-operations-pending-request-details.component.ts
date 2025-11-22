@@ -7,9 +7,10 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { environment } from 'src/environments/environment';
 
 @Component({
-  selector: 'app-debit-card-operations-pending-request-details',
-  templateUrl: './debit-card-operations-pending-request-details.component.html',
-  styleUrls: ['./debit-card-operations-pending-request-details.component.css'],
+    selector: 'app-debit-card-operations-pending-request-details',
+    templateUrl: './debit-card-operations-pending-request-details.component.html',
+    styleUrls: ['./debit-card-operations-pending-request-details.component.css'],
+    standalone: false
 })
 export class DebitCardOperationsPendingRequestDetailsComponent
   implements OnInit

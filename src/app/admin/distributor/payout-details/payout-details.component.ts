@@ -8,6 +8,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
   selector: 'app-payout-details',
   templateUrl: './payout-details.component.html',
   styleUrls: ['./payout-details.component.scss'],
+  standalone: false,
 })
 export class PayoutDetailsComponent implements OnInit {
   selectedRequest: any;

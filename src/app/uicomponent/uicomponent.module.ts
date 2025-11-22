@@ -1,113 +1,148 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-
+import { NgModule } from '@angular/core';
 //primeng component
-import { InputTextModule } from 'primeng/inputtext';
-import { SidebarModule } from 'primeng/sidebar';
-import { BadgeModule } from 'primeng/badge';
-import { RadioButtonModule } from 'primeng/radiobutton';
-import { InputSwitchModule } from 'primeng/inputswitch';
-import { RippleModule } from 'primeng/ripple';
-import { DropdownModule } from 'primeng/dropdown';
-import { SelectButtonModule } from 'primeng/selectbutton';
-import { ButtonModule } from 'primeng/button';
-import { CheckboxModule } from 'primeng/checkbox';
-import { TableModule } from 'primeng/table';
-import { ConfirmDialogModule } from 'primeng/confirmdialog';
-import { ToastModule } from 'primeng/toast';
-import { MultiSelectModule } from 'primeng/multiselect';
-import { OverlayPanelModule } from 'primeng/overlaypanel';
-import { CalendarModule } from 'primeng/calendar';
-import { ToggleButtonModule } from 'primeng/togglebutton';
-import { PasswordModule } from 'primeng/password';
-import { ChipModule } from 'primeng/chip';
-import { FieldsetModule, } from 'primeng/fieldset';
-import { CardModule } from 'primeng/card';
-import { TooltipModule } from 'primeng/tooltip';
-import { ImageModule } from 'primeng/image';
-import { MenuModule } from 'primeng/menu';
 import { ClipboardModule } from 'ngx-clipboard';
-import { PaginatorModule } from 'primeng/paginator';
-import { AnimateModule } from 'primeng/animate';
-import { SkeletonModule } from 'primeng/skeleton';
+import { AvatarModule } from 'primeng/avatar';
+import { BadgeModule } from 'primeng/badge';
+import { BreadcrumbModule } from 'primeng/breadcrumb';
+import { ButtonModule } from 'primeng/button';
+import { CalendarModule } from 'primeng/calendar';
+import { CardModule } from 'primeng/card';
+import { CheckboxModule } from 'primeng/checkbox';
+import { ChipModule } from 'primeng/chip';
+import { ConfirmDialogModule } from 'primeng/confirmdialog';
+import { DatePickerModule } from 'primeng/datepicker';
 import { DialogModule } from 'primeng/dialog';
-import { TagModule } from 'primeng/tag';
-import { MessagesModule } from 'primeng/messages';
 import { DividerModule } from 'primeng/divider';
-import { KeyFilterModule } from 'primeng/keyfilter';
+import { DropdownModule } from 'primeng/dropdown';
+import { DynamicDialogModule } from 'primeng/dynamicdialog';
+import { FieldsetModule } from 'primeng/fieldset';
+import { FileUploadModule } from 'primeng/fileupload';
+import { FluidModule } from 'primeng/fluid';
+import { IconFieldModule } from 'primeng/iconfield';
+import { ImageModule } from 'primeng/image';
+import { InputIconModule } from 'primeng/inputicon';
+import { InputNumberModule } from 'primeng/inputnumber';
+import { InputSwitchModule, InputSwitchModule as PInputSwitchModule } from 'primeng/inputswitch';
+import { InputTextModule } from 'primeng/inputtext';
+import { MenuModule } from 'primeng/menu';
+import { MultiSelectModule } from 'primeng/multiselect';
+import { OverlayBadgeModule } from 'primeng/overlaybadge';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
+import { PaginatorModule } from 'primeng/paginator';
+import { PanelModule } from 'primeng/panel';
+import { PasswordModule } from 'primeng/password';
+import { PopoverModule } from 'primeng/popover';
+import { RadioButtonModule } from 'primeng/radiobutton';
+import { RippleModule } from 'primeng/ripple';
+import { SelectModule } from 'primeng/select';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { SidebarModule } from 'primeng/sidebar';
+import { SkeletonModule } from 'primeng/skeleton';
+import { TableModule } from 'primeng/table';
+import { TagModule } from 'primeng/tag';
+import { TextareaModule } from 'primeng/textarea';
+import { ToastModule } from 'primeng/toast';
+import { ToggleButtonModule } from 'primeng/togglebutton';
+import { TooltipModule } from 'primeng/tooltip';
 
 @NgModule({
   declarations: [],
   imports: [
-    CommonModule,
-    InputTextModule,
-    SidebarModule,
+    AvatarModule,
     BadgeModule,
-    RadioButtonModule,
-    InputSwitchModule,
-    RippleModule,
-    DropdownModule,
-    SelectButtonModule,
+    BreadcrumbModule,
     ButtonModule,
-    CheckboxModule,
-    TableModule,
-    ConfirmDialogModule,
-    MultiSelectModule,
-    OverlayPanelModule,
     CalendarModule,
-    ToggleButtonModule,
-    PasswordModule,
-    ChipModule,
-    FieldsetModule,
     CardModule,
-    TooltipModule,
-    ImageModule,
-    MenuModule,
+    CheckboxModule,
+    ChipModule,
     ClipboardModule,
-    PaginatorModule,
-    AnimateModule,
-    SkeletonModule,
+    CommonModule,
+    ConfirmDialogModule,
+    DatePickerModule,
     DialogModule,
-    TagModule,
-    MessagesModule,
     DividerModule,
-    KeyFilterModule
+    DropdownModule,
+    DynamicDialogModule,
+    FieldsetModule,
+    FileUploadModule,
+    FluidModule,
+    IconFieldModule,
+    ImageModule,
+    InputIconModule,
+    InputNumberModule,
+    InputSwitchModule,
+    InputTextModule,
+    MenuModule,
+    MultiSelectModule,
+    OverlayBadgeModule,
+    OverlayPanelModule,
+    PaginatorModule,
+    PanelModule,
+    PasswordModule,
+    PInputSwitchModule,
+    PopoverModule,
+    RadioButtonModule,
+    RippleModule,
+    SelectButtonModule,
+    SelectModule,
+    SidebarModule,
+    SkeletonModule,
+    TableModule,
+    TagModule,
+    TextareaModule,
+    ToastModule,
+    ToggleButtonModule,
+    TooltipModule,
   ],
   exports: [
-    InputTextModule,
-    SidebarModule,
+    AvatarModule,
     BadgeModule,
-    RadioButtonModule,
-    InputSwitchModule,
-    RippleModule,
-    DropdownModule,
-    SelectButtonModule,
+    BreadcrumbModule,
     ButtonModule,
-    CheckboxModule,
-    TableModule,
-    ConfirmDialogModule,
-    MultiSelectModule,
-    OverlayPanelModule,
     CalendarModule,
-    ToastModule,
-    MultiSelectModule,
-    ToggleButtonModule,
-    PasswordModule,
-    ChipModule,
-    FieldsetModule,
     CardModule,
-    TooltipModule,
-    ImageModule,
-    MenuModule,
+    CheckboxModule,
+    ChipModule,
     ClipboardModule,
-    PaginatorModule,
-    AnimateModule,
-    SkeletonModule,
+    ConfirmDialogModule,
+    DatePickerModule,
     DialogModule,
-    TagModule,
-    MessagesModule,
     DividerModule,
-    KeyFilterModule
-  ]
+    DropdownModule,
+    DynamicDialogModule,
+    FieldsetModule,
+    FileUploadModule,
+    FluidModule,
+    IconFieldModule,
+    ImageModule,
+    InputIconModule,
+    InputNumberModule,
+    InputSwitchModule,
+    InputTextModule,
+    MenuModule,
+    MultiSelectModule,
+    MultiSelectModule,
+    OverlayBadgeModule,
+    OverlayPanelModule,
+    PaginatorModule,
+    PanelModule,
+    PasswordModule,
+    PInputSwitchModule,
+    PopoverModule,
+    RadioButtonModule,
+    RippleModule,
+    SelectButtonModule,
+    SelectModule,
+    SidebarModule,
+    SkeletonModule,
+    TableModule,
+    TagModule,
+    TextareaModule,
+    ToastModule,
+    ToggleButtonModule,
+    TooltipModule,
+  ],
 })
-export class UIComponentModule { }
+export class UIComponentModule {}

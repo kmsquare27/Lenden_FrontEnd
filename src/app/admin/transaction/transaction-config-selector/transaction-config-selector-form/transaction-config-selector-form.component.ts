@@ -17,9 +17,10 @@ interface Group {
   groupName: string;
 }
 @Component({
-  selector: 'app-transaction-config-selector-form',
-  templateUrl: './transaction-config-selector-form.component.html',
-  styleUrls: ['./transaction-config-selector-form.component.scss']
+    selector: 'app-transaction-config-selector-form',
+    templateUrl: './transaction-config-selector-form.component.html',
+    styleUrls: ['./transaction-config-selector-form.component.scss'],
+    standalone: false
 })
 export class TransactionConfigSelectorFormComponent {
 

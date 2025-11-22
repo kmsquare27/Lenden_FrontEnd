@@ -1,143 +1,224 @@
-import { Component } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { SliderBannerService } from '../slider-banner.service';
+
 import { ISliderBanner } from '../slider-banner.model';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { DatePipe } from '@angular/common';
+import { SliderBannerService } from '../slider-banner.service';
 
 @Component({
   selector: 'app-slider-banner-list',
   templateUrl: './slider-banner-list.component.html',
   styleUrls: ['./slider-banner-list.component.scss'],
+  standalone: false,
 })
-export class SliderBannerListComponent {
+export class SliderBannerListComponent implements OnInit, OnDestroy {
+  private unsubscribe$ = new Subject<void>();
+
   queryModel: ISliderBanner = new ISliderBanner(0, 10);
-  totalSize: any;
-  sliderBanners: any;
+  totalSize: number = 0;
+  sliderBanners: any[] = [];
   storeLinkedFeatureName: any[] = [];
+  loading: boolean = false;
+  tableConfig!: DataTableConfig;
 
   status = [
     { value: true, name: 'Active' },
     { value: false, name: 'Inactive' },
   ];
 
-  userTypes = [
+  platform = [
     { value: 1, name: 'Customer' },
     { value: 2, name: 'Merchant' },
-    { value: 3, name: 'Agent' },
-    { value: 4, name: 'Distributor' },
-    { value: 5, name: 'DSO' },
-    { value: 6, name: 'Self' },
-    { value: 7, name: 'Admin' },
-    { value: 8, name: 'Retail Merchant' },
-    { value: -1, name: 'All' },
-  ];
-
-  schedulingTypes = [
-    { value: 1, name: 'Now' },
-    { value: 2, name: 'Scheduled' },
   ];
 
   constructor(
+    private activatedRoute: ActivatedRoute,
+    private router: Router,
     private commonService: CommonService,
     private alertService: AlertService,
-    private sliderBannerService: SliderBannerService,
-    private datePipe: DatePipe
+    private sliderBannerService: SliderBannerService
   ) {}
 
   ngOnInit(): void {
+    this.initializeTableConfig();
     this.linkedFeature();
+    this.bannerList();
   }
 
-  linkedFeature() {
-    this.sliderBannerService.getlinkedFeatureTypeDropDown().subscribe({
-      next: (res: any) => {
-        this.storeLinkedFeatureName = res.data;
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'slider-banner-list',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'bannerTitle',
+          header: 'Banner Title',
+          minWidth: '200px',
+          filterable: false,
+          copyable: true,
+        },
+        {
+          field: 'linkedFeatureName',
+          header: 'Linked Feature',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'platformName',
+          header: 'Platform',
+          minWidth: '120px',
+          filterable: false,
+        },
+        {
+          field: 'bannerOrder',
+          header: 'Banner Order',
+          width: '120px',
+          filterable: false,
+        },
+        {
+          field: 'statusLabel',
+          header: 'Status',
+          width: '120px',
+          filterable: false,
+          dataType: 'badge',
+          badgeSeverityMap: {
+            Active: 'success',
+            Inactive: 'danger',
+          },
+        },
+      ],
+      features: {
+        pagination: true,
+        create: true,
+        rowHover: true,
+        frozenActionColumn: true,
+        alignFrozenActionColumn: 'right',
       },
-    });
+      pagination: {
+        rows: 10,
+        rowsPerPageOptions: [10, 20, 30, 50, 100],
+        showCurrentPageReport: true,
+      },
+      actions: [
+        {
+          id: 'view',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+        {
+          id: 'edit',
+          label: 'Edit',
+          icon: 'pi pi-pencil',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No slider banners found.',
+      card: {
+        enabled: true,
+        title: 'Slider Banner List',
+      },
+    };
   }
 
-  getFeatureName(value: any) {
-    if (!value) return 'None';
-    return (
-      this.storeLinkedFeatureName.find(
-        (feature) => feature.featureCode === value
-      )?.featureName ?? value
-    );
+  private linkedFeature(): void {
+    this.sliderBannerService
+      .getlinkedFeatureTypeDropDown()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.storeLinkedFeatureName = res.data || [];
+        },
+        error: (err: any) => {
+          this.storeLinkedFeatureName = [];
+        },
+      });
   }
 
-  getStatus(value: any) {
+  private getFeatureName(featureCode: string): string {
+    const foundFeature = this.storeLinkedFeatureName.find((item) => item.featureCode === featureCode);
+    return foundFeature ? foundFeature.featureName : featureCode;
+  }
+
+  private getStatus(value: any): string {
     return this.status.find((el) => el.value == value)?.name ?? '';
   }
 
-  getUserType(value: any) {
-    return this.userTypes.find((el) => el.value == value)?.name ?? '';
+  private getPlatform(value: any): string {
+    return this.platform.find((el) => el.value == value)?.name ?? '';
   }
 
-  getSchedulingType(value: any) {
-    return this.schedulingTypes.find((el) => el.value == value)?.name ?? '';
+  private bannerList(): void {
+    this.loading = true;
+    this.sliderBannerService
+      .sliderBannerList(this.queryModel)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageSize = res.body.data.pageSize;
+          this.totalSize = res.body.data.totalItems;
+
+          this.sliderBanners = (res.body.data.data ?? []).map((item: any, index: number) => ({
+            ...item,
+            rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+            linkedFeatureName: this.getFeatureName(item.linkedFeatureCode),
+            platformName: this.getPlatform(item.platformType),
+            statusLabel: item.isActive ? 'Active' : 'Inactive',
+          }));
+          this.loading = false;
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
+          this.loading = false;
+        },
+      });
   }
 
-  formatDate(dateString: string) {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    return this.datePipe.transform(date, 'dd/MM/yyyy HH:mm') || '';
-  }
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event as DataTableLazyLoadEvent;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.bannerList();
+        break;
+      }
 
-  onBannerImageClick(bannerUrl: string) {
-    if (bannerUrl && bannerUrl.trim() !== '') {
-      // Open banner URL in new tab
-      window.open(bannerUrl, '_blank');
-    } else {
-      // Show message if no URL available
-      this.alertService.showCommonAlertMessage(
-        'No banner URL available for this item',
-        'INFO'
-      );
+      case 'create':
+        this.router.navigate(['create'], { relativeTo: this.activatedRoute });
+        break;
+
+      case 'action':
+        if (event.action === 'view') {
+          this.router.navigate(['/admin/slider-banner', 'details', event.data.id]);
+        } else if (event.action === 'edit') {
+          this.router.navigate(['/admin/slider-banner', 'edit', event.data.id]);
+        }
+        break;
+
+      default:
+        break;
     }
-  }
-
-  bannerList() {
-    this.sliderBannerService.sliderBannerList(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage;
-        this.queryModel.pageSize = res.body.data.pageSize;
-        this.totalSize = res.body.data.totalItems;
-
-        this.sliderBanners = [...res.body.data.data];
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
-  }
-
-  loadData(event: LazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
-    this.bannerList();
-  }
-
-  onFilter(op: OverlayPanel, event: any) {
-    // Reset pagination to first page when filtering
-    this.queryModel.pageNumber = 0;
-    this.queryModel.pageSize = 10;
-    this.bannerList();
-    // Close the overlay panel after applying filters
-    op.hide();
-  }
-
-  onReset(op: OverlayPanel, event: any) {
-    // Reset all filter properties
-    this.queryModel = new ISliderBanner(0, 10);
-    this.bannerList();
-    // Close the overlay panel after resetting
-    op.hide();
   }
 }

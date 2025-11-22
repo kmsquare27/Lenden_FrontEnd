@@ -3,9 +3,10 @@ import {OptionService} from "../option.service";
 
 
 @Component({
-  selector: 'app-options',
-  templateUrl: './option-list.component.html',
-  styleUrls: ['./option-list.component.scss']
+    selector: 'app-options',
+    templateUrl: './option-list.component.html',
+    styleUrls: ['./option-list.component.scss'],
+    standalone: false
 })
 export class OptionListComponent implements OnInit {
 

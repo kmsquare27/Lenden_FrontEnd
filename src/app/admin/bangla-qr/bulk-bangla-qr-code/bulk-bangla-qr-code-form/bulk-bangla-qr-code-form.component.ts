@@ -2,14 +2,15 @@ import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AlertService } from '../../../../shared/services/alert.service';
-import * as XLSX from 'xlsx';
+import { Workbook } from 'exceljs';
 import { BulkBanglaQrCodeService } from '../bulk-bangla-qr-code.service';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-bulk-bangla-qr-code-form',
-  templateUrl: './bulk-bangla-qr-code-form.component.html',
-  styleUrls: ['./bulk-bangla-qr-code-form.component.scss'],
+    selector: 'app-bulk-bangla-qr-code-form',
+    templateUrl: './bulk-bangla-qr-code-form.component.html',
+    styleUrls: ['./bulk-bangla-qr-code-form.component.scss'],
+    standalone: false
 })
 export class BulkBanglaQrCodeFormComponent {
   addBulkQRForm: FormGroup | null = null;
@@ -42,16 +43,37 @@ export class BulkBanglaQrCodeFormComponent {
     }
   }
 
-  CreateBulkQRCode() {
+  async CreateBulkQRCode() {
     if (this.addBulkQRForm?.valid) {
       const file = this.addBulkQRForm?.value.file;
       const reader = new FileReader();
-      reader.onload = (e: any) => {
-        const data = new Uint8Array(e.target.result);
-        const workbook = XLSX.read(data, { type: 'array' });
-        const sheetName = workbook.SheetNames[0];
-        const sheet = workbook.Sheets[sheetName];
-        const jsonData = XLSX.utils.sheet_to_json(sheet);
+      reader.onload = async (e: any) => {
+        const buffer = e.target.result;
+        const workbook = new Workbook();
+        await workbook.xlsx.load(buffer);
+        const worksheet = workbook.worksheets[0];
+        
+        const jsonData: any[] = [];
+        worksheet.eachRow((row, rowNumber) => {
+          if (rowNumber > 1) { // Skip header row
+            const rowData: any = {};
+            row.eachCell((cell, colNumber) => {
+              const headerCell = worksheet.getRow(1).getCell(colNumber);
+              const headerValue = headerCell.value;
+              let key: string;
+              
+              if (typeof headerValue === 'string' || typeof headerValue === 'number') {
+                key = String(headerValue);
+              } else {
+                key = `col${colNumber}`;
+              }
+              
+              rowData[key] = cell.value;
+            });
+            jsonData.push(rowData);
+          }
+        });
+        
         const dataList = this.processData(jsonData);
         this.createQr(dataList);
       };

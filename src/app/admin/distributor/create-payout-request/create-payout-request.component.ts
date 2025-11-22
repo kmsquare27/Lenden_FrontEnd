@@ -1,27 +1,17 @@
-import {
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, AfterViewInit, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  startWith,
-  takeUntil,
-} from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, startWith, takeUntil } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { environment } from 'src/environments/environment';
+import { v4 as uuidv4 } from 'uuid';
+
 import { EmoneyService } from '../../emoney/emoney.service';
 import { IDistributorRegisteredFilter } from '../distributor-registered.model';
 import { DistributorRegistrationService } from '../distributor-registration.service';
-const { v4: uuidv4 } = require('uuid');
+
 // First, define an interface for the branch structure
 interface Branch {
   branchName: string;
@@ -32,8 +22,9 @@ interface Branch {
   selector: 'app-create-e-money-request',
   templateUrl: './create-payout-request.component.html',
   styleUrls: ['./create-payout-request.component.scss'],
+  standalone: false,
 })
-export class CreatePayoutRequestComponent implements OnDestroy {
+export class CreatePayoutRequestComponent implements OnDestroy, AfterViewInit, OnInit {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;
   ngAfterViewInit() {
     if (this.fileInput) {
@@ -88,8 +79,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   onPayoutOtherBankToggle(): void {
-    const isOtherBank =
-      this.distributorPayoutForm.get('payoutOtherBank')?.value;
+    const isOtherBank = this.distributorPayoutForm.get('payoutOtherBank')?.value;
     this.updateOtherBankValidators(isOtherBank);
     // Trigger Angular change detection
     this.cd.detectChanges();
@@ -142,21 +132,15 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       });
 
     // Watch bankName changes when payoutOtherBank is true
-    const payoutOtherBank$: Observable<boolean> = this.distributorPayoutForm
-      .get('payoutOtherBank')
-      ?.valueChanges.pipe(
-        startWith(
-          this.distributorPayoutForm.get('payoutOtherBank')?.value ?? false
-        ),
-        map((val) => val ?? false)
-      )!;
+    const payoutOtherBank$: Observable<boolean> = this.distributorPayoutForm.get('payoutOtherBank').valueChanges.pipe(
+      startWith(this.distributorPayoutForm.get('payoutOtherBank')?.value ?? false),
+      map((val) => val ?? false)
+    )!;
 
-    const bankName$: Observable<string> = this.distributorPayoutForm
-      .get('bankName')
-      ?.valueChanges.pipe(
-        startWith(this.distributorPayoutForm.get('bankName')?.value ?? ''),
-        map((val) => val ?? '')
-      )!;
+    const bankName$: Observable<string> = this.distributorPayoutForm.get('bankName').valueChanges.pipe(
+      startWith(this.distributorPayoutForm.get('bankName')?.value ?? ''),
+      map((val) => val ?? '')
+    )!;
 
     combineLatest([payoutOtherBank$, bankName$])
       .pipe(
@@ -185,10 +169,8 @@ export class CreatePayoutRequestComponent implements OnDestroy {
     // Watch branchName to compute routingNumber
     const withdrawalBranchName$: Observable<string> = this.distributorPayoutForm
       .get('withdrawalBranchName')
-      ?.valueChanges.pipe(
-        startWith(
-          this.distributorPayoutForm.get('withdrawalBranchName')?.value ?? ''
-        ),
+      .valueChanges.pipe(
+        startWith(this.distributorPayoutForm.get('withdrawalBranchName')?.value ?? ''),
         map((val) => val ?? '')
       )!;
 
@@ -201,9 +183,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       )
       .subscribe((selectedBranchName: string) => {
         if (selectedBranchName && this.branchList.length > 0) {
-          const branch = this.branchList.find(
-            (b: Branch) => b.branchName === selectedBranchName
-          );
+          const branch = this.branchList.find((b: Branch) => b.branchName === selectedBranchName);
           if (branch?.routingNumber) {
             this.distributorPayoutForm.patchValue(
               {
@@ -221,45 +201,36 @@ export class CreatePayoutRequestComponent implements OnDestroy {
     if (this.bankList.length > 0) {
       return;
     }
-    this.distributorRegService.getBankList().subscribe(
-      (response: any) => {
+    this.distributorRegService.getBankList().subscribe({
+      next: (response: any) => {
         if (response.responseCode === 'S100000') {
           this.bankList = response.data.map((bankObj: any) => ({
             label: bankObj.bankName,
             value: bankObj.bankName,
           }));
-        } else {
         }
       },
-      (error) => {
+      error: (error) => {
         this.alertService.showErrorMessage(error);
-      }
-    );
+      },
+    });
   }
 
   protected getRegisteredDistributorList() {
     const distributorQueryModel = new IDistributorRegisteredFilter(0, -1);
-    this.distributorRegService
-      .getDistributorList(distributorQueryModel)
-      .subscribe({
-        next: (res: any) => {
-          if (res && res.data) {
-            this.distributorList = res.data;
-            this.distributorList = res.data.map((item: any) => ({
-              ...item,
-              displayName: `${item.walletNo} (${item.fullName})`, // Combine name and wallet number
-            }));
-          } else {
-            this.distributorList = [];
-          }
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error?.responseMessage || 'An error occurred',
-            err.error?.responseCode || 'Error'
-          );
-        },
-      });
+    this.distributorRegService.getDistributorList(distributorQueryModel).subscribe({
+      next: (res: any) => {
+        if (res && res.data) {
+          this.distributorList = res.data;
+          this.distributorList = res.data.map((item: any) => ({
+            ...item,
+            displayName: `${item.walletNo} (${item.fullName})`, // Combine name and wallet number
+          }));
+        } else {
+          this.distributorList = [];
+        }
+      },
+    });
   }
 
   initializeForm() {
@@ -300,21 +271,12 @@ export class CreatePayoutRequestComponent implements OnDestroy {
 
   private updateOtherBankValidators(isOtherBank: boolean): void {
     const bankNameControl = this.distributorPayoutForm.get('bankName');
-    const branchControl = this.distributorPayoutForm.get(
-      'withdrawalBranchName'
-    );
+    const branchControl = this.distributorPayoutForm.get('withdrawalBranchName');
     const routingControl = this.distributorPayoutForm.get('routingNumber');
     const accountNameControl = this.distributorPayoutForm.get('accountName');
-    const accountNumberControl =
-      this.distributorPayoutForm.get('accountNumber');
+    const accountNumberControl = this.distributorPayoutForm.get('accountNumber');
 
-    const controls = [
-      bankNameControl,
-      branchControl,
-      routingControl,
-      accountNameControl,
-      accountNumberControl,
-    ];
+    const controls = [bankNameControl, branchControl, routingControl, accountNameControl, accountNumberControl];
 
     controls.forEach((control) => {
       if (!control) {
@@ -337,13 +299,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
     if (bank) {
       this.distributorPayoutForm.patchValue({
         bankName:
-          bank.bankName +
-          ' - ' +
-          bank.bankBranchName +
-          ' - ' +
-          bank.bankAccountName +
-          ' - ' +
-          bank.bankAccountNo,
+          bank.bankName + ' - ' + bank.bankBranchName + ' - ' + bank.bankAccountName + ' - ' + bank.bankAccountNo,
         branchName: bank.bankBranchName,
         routingNumber: bank.routingNumber,
         accountName: bank.bankAccountName,
@@ -357,9 +313,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   setDistributorName(userIdentity: any) {
-    const distributorName = this.distributorList.find(
-      (el: any) => el.walletNo == userIdentity
-    );
+    const distributorName = this.distributorList.find((el: any) => el.walletNo == userIdentity);
     this.distributorPayoutForm.patchValue({
       distributorName: distributorName?.fullName || '',
       fromAccountNumber: distributorName?.walletNo || '',
@@ -368,8 +322,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   onUserChange() {
-    const payoutOtherBank =
-      this.distributorPayoutForm.get('payoutOtherBank')?.value;
+    const payoutOtherBank = this.distributorPayoutForm.get('payoutOtherBank')?.value;
 
     // Clear bank data appropriately based on payoutOtherBank status
     if (payoutOtherBank) {
@@ -391,8 +344,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       this.clearBankData();
     }
 
-    const selectedUserId =
-      this.distributorPayoutForm.get('userIdentity')?.value;
+    const selectedUserId = this.distributorPayoutForm.get('userIdentity')?.value;
     if (selectedUserId) {
       // Fetch user bank info
       this.distributorRegService.getUserBank(selectedUserId).subscribe({
@@ -415,10 +367,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
                 { emitEvent: false }
               );
             } else if (!payoutOtherBank && !bankInfo?.bankName) {
-              this.alertService.showAlertMessage(
-                'E000122R',
-                'No bank info found'
-              );
+              this.alertService.showAlertMessage('E000122R', 'No bank info found');
             }
             // If payoutOtherBank is true, we don't show any message or populate anything
           }
@@ -476,9 +425,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
 
   onBranchChange(event: any) {
     if (event?.value) {
-      const selectedBranch = this.branchList.find(
-        (branch) => branch.branchName === event.value
-      );
+      const selectedBranch = this.branchList.find((branch) => branch.branchName === event.value);
       this.distributorPayoutForm.patchValue({
         withdrawalBranchName: event.value,
         routingNumber: selectedBranch?.routingNumber || '',
@@ -488,7 +435,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
 
   onFiledSourceChange(event: any) {
     let flag = true;
-    for (let value of this.uploadedFiles) {
+    for (const value of this.uploadedFiles) {
       if (value.type === event.target.files[0].name) {
         flag = false;
         break;
@@ -516,16 +463,10 @@ export class CreatePayoutRequestComponent implements OnDestroy {
             path: res.body.data,
             type: file.name,
           });
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
       event.target.value = '';
@@ -557,51 +498,33 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       }
 
       // Format bankName for submission when payoutOtherBank is true
-      let formattedData = { ...formData };
+      const formattedData = { ...formData };
       if (isOtherBank && bankName && branchName) {
         formattedData.bankName =
-          bankName +
-          ' - ' +
-          branchName +
-          ' - ' +
-          (formData.accountName || '') +
-          ' - ' +
-          (formData.accountNumber || '');
+          bankName + ' - ' + branchName + ' - ' + (formData.accountName || '') + ' - ' + (formData.accountNumber || '');
       }
 
       formattedData.uploadedDocumentList = this.payloadDocuments;
       this.isLoading = true;
 
-      this.eMoneyService
-        .createDistributorPayoutRequest(formattedData)
-        .subscribe(
-          (res) => {
-            this.isLoading = false;
-            if (res.responseCode.startsWith('S')) {
-              // Reset form to defaults
-              this.distributorPayoutForm.reset();
-              this.initializeForm();
-              this.alertService.showSuccessMessage(res.responseMessage);
-              this.router.navigate([
-                '/admin/distributor',
-                'payout',
-                'all-request-list',
-              ]);
-            } else {
-              this.alertService.showAlertMessage(
-                res.responseMessage,
-                res.responseCode
-              );
-            }
-          },
-          (err) => {
-            this.isLoading = false;
-            this.alertService.showAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
+      this.eMoneyService.createDistributorPayoutRequest(formattedData).subscribe(
+        (res) => {
+          this.isLoading = false;
+          if (res.responseCode.startsWith('S')) {
+            // Reset form to defaults
+            this.distributorPayoutForm.reset();
+            this.initializeForm();
+            this.alertService.showSuccessMessage(res.responseMessage);
+            this.router.navigate(['/admin/distributor', 'payout', 'all-request-list']);
+          } else {
+            this.alertService.showAlertMessage(res.responseMessage, res.responseCode);
           }
-        );
+        },
+        (err) => {
+          this.isLoading = false;
+          this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode);
+        }
+      );
     }
   }
 
@@ -612,18 +535,13 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       ext += document[i];
     }
     ext = ext.split('').reverse().join('');
-    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg')
-      return true;
+    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg') return true;
     else return false;
   }
 
   downloadFile(index: any): void {
     if (this.payloadDocuments[index].path) {
-      window.open(
-        (this.baseUrl =
-          environment.baseUrl + this.payloadDocuments[index].path),
-        '_blank'
-      );
+      window.open((this.baseUrl = environment.baseUrl + this.payloadDocuments[index].path), '_blank');
     }
   }
 

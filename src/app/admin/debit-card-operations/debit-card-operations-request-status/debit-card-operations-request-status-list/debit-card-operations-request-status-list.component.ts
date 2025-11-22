@@ -8,14 +8,15 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
-import { LazyLoadEvent } from 'primeng/api';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-debit-card-operations-request-status-list',
-  templateUrl: './debit-card-operations-request-status-list.component.html',
-  styleUrls: ['./debit-card-operations-request-status-list.component.css'],
+    selector: 'app-debit-card-operations-request-status-list',
+    templateUrl: './debit-card-operations-request-status-list.component.html',
+    styleUrls: ['./debit-card-operations-request-status-list.component.css'],
+    standalone: false
 })
 export class DebitCardOperationsRequestStatusListComponent implements OnInit {
   requestHistoryList: IRequestHistory[] = [];
@@ -75,7 +76,7 @@ export class DebitCardOperationsRequestStatusListComponent implements OnInit {
     ]);
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

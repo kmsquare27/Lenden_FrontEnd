@@ -1,18 +1,19 @@
 import { Component } from '@angular/core';
 import { QueryModel } from '../../../shared/common/query.model';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { PaymentFilter } from '../payment.model';
 import { PaymentService } from '../payment-service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-payment-details',
-  templateUrl: './payment-details.component.html',
-  styleUrls: ['./payment-details.component.scss']
+    selector: 'app-payment-details',
+    templateUrl: './payment-details.component.html',
+    styleUrls: ['./payment-details.component.scss'],
+    standalone: false
 })
 export class PaymentDetailsComponent {
   details:any;

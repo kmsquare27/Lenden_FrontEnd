@@ -14,7 +14,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import moment from 'moment';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
@@ -55,20 +55,19 @@ interface Branch {
 }
 
 @Component({
-  selector: 'app-agent-registration',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    NgIf,
-    NgClass,
-    NgFor,
-    UIComponentModule,
-    FileUploadModule,
-    ImageModule,
-    DialogModule,
-  ],
-  templateUrl: './agent-registration.component.html',
-  styleUrls: ['./agent-registration.component.scss'],
+    selector: 'app-agent-registration',
+    imports: [
+        ReactiveFormsModule,
+        NgIf,
+        NgClass,
+        NgFor,
+        UIComponentModule,
+        FileUploadModule,
+        ImageModule,
+        DialogModule,
+    ],
+    templateUrl: './agent-registration.component.html',
+    styleUrls: ['./agent-registration.component.scss']
 })
 export class AgentRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups

@@ -1,0 +1,31 @@
+// Ensure empty message fills available space and is centered vertically
+.p-datatable-emptymessage {
+  td {
+    padding: 0 !important;
+    height: 100%;
+    vertical-align: middle;
+  }
+  
+  td > div {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px; /* Provides good height when no pagination */
+  }
+}
+
+// When inside scrollable body, make empty state fill the entire viewport
+.p-datatable-scrollable-body {
+  .p-datatable-emptymessage td > div {
+    min-height: calc(100vh - 350px); /* Adjust based on toolbar + header heights */
+  }
+}
+
+// When paginator is hidden (empty state), give more vertical space
+.reusable-data-table-wrapper {
+  .p-datatable-wrapper:not(:has(.p-paginator)) {
+    .p-datatable-emptymessage td > div {
+      min-height: calc(100vh - 300px);
+    }
+  }
+}

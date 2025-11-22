@@ -1,20 +1,21 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { CbsReportService } from '../../cbs-report/cbs-report.service';
-import { JournalService } from '../journal.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
 import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { CbsReportService } from '../../cbs-report/cbs-report.service';
+import { JournalService } from '../journal.service';
 
 @Component({
   selector: 'app-transaction-refund-form',
   templateUrl: './journal-form.component.html',
   styleUrls: ['./journal-form.component.scss'],
+  standalone: false,
 })
-export class JournalFormComponent {
+export class JournalFormComponent implements OnInit {
   journalForm: FormGroup | any;
   glAccountList: any[] | any;
   selectedAccount: string | any;
@@ -27,9 +28,7 @@ export class JournalFormComponent {
   maxDate: any = new Date();
 
   constructor(
-    private router: Router,
     private fb: FormBuilder,
-    private activatedRoute: ActivatedRoute,
     private alertService: AlertService,
     private cbsReportService: CbsReportService,
     private journalService: JournalService,
@@ -50,6 +49,14 @@ export class JournalFormComponent {
     });
   }
 
+  get debitsFormArray(): FormArray {
+    return this.journalForm?.get('debits') as FormArray;
+  }
+
+  get creditsFormArray(): FormArray {
+    return this.journalForm?.get('credits') as FormArray;
+  }
+
   createDebitCreditFormGroup() {
     return this.fb.group({
       glAccountId: ['', Validators.required],
@@ -65,9 +72,7 @@ export class JournalFormComponent {
     const floatRegex = /^\d+(\.\d{0,4})?$/;
 
     if (!floatRegex.test(inputValue)) {
-      event.target.value = inputValue
-        .replace(/[^\d.]/g, '')
-        .replace(/(\.\d{4})\d+$/, '$1');
+      event.target.value = inputValue.replace(/[^\d.]/g, '').replace(/(\.\d{4})\d+$/, '$1');
     } else {
       event.target.value = inputValue;
     }
@@ -82,10 +87,7 @@ export class JournalFormComponent {
           amountValue = amountValue.replace(/,/g, '');
         }
 
-        if (
-          typeof amountValue === 'string' ||
-          typeof amountValue === 'number'
-        ) {
+        if (typeof amountValue === 'string' || typeof amountValue === 'number') {
           const numericValue = parseFloat(amountValue.toString());
           if (!isNaN(numericValue)) {
             amountControl.setValue(numericValue.toFixed(4));
@@ -115,18 +117,14 @@ export class JournalFormComponent {
     }
   }
 
-  onGlAccountChange(event: any) {
+  onGlAccountChange(_event: any) {
     const selectedAccountId = this.journalForm.get('glAccountId').value;
-    this.selectedAccount = this.glAccountList.find(
-      (account: { id: any }) => account.id === selectedAccountId
-    );
+    this.selectedAccount = this.glAccountList.find((account: { id: any }) => account.id === selectedAccountId);
   }
 
   private getDropDowns() {
     forkJoin({
-      glAccount: this.cbsReportService
-        .getAllGlAccounts()
-        .pipe(catchError((error) => of(error))),
+      glAccount: this.cbsReportService.getAllGlAccounts().pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
       this.glAccountList = [...res.glAccount.data];
     });
@@ -143,12 +141,10 @@ export class JournalFormComponent {
       submittedDate: this.journalForm.value.submittedDate,
     };
 
-    const processedCredits = this.journalForm.value.credits.map(
-      (credit: any) => ({
-        ...credit,
-        glAccountName: this.getGlAccountName(credit.glAccountId),
-      })
-    );
+    const processedCredits = this.journalForm.value.credits.map((credit: any) => ({
+      ...credit,
+      glAccountName: this.getGlAccountName(credit.glAccountId),
+    }));
 
     const processedDebits = this.journalForm.value.debits.map((debit: any) => ({
       ...debit,
@@ -188,27 +184,15 @@ export class JournalFormComponent {
 
     this.loadData();
     this.remarksDetails = 'New journal Entry has been created';
-    this.journalService
-      .createJournalEntries(
-        this.journalForm?.value,
-        this.displayData,
-        this.remarksDetails
-      )
-      .subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-          this.previousState();
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
+    this.journalService.createJournalEntries(this.journalForm?.value, this.displayData, this.remarksDetails).subscribe({
+      next: (res: any) => {
+        this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+        this.previousState();
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+      },
+    });
   }
 
   checkDebitCreditAmountValidity() {
@@ -237,14 +221,16 @@ export class JournalFormComponent {
     if (totalDebit !== totalCredit) {
       this.journalForm.setErrors({ debitCreditMismatch: true });
 
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.DEBIT_CREDIT_MISMATCH,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.alertService.showCommonAlertMessage(ErrorMessage.DEBIT_CREDIT_MISMATCH, ResponseCodeEnum.DATE_ERROR);
     }
   }
 
   previousState(): void {
     window.history.back();
+  }
+
+  /** TrackBy function for FormArray items to optimize rendering */
+  trackByIndex(index: number): number {
+    return index;
   }
 }

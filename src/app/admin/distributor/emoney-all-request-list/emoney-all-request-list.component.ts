@@ -1,27 +1,28 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
+import { addDays, differenceInDays, format } from 'date-fns';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
+import { Subject, takeUntil } from 'rxjs';
 import {
   EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
+  getUserTypeLabel,
   UserType,
   USER_TYPE_LIST,
 } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { DateRangeValidationService } from 'src/app/shared/services/date-range-validation.service';
+import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
 import { DistributorEmoneyTableDetailsComponent } from '../distributor-emoney-table-details/distributor-emoney-table-details.component';
-import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
-import { DocumentDownloadService, DownloadRequest } from 'src/app/shared/services/document-download.service';
-import { saveAs } from 'file-saver';
-import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
-import { format, differenceInDays, isAfter, addDays } from 'date-fns';
-import { Subject, takeUntil } from 'rxjs';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -30,12 +31,10 @@ const ITEMS_PER_PAGE = 100;
   templateUrl: './emoney-all-request-list.component.html',
   styleUrls: ['./emoney-all-request-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
+  standalone: false,
 })
 export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
-  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(
-    0,
-    ITEMS_PER_PAGE
-  );
+  queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
   isLoading = false;
   predicate = 'id';
@@ -54,8 +53,10 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
   today: Date = new Date();
   maxToDate: Date = new Date();
   minToDate: Date = new Date();
+  maxFromDate: Date = new Date();
   emoneyStatus = EMONEY_STATUS;
   public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  getUserTypeLabel = getUserTypeLabel;
   reportDefinition: any = null;
   filterRangeInDays: number = 31;
   showDownloadConfirmModal: boolean = false;
@@ -70,8 +71,15 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
     private commonService: CommonService,
     private emoneyService: EmoneyService,
     public documentDownloadService: DocumentDownloadService,
-    private generateReportService: GenerateReportService
-  ) {}
+    private generateReportService: GenerateReportService,
+    private dateRangeValidationService: DateRangeValidationService
+  ) {
+    // Initialize date constraints
+    const constraints = this.dateRangeValidationService.getInitialConstraints();
+    this.maxToDate = constraints.maxToDate;
+    this.minToDate = constraints.minToDate;
+    this.maxFromDate = constraints.maxFromDate;
+  }
 
   ngOnInit(): void {
     this.getBankList();
@@ -96,48 +104,53 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           if (res?.responseCode === 'S100000') {
             const defs = Array.isArray(res?.data) ? res.data : [];
-            const def = defs.find(
-              (d: any) => d.reportCode === 'R-DISTRIBUTOR-ALL-E-MONEY'
-            );
+            const def = defs.find((d: any) => d.reportCode === 'R-DISTRIBUTOR-ALL-E-MONEY');
             if (def) {
               this.reportDefinition = def;
               if (def.filterRangeInDays) {
+                // Use filterRangeInDays value from backend
                 this.filterRangeInDays = def.filterRangeInDays;
               }
             }
           }
         },
-        error: (err: any) => {},
       });
   }
 
   validateAndRequestDownload() {
-    // Validate date range for download only
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      const from = new Date(this.queryModel.fromDate);
-      const to = new Date(this.queryModel.toDate);
-      const diffDays = differenceInDays(to, from);
-
-      if (diffDays > this.filterRangeInDays) {
-        this.alertService.showErrorMessage(
-          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
-        );
-        return;
-      }
-
-      this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(to, 'dd-MM-yyyy')}`;
-    } else if (this.queryModel.fromDate || this.queryModel.toDate) {
-      // If only one date is selected, show error
-      this.alertService.showErrorMessage(
-        'Please select both From Date and To Date for download request.'
-      );
-      return;
-    } else {
-      // Default to today if no date is selected
+    // If no dates are selected, allow download with today's date for both fromDate and toDate
+    if (!this.queryModel.fromDate || !this.queryModel.toDate) {
       const today = new Date();
-      this.downloadDateRangeText = format(today, 'dd-MM-yyyy');
+      this.downloadDateRangeText = `${format(today, 'dd-MM-yyyy')} to ${format(today, 'dd-MM-yyyy')}`;
+      this.showDownloadConfirmModal = true;
+      return;
     }
 
+    // Validate dates if they are selected
+    const validation = this.dateRangeValidationService.validateDateRangeForDownload(
+      this.queryModel.fromDate,
+      this.queryModel.toDate
+    );
+
+    if (!validation.isValid) {
+      if (validation.errorMessage) {
+        this.dateRangeValidationService.showValidationError(validation.errorMessage);
+      }
+      return;
+    }
+
+    const from = new Date(this.queryModel.fromDate);
+    const to = new Date(this.queryModel.toDate);
+    const diffDays = differenceInDays(to, from);
+
+    if (diffDays > this.filterRangeInDays) {
+      this.alertService.showErrorMessage(
+        `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
+      );
+      return;
+    }
+
+    this.downloadDateRangeText = `${format(from, 'dd-MM-yyyy')} to ${format(to, 'dd-MM-yyyy')}`;
     this.showDownloadConfirmModal = true;
   }
 
@@ -175,29 +188,22 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
       payload.toDate = format(today, 'yyyy-MM-dd');
     }
 
-    this.generateReportService.generateDynamicReport(payload)
+    this.generateReportService
+      .generateDynamicReport(payload)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
-      next: (res) => {
-        this.showDownloadConfirmModal = false;
-        if (res?.responseCode === 'S100000') {
-          this.alertService.showSuccessMessage(
-            res.responseMessage || 'Report generation requested successfully'
-          );
-        } else {
-          this.alertService.showErrorMessage(
-            res?.responseMessage || 'Failed to request report generation'
-          );
-        }
-      },
-      error: (err) => {
-        this.showDownloadConfirmModal = false;
-        console.error('Generate Report Error:', err);
-        this.alertService.showErrorMessage(
-          'Error requesting report generation'
-        );
-      },
-    });
+        next: (res) => {
+          this.showDownloadConfirmModal = false;
+          if (res?.responseCode === 'S100000') {
+            this.alertService.showSuccessMessage(res.responseMessage || 'Report generation requested successfully');
+          } else {
+            this.alertService.showErrorMessage(res?.responseMessage || 'Failed to request report generation');
+          }
+        },
+        error: () => {
+          this.showDownloadConfirmModal = false;
+        },
+      });
   }
 
   cancelDownload() {
@@ -215,22 +221,90 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
     }
 
     if (!value) {
+      const constraints = this.dateRangeValidationService.getInitialConstraints();
+      this.minToDate = constraints.minToDate;
       return;
     }
 
-    if (isAfter(value, new Date())) {
-      this.queryModel.toDate = new Date();
+    const result = this.dateRangeValidationService.handleFromDateSelection(value, this.queryModel.toDate);
+
+    if (!result.isValid) {
+      if (result.errorMessage) {
+        this.dateRangeValidationService.showValidationError(result.errorMessage);
+      }
+      if (result.shouldResetFromDate) {
+        this.queryModel.fromDate = null;
+      }
+      const constraints = this.dateRangeValidationService.getInitialConstraints();
+      this.minToDate = constraints.minToDate;
+      return;
     }
 
-    this.maxToDate = new Date();
-    this.minToDate = new Date(value);
+    if (result.shouldResetToDate) {
+      this.queryModel.toDate = null;
+    }
+
+    this.maxToDate = result.constraints.maxToDate;
+    this.minToDate = result.constraints.minToDate;
+    this.maxFromDate = result.constraints.maxFromDate;
+  }
+
+  /**
+   * Validate fromDate when it's selected
+   */
+  validateFromDate() {
+    if (this.queryModel.fromDate) {
+      const result = this.dateRangeValidationService.handleFromDateSelection(
+        this.queryModel.fromDate,
+        this.queryModel.toDate
+      );
+
+      if (!result.isValid) {
+        if (result.errorMessage) {
+          this.dateRangeValidationService.showValidationError(result.errorMessage);
+        }
+        if (result.shouldResetFromDate) {
+          this.queryModel.fromDate = null;
+        }
+        const constraints = this.dateRangeValidationService.getInitialConstraints();
+        this.minToDate = constraints.minToDate;
+      } else {
+        if (result.shouldResetToDate) {
+          this.queryModel.toDate = null;
+        }
+        this.maxToDate = result.constraints.maxToDate;
+        this.minToDate = result.constraints.minToDate;
+        this.maxFromDate = result.constraints.maxFromDate;
+      }
+    }
   }
 
   resetCalenders() {
     this.queryModel.fromDate = null;
     this.queryModel.toDate = null;
-    this.maxToDate = new Date();
-    this.minToDate = new Date();
+    const constraints = this.dateRangeValidationService.getInitialConstraints();
+    this.maxToDate = constraints.maxToDate;
+    this.minToDate = constraints.minToDate;
+    this.maxFromDate = constraints.maxFromDate;
+  }
+
+  /**
+   * Validate and adjust toDate when it's selected
+   */
+  validateToDate() {
+    const result = this.dateRangeValidationService.handleToDateSelection(
+      this.queryModel.fromDate,
+      this.queryModel.toDate
+    );
+
+    if (!result.isValid) {
+      if (result.errorMessage) {
+        this.dateRangeValidationService.showValidationError(result.errorMessage);
+      }
+      if (result.shouldResetToDate) {
+        this.queryModel.toDate = null;
+      }
+    }
   }
 
   setDays(dayCount: number) {
@@ -258,30 +332,46 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
       apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
     }
 
-    this.emoneyService.queryAll(apiQuery)
+    this.emoneyService
+      .queryAll(apiQuery)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage;
-        this.queryModel.pageSize = res.body.data.pageSize;
-        this.totalSize = res.body.data.totalItems;
-        this.requestList = [...res.body.data.data];
-        this.isLoading = false;
-      },
-      error: (err: any) => {
-        this.isLoading = false;
-      },
-    });
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.body.data.currentPage;
+          this.queryModel.pageSize = res.body.data.pageSize;
+          this.totalSize = res.body.data.totalItems;
+          this.requestList = [...res.body.data.data];
+          this.isLoading = false;
+        },
+        error: () => {
+          this.isLoading = false;
+        },
+      });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
     this.getList();
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
+  protected onFilter(op: OverlayPanel) {
+    // Validate date range if both dates are selected
+    if (this.queryModel.fromDate && this.queryModel.toDate) {
+      const validation = this.dateRangeValidationService.validateDateRangeForFilter(
+        this.queryModel.fromDate,
+        this.queryModel.toDate
+      );
+
+      if (!validation.isValid) {
+        if (validation.errorMessage) {
+          this.dateRangeValidationService.showValidationError(validation.errorMessage);
+        }
+        return;
+      }
+    }
+
     if (
       this.queryModel.bankName ||
       this.queryModel.userIdentity ||
@@ -296,7 +386,7 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected onReset(op: OverlayPanel, event: Event) {
+  protected onReset(op: OverlayPanel) {
     this.maxToDate = new Date();
     this.queryModel = new IEmoneyRequestFilter(0, ITEMS_PER_PAGE);
     this.getList();
@@ -325,23 +415,20 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
       documents: request.uploadedDocumentList.map((doc: any) => ({
         path: doc.path,
         type: doc.type,
-        fileName: doc.fileName
+        fileName: doc.fileName,
       })),
       referenceId: request.tnxRefNo,
-      entityName: 'documents'
+      entityName: 'documents',
     };
 
-    this.documentDownloadService.downloadDocuments(downloadRequest)
+    this.documentDownloadService
+      .downloadDocuments(downloadRequest)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
-      next: () => {
-        // Download completed successfully - service handles success messages
-      },
-      error: (error) => {
-        // Download failed - service handles error messages, but we can add additional logging
-        console.error('Document download failed:', error);
-      }
-    });
+        next: () => {
+          // Download completed successfully - service handles success messages
+        },
+      });
   }
 
   /**
@@ -397,21 +484,24 @@ export class EmoneyAllRequestListComponent implements OnInit, OnDestroy {
   }
 
   getBankList() {
-    this.emoneyService.bankList()
-    .pipe(takeUntil(this.unsubscribe$)).subscribe({
-      next: (res) => {
-        if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.bankList = res.body.data.map((bank: any) => ({
-            label: bank.bankName,
-            value: bank.bankName,
-          }));
-        } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load banks',
-            'ERROR'
-          );
-        }
-      },
-    });
+    this.emoneyService
+      .bankList()
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.bankList = res.body.data.map((bank: any) => ({
+              label: bank.bankName,
+              value: bank.bankName,
+            }));
+          } else {
+            this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
+          }
+        },
+      });
+  }
+
+  trackByIndex(index: number): number {
+    return index;
   }
 }

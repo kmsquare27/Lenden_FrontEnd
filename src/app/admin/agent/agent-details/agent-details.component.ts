@@ -10,10 +10,11 @@ import { AgentDetailsService } from './agent-details.service';
 import { AgentEditDialogComponent } from './agent-edit-dialog/agent-edit-dialog.component';
 
 @Component({
-  selector: 'app-agent-details',
-  templateUrl: './agent-details.component.html',
-  styleUrls: ['./agent-details.component.scss'],
-  providers: [DialogService],
+    selector: 'app-agent-details',
+    templateUrl: './agent-details.component.html',
+    styleUrls: ['./agent-details.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class AgentDetailsComponent {
   agent: any;

@@ -3,9 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 
 @Component({
-  selector: 'app-campaign-create',
-  templateUrl: './campaign-create.component.html',
-  styleUrls: ['./campaign-create.component.scss']
+    selector: 'app-campaign-create',
+    templateUrl: './campaign-create.component.html',
+    styleUrls: ['./campaign-create.component.scss'],
+    standalone: false
 })
 export class CampaignCreateComponent {
 

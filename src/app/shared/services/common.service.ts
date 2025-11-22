@@ -1,15 +1,15 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
+import { startOfDay, endOfDay, formatISO, format } from 'date-fns';
+import saveAs from 'file-saver';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Observable, Subject } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { QueryModel } from '../common/query.model';
-import { ResponseCodeEnum } from '../Entity/response.enum';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+
 import { AlertService } from './alert.service';
 import { FALLBACK_IMAGE_URL, IMAGE_BASE_URL } from '../common/common.constant';
-import * as saveAs from 'file-saver';
-import { startOfDay, endOfDay, formatISO } from 'date-fns';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { QueryModel } from '../common/query.model';
 
 @Injectable({
   providedIn: 'root',
@@ -61,13 +61,11 @@ export class CommonService {
   ) {}
 
   toQueryString(obj: any) {
-    let parts = [];
+    const parts = [];
     for (const property in obj) {
       const value = obj[property];
       if (value != null && value !== undefined) {
-        parts.push(
-          encodeURIComponent(property) + '=' + encodeURIComponent(value)
-        );
+        parts.push(encodeURIComponent(property) + '=' + encodeURIComponent(value));
       }
     }
 
@@ -75,7 +73,7 @@ export class CommonService {
   }
 
   toFormData(obj: any) {
-    let formData = new FormData();
+    const formData = new FormData();
     for (const property in obj) {
       const value = obj[property];
       if (value != null && value !== undefined) {
@@ -87,47 +85,37 @@ export class CommonService {
   }
 
   personalInfo(): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor(
-      'meta/personal-information'
-    );
+    const api = this.applicationConfigService.getEndpointFor('meta/personal-information');
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
   getDocuments(merchant_identity: any): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor(
-      `merchant/documents/${merchant_identity}`
-    );
+    const api = this.applicationConfigService.getEndpointFor(`merchant/documents/${merchant_identity}`);
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
   aggregatorList(): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor(
-      'payment/bill/aggregators'
-    );
+    const api = this.applicationConfigService.getEndpointFor('payment/bill/aggregators');
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
   fieldTypeList(): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor(
-      'payment/bill/field-type'
-    );
+    const api = this.applicationConfigService.getEndpointFor('payment/bill/field-type');
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
   getUTCDate(date: any): Date {
     const _date = new Date(date);
-    return new Date(
-      Date.UTC(_date.getFullYear(), _date.getMonth(), _date.getDate())
-    );
+    return new Date(Date.UTC(_date.getFullYear(), _date.getMonth(), _date.getDate()));
   }
 
-  getPaginationQuery(event: LazyLoadEvent, query: any = null): any {
+  getPaginationQuery(event: TableLazyLoadEvent, query: any = null): any {
     if (!query) {
       query = new QueryModel(0, 10);
     }
 
     query.pageSize = event?.rows || 10;
-    query.pageNumber = event?.first! > 0 ? event?.first! / query.pageSize : 0;
+    query.pageNumber = event?.first && event.first > 0 ? event.first / query.pageSize : 0;
     query.sortBy = event?.sortField || 'id';
     query.sortOrder = event?.sortOrder && event?.sortOrder < 0 ? 'asc' : 'desc';
     return query;
@@ -158,16 +146,13 @@ export class CommonService {
   }
 
   accountStatusList(): Observable<any> {
-    const api = this.applicationConfigService.getEndpointFor(
-      'customer/settings/customer/status'
-    );
+    const api = this.applicationConfigService.getEndpointFor('customer/settings/customer/status');
     return this.http.get<any>(`${api}`, { observe: 'response' });
   }
 
   getUserList(query: any): Observable<any> {
-    const api =
-      this.applicationConfigService.getEndpointFor(`user/kyc-list/all`);
-    let url = `${api}?${this.toQueryString(query)}`;
+    const api = this.applicationConfigService.getEndpointFor(`user/kyc-list/all`);
+    const url = `${api}?${this.toQueryString(query)}`;
     return this.http.get<any>(url);
   }
 
@@ -178,10 +163,7 @@ export class CommonService {
   formatDate(date: Date): string {
     if (!date) return '';
     const d = new Date(date);
-    const year = d.getFullYear();
-    const month = String(d.getMonth() + 1).padStart(2, '0');
-    const day = String(d.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
+    return format(d, 'yyyy-MM-dd');
   }
 
   /**
@@ -190,16 +172,10 @@ export class CommonService {
    * @param fallbackName - Fallback filename if none found in headers
    * @param mimeType - Optional MIME type override
    */
-  downloadFromResponse(
-    response: HttpResponse<Blob>,
-    fallbackName?: string,
-    mimeType?: string
-  ): void {
+  downloadFromResponse(response: HttpResponse<Blob>, fallbackName?: string, mimeType?: string): void {
     if (response.body) {
       const fileInfo = this.extractFileInfoFromResponse(response, fallbackName);
-      const blob = mimeType
-        ? new Blob([response.body], { type: mimeType })
-        : response.body;
+      const blob = mimeType ? new Blob([response.body], { type: mimeType }) : response.body;
       saveAs(blob, fileInfo.fileName);
     }
   }
@@ -219,11 +195,7 @@ export class CommonService {
    * @param fileName - The filename for the download
    * @param mimeType - The MIME type (default: 'text/plain')
    */
-  downloadFromText(
-    content: string,
-    fileName: string,
-    mimeType: string = 'text/plain'
-  ): void {
+  downloadFromText(content: string, fileName: string, mimeType: string = 'text/plain'): void {
     const blob = new Blob([content], { type: mimeType });
     saveAs(blob, fileName);
   }
@@ -271,9 +243,7 @@ export class CommonService {
     // Try to get filename from Content-Disposition header
     const contentDisposition = response.headers.get('Content-Disposition');
     if (contentDisposition) {
-      const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(
-        contentDisposition
-      );
+      const matches = /filename[^;=\n]*=((['"]).*?\2|[^;\n]*)/.exec(contentDisposition);
       if (matches && matches[1]) {
         fileName = matches[1].replace(/['"]/g, '');
       }
@@ -332,8 +302,8 @@ export class CommonService {
         default:
           return formatISO(formattedDate); // Returns full "2025-09-23T00:00:00.000Z"
       }
-    } catch (error) {
-      console.log('Error formatting date to ISO:', error);
+    } catch {
+      // console.log('Error formatting date to ISO:', error);
       return '';
     }
   }

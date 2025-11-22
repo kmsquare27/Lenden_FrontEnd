@@ -10,10 +10,11 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { AppConfigDetailsComponent } from '../app-config-details/app-config-details.component';
 
 @Component({
-  selector: 'app-app-config-list',
-  templateUrl: './app-config-list.component.html',
-  styleUrls: ['./app-config-list.component.scss'],
-  providers: [DialogService],
+    selector: 'app-app-config-list',
+    templateUrl: './app-config-list.component.html',
+    styleUrls: ['./app-config-list.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class AppConfigListComponent implements OnInit {
   @ViewChild('dt') dt!: Table;

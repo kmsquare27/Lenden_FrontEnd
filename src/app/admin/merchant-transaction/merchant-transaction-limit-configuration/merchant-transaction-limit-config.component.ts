@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { QueryModel } from 'src/app/shared/common/query.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -8,10 +8,11 @@ import { limitFilter } from './merchant-transaction-limit-config.model';
 import { MerchantTransactionLimitConfigService } from './merchant-transaction-limit-config.service';
 
 @Component({
-  selector: 'app-limit-config',
-  templateUrl: './merchant-transaction-limit-config.component.html',
-  styleUrls: ['./merchant-transaction-limit-config.component.scss'],
-  providers: [ConfirmationService],
+    selector: 'app-limit-config',
+    templateUrl: './merchant-transaction-limit-config.component.html',
+    styleUrls: ['./merchant-transaction-limit-config.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class MerchantTransactionLimitConfigComponent implements OnInit {
   queryModel: limitFilter = new limitFilter(0, 10);
@@ -46,7 +47,7 @@ export class MerchantTransactionLimitConfigComponent implements OnInit {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

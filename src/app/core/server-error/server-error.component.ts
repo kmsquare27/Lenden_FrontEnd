@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MenuService } from 'src/app/layout/app.menu.service';
+import { MenuService } from 'src/app/layout/menu/app.menu.service';
 
 @Component({
-  selector: 'app-server-error',
-  templateUrl: './server-error.component.html',
-  styleUrls: ['./server-error.component.scss']
+    selector: 'app-server-error',
+    templateUrl: './server-error.component.html',
+    styleUrls: ['./server-error.component.scss'],
+    standalone: false
 })
 export class ServerErrorComponent {
 

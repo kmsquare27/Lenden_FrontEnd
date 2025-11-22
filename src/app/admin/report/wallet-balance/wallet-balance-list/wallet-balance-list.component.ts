@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { QueryModel } from 'src/app/shared/common/query.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ReportService } from '../../report.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 export class IWalletBalanceFilter extends QueryModel {
   userIdentity?: any | null;
@@ -17,9 +17,10 @@ export class IWalletBalanceFilter extends QueryModel {
 }
 
 @Component({
-  selector: 'app-wallet-balance-list',
-  templateUrl: './wallet-balance-list.component.html',
-  styleUrls: ['./wallet-balance-list.component.scss']
+    selector: 'app-wallet-balance-list',
+    templateUrl: './wallet-balance-list.component.html',
+    styleUrls: ['./wallet-balance-list.component.scss'],
+    standalone: false
 })
 export class WalletBalanceListComponent {
   queryModel: IWalletBalanceFilter = new IWalletBalanceFilter(0, 10);
@@ -82,7 +83,7 @@ export class WalletBalanceListComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

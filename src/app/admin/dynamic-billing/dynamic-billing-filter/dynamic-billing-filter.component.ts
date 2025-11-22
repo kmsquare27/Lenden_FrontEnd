@@ -2,9 +2,10 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
-  selector: 'app-dynamic-billing-filter',
-  templateUrl: './dynamic-billing-filter.component.html',
-  styleUrls: ['./dynamic-billing-filter.component.scss']
+    selector: 'app-dynamic-billing-filter',
+    templateUrl: './dynamic-billing-filter.component.html',
+    styleUrls: ['./dynamic-billing-filter.component.scss'],
+    standalone: false
 })
 export class DynamicBillingFilterComponent {
   @Output() filterEvent = new EventEmitter<any>();

@@ -10,7 +10,6 @@ import {
 import {ConfirmationService} from "primeng/api";
 import {TempRequestService} from "../../../core/services/temp-request.service";
 import {UIComponentModule} from "../../../uicomponent/uicomponent.module";
-import {DynamicDialogModule} from "primeng/dynamicdialog";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {SharedModule} from "../../../shared/shared.module";
 
@@ -26,7 +25,6 @@ import {SharedModule} from "../../../shared/shared.module";
     CommonModule,
     BanglaQrCustomerRoutingModule,
     UIComponentModule,
-    DynamicDialogModule,
     ReactiveFormsModule,
     FormsModule,
     SharedModule,

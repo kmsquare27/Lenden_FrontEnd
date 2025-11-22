@@ -7,9 +7,10 @@ import { TermsConditionService } from '../terms-condition.service';
 import { Editor, Toolbar } from 'ngx-editor';
 
 @Component({
-  selector: 'app-terms-condition-form',
-  templateUrl: './terms-condition-form.component.html',
-  styleUrls: ['./terms-condition-form.component.scss']
+    selector: 'app-terms-condition-form',
+    templateUrl: './terms-condition-form.component.html',
+    styleUrls: ['./terms-condition-form.component.scss'],
+    standalone: false
 })
 export class TermsConditionFormComponent {
   termsConditionForm: FormGroup | any;

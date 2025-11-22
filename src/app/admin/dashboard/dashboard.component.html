@@ -32,44 +32,111 @@
   </div>
 </div>
 
-<div class="flex justify-between items-center">
-  <h1 class="text-2xl text-black text-left">Detailed Summary</h1>
-  <div class="flex items-center">
-    <button (click)="setUnit(null)" class="unit-btn" [class.active]="selectedUnit === null">Raw</button>
-    <button (click)="setUnit('K')" class="unit-btn" [class.active]="selectedUnit === 'K'">Thousand</button>
-    <button (click)="setUnit('L')" class="unit-btn" [class.active]="selectedUnit === 'L'">Lakh</button>
-    <button (click)="setUnit('M')" class="unit-btn" [class.active]="selectedUnit === 'M'">Million</button>
+<div class="flex justify-between items-center mb-6">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-900">Detailed Summary</h1>
+    <p class="text-sm text-gray-500 mt-1">Track your balance across different user types</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <p-button
+      label="Default"
+      size="small"
+      [variant]="selectedUnit === null ? undefined : 'outlined'"
+      [severity]="selectedUnit === null ? 'primary' : 'secondary'"
+      (click)="setUnit(null)"
+    />
+    <p-button
+      label="Thousand"
+      size="small"
+      [variant]="selectedUnit === 'K' ? undefined : 'outlined'"
+      [severity]="selectedUnit === 'K' ? 'primary' : 'secondary'"
+      (click)="setUnit('K')"
+    />
+    <p-button
+      label="Lakh"
+      size="small"
+      [variant]="selectedUnit === 'L' ? undefined : 'outlined'"
+      [severity]="selectedUnit === 'L' ? 'primary' : 'secondary'"
+      (click)="setUnit('L')"
+    />
+    <p-button
+      label="Million"
+      size="small"
+      [variant]="selectedUnit === 'M' ? undefined : 'outlined'"
+      [severity]="selectedUnit === 'M' ? 'primary' : 'secondary'"
+      (click)="setUnit('M')"
+    />
   </div>
 </div>
 
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+  <div
+    *ngFor="let item of combinedUserTypeData"
+    class="group relative bg-gradient-to-br from-white to-gray-50 px-6 py-5 rounded-xl shadow-lg hover:shadow-2xl border border-gray-100 hover:border-gray-200 transition-all duration-300 ease-out transform hover:-translate-y-1"
+  >
+    <!-- Background gradient accent -->
+    <div
+      class="absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-5 rounded-xl pointer-events-none transition-opacity duration-300"
+      [ngClass]="
+        item?.balanceType === 'Agent'
+          ? 'from-blue-500'
+          : item?.balanceType === 'Merchant'
+            ? 'from-green-500'
+            : 'from-purple-500'
+      "
+    ></div>
 
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-3">
-  <div *ngFor="let item of combinedUserTypeData" class="bg-white px-6 py-4 rounded-lg shadow-md border-l-4"
-    [ngClass]="getBorderClass(item?.balanceType)">
-    <div class="flex flex-row items-center justify-between">
-      <!-- Icon -->
-      <div class="flex-shrink-0">
-        <img [src]="getIconPath(item?.balanceType)" width="48" height="48" alt="{{item?.balanceType}}" />
+    <div class="relative z-10">
+      <div class="flex flex-row items-center justify-between mb-4">
+        <!-- Icon -->
+        <div class="flex-shrink-0 p-3 bg-gray-100 group-hover:bg-gray-200 rounded-lg transition-colors duration-300">
+          <img
+            [src]="getIconPath(item?.balanceType)"
+            width="48"
+            height="48"
+            alt="{{ item?.balanceType }}"
+            class="opacity-90"
+          />
+        </div>
+        <!-- Stats -->
+        <div class="flex flex-col items-end space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-gray-600 text-[13px]">Total {{ item?.userType }}s:</span>
+            <span class="font-bold text-gray-900 text-[14px] bg-gray-100 px-2 py-1 rounded">{{
+              numberFormat(item?.totalUsers)
+            }}</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-gray-600 text-[13px]">Active:</span>
+            <span class="font-bold text-green-600 text-[14px]">{{ numberFormat(item?.activeUsers) }}</span>
+            <span class="text-green-400 text-xs">[{{ item?.activeUsersPercentage }}]</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-gray-600 text-[13px]">Inactive:</span>
+            <span class="font-bold text-red-600 text-[14px]">{{ numberFormat(item?.inactiveUsers) }}</span>
+            <span class="text-red-400 text-xs">[{{ item?.inactiveUsersPercentage }}]</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="font-medium text-gray-600 text-[13px]">Newly Joined:</span>
+            <span class="font-bold text-blue-600 text-[14px]">{{ numberFormat(item?.newlyJoined) }}</span>
+            <span class="text-blue-400 text-xs">[{{ item?.newlyJoinedPercentage }}]</span>
+          </div>
+        </div>
       </div>
-      <!-- Stats -->
-      <div class="flex flex-col items-end">
-        <div><span class="font-medium text-gray-500 text-[13px]">Total {{item?.userType}}s:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item?.totalUsers)}}</span></div>
-        <div><span class="font-medium text-gray-500 text-[13px]">Active:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item?.activeUsers)}}</span> <span
-            class="text-gray-400 text-xs ml-1">[{{item?.activeUsersPercentage}}]</span></div>
-        <div><span class="font-medium text-gray-500 text-[13px]">Inactive:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item?.inactiveUsers)}}</span> <span
-            class="text-gray-400 text-xs ml-1">[{{item?.inactiveUsersPercentage}}]</span></div>
-        <div><span class="font-medium text-gray-500 text-[13px]">Newly Joined:</span> <span
-            class="font-bold text-black text-[14px] ml-2">{{numberFormat(item?.newlyJoined)}}</span> <span
-            class="text-gray-400 text-xs ml-1">[{{item?.newlyJoinedPercentage}}]</span></div>
+
+      <!-- Divider -->
+      <div class="h-px bg-gradient-to-r from-transparent via-gray-200 to-transparent my-4"></div>
+
+      <!-- Balance and Label -->
+      <div class="space-y-2">
+        <div class="flex items-baseline gap-2">
+          <i class="fa-solid fa-bangladeshi-taka-sign text-2xl"></i>
+          <div class="text-3xl font-bold bg-gradient-to-r from-gray-900 to-gray-700 bg-clip-text text-transparent">
+            {{ formatBalance(item?.balance) }}
+          </div>
+        </div>
+        <div class="text-sm font-semibold text-gray-500 uppercase tracking-wide">{{ item?.balanceType }}</div>
       </div>
-    </div>
-    <!-- Balance and Label -->
-    <div class="mt-4">
-      <div class="text-2xl font-bold text-black">৳ {{formatBalance(item?.balance)}}</div>
-      <div class="text-lg text-gray-500">{{item?.balanceType}}</div>
     </div>
   </div>
-</div>  
+</div>

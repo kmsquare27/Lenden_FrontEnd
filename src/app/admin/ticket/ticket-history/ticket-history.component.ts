@@ -1,11 +1,10 @@
 // import { Component } from '@angular/core';
 // import { QueryModel } from '../../../shared/common/query.model';
-// import { LazyLoadEvent } from 'primeng/api';
 // import { OverlayPanel } from 'primeng/overlaypanel';
 // import { AlertService } from 'src/app/shared/services/alert.service';
 // import { CommonService } from 'src/app/shared/services/common.service';
 // import { TicketService } from '../ticket.service';
-// import * as saveAs from 'file-saver';
+// import saveAs from 'file-saver';
 // import { ActivatedRoute } from '@angular/router';
 // import { ITicketFilter} from '../ticket.model';
 
@@ -54,7 +53,7 @@
 //     })
 //   }
   
-//   loadData(event: LazyLoadEvent) {
+//   loadData(event: TableLazyLoadEvent) {
 //     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
 //     this.fetchDetails(this.eventDetailsCode);
 //   }

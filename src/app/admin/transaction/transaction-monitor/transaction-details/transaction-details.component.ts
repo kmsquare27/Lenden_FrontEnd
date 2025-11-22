@@ -7,9 +7,10 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
 
 
 @Component({
-  selector: 'app-transaction-details',
-  templateUrl: './transaction-details.component.html',
-  styleUrls: ['./transaction-details.component.scss'],
+    selector: 'app-transaction-details',
+    templateUrl: './transaction-details.component.html',
+    styleUrls: ['./transaction-details.component.scss'],
+    standalone: false
 })
 export class TransactionDetailsComponent implements OnInit {
   transactionDetails: ITransaction | any;

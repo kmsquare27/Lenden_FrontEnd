@@ -20,9 +20,10 @@ import { IMerchantGroupFilter } from 'src/app/admin/merchant-group/merchant-grou
 // import { Validators } from 'ngx-editor';
 
 @Component({
-  selector: 'app-merchant-registered-form',
-  templateUrl: './merchant-registered-form.component.html',
-  styleUrls: ['./merchant-registered-form.component.scss'],
+    selector: 'app-merchant-registered-form',
+    templateUrl: './merchant-registered-form.component.html',
+    styleUrls: ['./merchant-registered-form.component.scss'],
+    standalone: false
 })
 export class MerchantRegisteredFormComponent implements OnInit {
   userIdentity: string | any;

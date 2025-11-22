@@ -8,13 +8,13 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { EmoneyRequestPendingListComponent } from './emoney-request-pending-list/emoney-request-pending-list.component';
 import { EmoneyRequestAllListComponent } from './emoney-request-all-list/emoney-request-all-list.component';
 import { EmoneyFormComponent } from './emoney-form/emoney-form.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { FileUploadModule } from 'primeng/fileupload';
 import { EmoneyUploadedDocumentDetailsComponent } from './emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { DialogModule } from 'primeng/dialog';
 import { ConfirmationService } from 'primeng/api';
-import { DialogService, DynamicDialogModule } from 'primeng/dynamicdialog';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { DialogService } from 'primeng/dynamicdialog';
+import { TextareaModule } from 'primeng/textarea';
 
 @NgModule({
   declarations: [
@@ -26,6 +26,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
   ],
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
     SharedModule,
@@ -33,8 +34,7 @@ import { InputTextareaModule } from 'primeng/inputtextarea';
     EmoneyRoutingModule,
     FileUploadModule,
     DialogModule,
-    DynamicDialogModule,
-    InputTextareaModule,
+    TextareaModule,
   ],
   providers: [ConfirmationService, DialogService],
 })

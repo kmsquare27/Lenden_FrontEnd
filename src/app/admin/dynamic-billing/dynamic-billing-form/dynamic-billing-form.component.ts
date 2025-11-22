@@ -43,9 +43,10 @@ type DynamicBillingFormDefaults = Pick<NewDynamicBilling, 'id'>;
 export type DynamicBillingFormGroup = FormGroup<DynamicBillingFormGroupContent>;
 
 @Component({
-  selector: 'app-dynamic-billing-form',
-  templateUrl: './dynamic-billing-form.component.html',
-  styleUrls: ['./dynamic-billing-form.component.scss']
+    selector: 'app-dynamic-billing-form',
+    templateUrl: './dynamic-billing-form.component.html',
+    styleUrls: ['./dynamic-billing-form.component.scss'],
+    standalone: false
 })
 export class DynamicBillingFormComponent {
   dynamicBillingForm: FormGroup | null = null;

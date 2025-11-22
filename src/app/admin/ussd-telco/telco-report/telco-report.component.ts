@@ -6,17 +6,18 @@ import {AlertService} from "../../../shared/services/alert.service";
 import {
   DynamicDetailsPopupComponent
 } from "../../transaction/transaction-monitor/transaction-details-popup/transaction-details-popup.component";
-import {LazyLoadEvent} from "primeng/api";
-import * as saveAs from "file-saver";
+import { TableLazyLoadEvent } from 'primeng/table';
+import saveAs from "file-saver";
 import {TelcoReport, TelcoReportFilter} from "../ussd-telco.moodel";
 import {UssdTelcoService} from "../ussd-telco.service";
 
 
 @Component({
-  selector: 'app-telco-report',
-  templateUrl: './telco-report.component.html',
-  styleUrls: ['./telco-report.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-telco-report',
+    templateUrl: './telco-report.component.html',
+    styleUrls: ['./telco-report.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class TelcoReportComponent{
   ref: DynamicDialogRef | undefined;
@@ -96,7 +97,7 @@ export class TelcoReportComponent{
 
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.getTransactionHistory();
   }
 

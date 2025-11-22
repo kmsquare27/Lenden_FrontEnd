@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ICustomerFilter } from '../../customer/customer.model';
 import { ActivatedRoute } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent, MessageService, PrimeNGConfig } from 'primeng/api';
+import { ConfirmationService, MessageService  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -13,9 +13,10 @@ import { CustomerCareManagmentService } from '../customer-care-managment.service
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 
 @Component({
-  selector: 'app-transaction-rollback',
-  templateUrl: './transaction-rollback.component.html',
-  styleUrls: ['./transaction-rollback.component.scss'],
+    selector: 'app-transaction-rollback',
+    templateUrl: './transaction-rollback.component.html',
+    styleUrls: ['./transaction-rollback.component.scss'],
+    standalone: false
 })
 export class TransactionRollbackComponent implements OnInit {
 
@@ -47,11 +48,10 @@ export class TransactionRollbackComponent implements OnInit {
     protected disputeService: CustomerCareManagmentService,
     protected customerService: CustomerService,
     protected confirmationService: ConfirmationService,
-    private primengConfig: PrimeNGConfig,
   ) {}
 
   ngOnInit() {
-    this.primengConfig.ripple = true;
+    // Ripple is now configured globally in providePrimeNG()
 
   }
 
@@ -84,7 +84,7 @@ export class TransactionRollbackComponent implements OnInit {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getTransactionHistory();
   }

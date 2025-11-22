@@ -11,9 +11,10 @@ import { catchError, forkJoin, of } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 @Component({
-  selector: 'app-debit-card-operations-request-history-edit',
-  templateUrl: './debit-card-operations-request-history-edit.component.html',
-  styleUrls: ['./debit-card-operations-request-history-edit.component.css'],
+    selector: 'app-debit-card-operations-request-history-edit',
+    templateUrl: './debit-card-operations-request-history-edit.component.html',
+    styleUrls: ['./debit-card-operations-request-history-edit.component.css'],
+    standalone: false
 })
 export class DebitCardOperationsRequestHistoryEditComponent implements OnInit {
   cardRequistionDetailsInfo: any = null;

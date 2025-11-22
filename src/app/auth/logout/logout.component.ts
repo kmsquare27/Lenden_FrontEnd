@@ -6,9 +6,10 @@ import { AccountService } from '../account.service';
 import { AuthService } from '../auth.service';
 
 @Component({
-  selector: 'app-logout',
-  template: '<div></div>',
-  styleUrls: []
+    selector: 'app-logout',
+    template: '<div></div>',
+    styleUrls: [],
+    standalone: false
 })
 export class LogoutComponent implements OnInit {
 

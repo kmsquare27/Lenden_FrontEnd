@@ -10,9 +10,10 @@ import { catchError, switchMap, tap } from 'rxjs/operators';
 import { EMPTY } from 'rxjs';
 
 @Component({
-  selector: 'app-topup-offer-form',
-  templateUrl: './topup-offer-form.component.html',
-  styleUrls: ['./topup-offer-form.component.scss'],
+    selector: 'app-topup-offer-form',
+    templateUrl: './topup-offer-form.component.html',
+    styleUrls: ['./topup-offer-form.component.scss'],
+    standalone: false
 })
 export class TopupOfferFormComponent {
   queryModel: ITopupOfferFilter = new ITopupOfferFilter(0, 10);

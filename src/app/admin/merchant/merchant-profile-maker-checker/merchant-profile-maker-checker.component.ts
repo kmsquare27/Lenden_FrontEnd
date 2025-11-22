@@ -3,7 +3,7 @@ import { QueryModel } from 'src/app/shared/common/query.model';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ProfileMakerCheckerService } from './profile-maker-checker.service';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
@@ -14,10 +14,11 @@ export class BankPendingRequestFilter extends QueryModel {
 }
 
 @Component({
-  selector: 'app-merchant-profile-maker-checker',
-  templateUrl: './merchant-profile-maker-checker.component.html',
-  styleUrls: ['./merchant-profile-maker-checker.component.scss'],
-  providers: [DialogService],
+    selector: 'app-merchant-profile-maker-checker',
+    templateUrl: './merchant-profile-maker-checker.component.html',
+    styleUrls: ['./merchant-profile-maker-checker.component.scss'],
+    providers: [DialogService],
+    standalone: false
 })
 export class MerchantProfileMakerCheckerComponent {
   totalSize = 0;
@@ -75,7 +76,7 @@ export class MerchantProfileMakerCheckerComponent {
     }));
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

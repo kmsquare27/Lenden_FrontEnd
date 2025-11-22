@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { ReportService } from '../../report.service';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { QueryModel } from 'src/app/shared/common/query.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 
 export class ICustomerReportFilter extends QueryModel {
   formDate?: any | null;
@@ -21,9 +21,10 @@ export class ICustomerReportFilter extends QueryModel {
 }
 
 @Component({
-  selector: 'app-report-list',
-  templateUrl: './customer-report-list.component.html',
-  styleUrls: ['./customer-report-list.component.scss']
+    selector: 'app-report-list',
+    templateUrl: './customer-report-list.component.html',
+    styleUrls: ['./customer-report-list.component.scss'],
+    standalone: false
 })
 export class CustomerReportListComponent {
   queryModel: ICustomerReportFilter = new ICustomerReportFilter(0, 10);
@@ -84,7 +85,7 @@ export class CustomerReportListComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

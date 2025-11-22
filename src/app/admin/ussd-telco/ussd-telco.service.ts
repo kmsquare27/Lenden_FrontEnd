@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import {TransactionFilter} from "../transaction/transaction-monitor/transaction-monitor.models";
-import {HttpClient} from "@angular/common/http";
+import { HttpClient } from "@angular/common/http";
 import * as http from "http";
 import {CommonService} from "../../shared/services/common.service";
 import {TelcoReportFilter} from "./ussd-telco.moodel";

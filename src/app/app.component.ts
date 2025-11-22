@@ -6,12 +6,12 @@ import {
   ViewChild,
 } from '@angular/core';
 import lottie from 'lottie-web';
-import { PrimeNGConfig } from 'primeng/api';
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.scss'],
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    styleUrls: ['./app.component.scss'],
+    standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit {
   title = 'lenden-admin-mfs';
@@ -19,10 +19,11 @@ export class AppComponent implements OnInit, AfterViewInit {
   @ViewChild('lottieContainer', { static: false }) lottieContainer!: ElementRef;
   private lottieAnimation: any = null;
 
-  constructor(private primengConfig: PrimeNGConfig) {}
+  constructor() {}
 
   ngOnInit(): void {
-    this.primengConfig.ripple = true;
+    // Custom Aura theme preset (#44355B primary) is applied via providePrimeNG in app.module.ts
+    console.log('Application initialized with custom Aura theme preset');
   }
 
   ngAfterViewInit(): void {

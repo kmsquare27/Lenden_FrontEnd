@@ -5,15 +5,15 @@ import {
 } from '../debit-card-operations-card-charge-fee-history.model';
 import { DebitCardOpeartionsService } from '../../debit-card-opeartions.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { LazyLoadEvent } from 'primeng/api';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-debit-card-operations-card-charge-history-list',
-  templateUrl:
-    './debit-card-operations-card-charge-history-list.component.html',
-  styleUrls: ['./debit-card-operations-card-charge-history-list.component.css'],
+    selector: 'app-debit-card-operations-card-charge-history-list',
+    templateUrl: './debit-card-operations-card-charge-history-list.component.html',
+    styleUrls: ['./debit-card-operations-card-charge-history-list.component.css'],
+    standalone: false
 })
 export class DebitCardOperationsCardChargeHistoryListComponent
   implements OnInit
@@ -54,7 +54,7 @@ export class DebitCardOperationsCardChargeHistoryListComponent
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

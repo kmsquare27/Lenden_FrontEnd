@@ -1,19 +1,16 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { UserManagementComponent } from './user-management.component';
-import { UserRoutingModule } from './user-routing.module';
-import { UserFormComponent } from './user-form/user-form.component';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { UserDetailsComponent } from './user-details/user-details.component';
-import { UserRoleFormComponent } from './user-role-form/user-role-form.component';
-import { ConfirmationService } from 'primeng/api';
+import { ConfirmationDialogService } from 'src/app/shared/services/confirmation-dialog.service';
 import { SharedModule } from 'src/app/shared/shared.module';
+
 import { DevicelistComponent } from './devicelist/devicelist.component';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { FileUploadModule } from 'primeng/fileupload';
+import { UserDetailsComponent } from './user-details/user-details.component';
+import { UserFormComponent } from './user-form/user-form.component';
+import { UserManagementComponent } from './user-management.component';
+import { UserRoleFormComponent } from './user-role-form/user-role-form.component';
+import { UserRoutingModule } from './user-routing.module';
 import { CustomerActivityLogComponent } from '../customer/customer-activity-log/customer-activity-log.component';
-import { DialogModule } from 'primeng/dialog';
 
 @NgModule({
   declarations: [
@@ -22,19 +19,9 @@ import { DialogModule } from 'primeng/dialog';
     UserDetailsComponent,
     UserRoleFormComponent,
     DevicelistComponent,
-    CustomerActivityLogComponent
+    CustomerActivityLogComponent,
   ],
-  imports: [
-    CommonModule,
-    UserRoutingModule,
-    UIComponentModule,
-    ReactiveFormsModule,
-    FormsModule,
-    SharedModule,
-    InputTextareaModule,
-    FileUploadModule,
-    DialogModule,
-  ],
-  providers: [ConfirmationService],
+  imports: [CommonModule, UserRoutingModule, ReactiveFormsModule, FormsModule, SharedModule],
+  providers: [ConfirmationDialogService],
 })
 export class UserModule {}

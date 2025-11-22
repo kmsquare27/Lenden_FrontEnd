@@ -8,9 +8,10 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-app-config-form',
-  templateUrl: './app-config-form.component.html',
-  styleUrls: ['./app-config-form.component.scss'],
+    selector: 'app-app-config-form',
+    templateUrl: './app-config-form.component.html',
+    styleUrls: ['./app-config-form.component.scss'],
+    standalone: false
 })
 export class AppConfigFormComponent implements OnInit {
   appConfigForm!: FormGroup;

@@ -14,7 +14,6 @@ export interface KycStatusDetail {
   status: KycStatus;
 }
 
-
 export interface DsrListConfig {
   showStatusFilter: boolean;
   defaultStatus?: KycStatus;
@@ -41,11 +40,11 @@ export const DSR_LIST_CONFIGS: { [key: string]: DsrListConfig } = {
     defaultStatus: KycStatus.KYC_SUBMITTED,
     title: 'Pending DSOs',
   },
-  // approved: {
-  //   showStatusFilter: false,
-  //   defaultStatus: KycStatus.KYC_APPROVED,
-  //   title: 'Approved DSRs',
-  // },
+  approved: {
+    showStatusFilter: false,
+    defaultStatus: KycStatus.KYC_APPROVED,
+    title: 'Approved DSRs',
+  },
 };
 
 export const KYC_STATUS_MAP: Record<KycStatus, KycStatusDetail> = {

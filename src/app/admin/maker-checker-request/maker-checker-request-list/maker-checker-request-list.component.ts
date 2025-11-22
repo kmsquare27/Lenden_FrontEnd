@@ -1,234 +1,323 @@
-import { DatePipe } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
-import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ConfirmationService } from 'primeng/api';
+import { DynamicDialogRef } from 'primeng/dynamicdialog';
+import { Subject, takeUntil } from 'rxjs';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterApplyEvent,
+  AdvancedFilterField,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { DataTableConfig, DataTableEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import {
-  IMakerCheckerRequest,
-  IMakerCheckerRequestFilter,
-} from '../maker-checker-request';
+import { DynamicDialogService } from 'src/app/shared/services/dynamic-dialog.service';
+
+import { IMakerCheckerRequest, IMakerCheckerRequestFilter } from '../maker-checker-request';
 import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
-import { RemarksDetailsComponent } from '../remarks-details/remarks-details.component';
-import { FormControl } from '@angular/forms';
-import { debounceTime, filter, takeUntil, map } from 'rxjs';
 
 @Component({
   selector: 'app-maker-checker-request-list',
   templateUrl: './maker-checker-request-list.component.html',
   styleUrls: ['./maker-checker-request-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+
+  standalone: false,
 })
 export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
-  queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(
-    0,
-    10
-  );
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
 
-  searchedText = new FormControl('');
-  requestList: IMakerCheckerRequest[] | any[] = [];
-  isLoading = false;
+  tableConfig!: DataTableConfig;
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
 
-  predicate = 'id';
-  ascending = true;
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'maker-checker-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'featureCode',
+          header: 'Feature Name',
+          minWidth: '150px',
+          filterable: false,
+          copyable: true,
+        },
+        {
+          field: 'createdBy',
+          header: 'Created By (Username)',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'createdByName',
+          header: 'Created By (Full Name)',
+          minWidth: '180px',
+          filterable: false,
+        },
+        {
+          field: 'remarks',
+          header: 'Remarks',
+          minWidth: '220px',
+          dataType: 'long-text',
+          remarksThreshold: 15,
+          remarksShowEllipsis: true,
+          remarksButtonLabel: '',
+          remarksPopoverTitle: 'Remarks',
+          remarksButtonConfig: { severity: 'secondary', link: true },
+          filterable: false,
+        },
+        {
+          field: 'createdDate',
+          header: 'Created At',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+      ],
+      features: {
+        filter: true,
+        rowHover: true,
+        frozenActionColumn: true,
+        alignFrozenActionColumn: 'right',
+      },
+      actions: [
+        {
+          id: 'approve',
+          label: 'Approve',
+          icon: 'pi pi-check',
+          severity: 'success',
+          variant: 'text',
+          showLabel: false,
+        },
+        {
+          id: 'reject',
+          label: 'Reject',
+          icon: 'pi pi-times',
+          severity: 'danger',
+          variant: 'text',
+          showLabel: false,
+        },
+        {
+          id: 'details',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'info',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No maker checker requests found.',
+      card: {
+        enabled: true,
+        title: 'Maker Checker Requests',
+      },
+    };
+  }
 
-  itemsPerPage = ITEMS_PER_PAGE;
-  totalItems = 0;
-  // page = 1;
+  queryModel: IMakerCheckerRequestFilter = new IMakerCheckerRequestFilter(0, 10);
+  requestList: IMakerCheckerRequest[] = [];
   totalSize = 0;
+  loading = false;
+  ref?: DynamicDialogRef;
 
-  status = [
-    { name: 'Active', value: 'true' },
-    { name: 'Inactive', value: 'false' },
-  ];
-  ref: DynamicDialogRef | any;
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
-    public router: Router,
-    public dialogService: DialogService,
+    private dialogService: DynamicDialogService,
     private alertService: AlertService,
     private commonService: CommonService,
     private confirmationService: ConfirmationService,
-    private tempRequestService: TempRequestService,
-    private datePipe: DatePipe
+    private tempRequestService: TempRequestService
   ) {}
 
   ngOnInit(): void {
-    this.initGlobalSearch();
-  }
-
-  initGlobalSearch() {
-    this.searchedText.valueChanges
-    .pipe(
-      debounceTime(500),
-      map((text: any) => (text ? String(text).toLowerCase().trim() : '')),
-      filter((text: any) => text.length === 0 || text.length >= 5),
-      takeUntil(this.commonService.unsubscribe$)
-    )
-    .subscribe((text) => {
-      this.queryModel.searchText = text ?? '';
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.getList();
-    });
-  }
-
-  setMinMaxDate() {
-    this.maxFromDate = new Date(this.queryModel.toDate);
-    this.minToDate = new Date(this.queryModel.fromDate);
-    this.minFromDate = new Date(this.queryModel.fromDate);
-  }
-
-  protected getList() {
-    this.tempRequestService.query(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.data.currentPage;
-        this.queryModel.pageSize = res.data.pageSize;
-        this.totalSize = res.data.totalItems;
-        this.requestList = [...res.data.data];
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(err);
-      },
-    });
-  }
-
-  protected loadData(event: LazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+    this.initializeTableConfig();
     this.getList();
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
+  getList(): void {
+    this.loading = true;
+    this.tempRequestService
+      .query(this.queryModel)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.requestList = (res.data.data ?? []).map((item: any, index: number) => ({
+            ...item,
+            rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+          }));
+          this.loading = false;
+        },
+        error: (err: any) => {
+          // this.alertService.showErrorMessage(err);
+          this.loading = false;
+        },
+      });
+  }
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
-    }
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.getList();
+        break;
+      }
 
-    if (
-      this.queryModel.featureCode ||
-      this.queryModel.createdBy ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.getList();
-      op.hide();
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'action':
+        if (event.action) {
+          this.handleRowAction(event.action, event.data);
+        }
+        break;
+
+      case 'rowClick':
+        this.showDetails(event.data);
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          if (event.filterKey === 'featureCode') this.queryModel.featureCode = null;
+          if (event.filterKey === 'createdBy') this.queryModel.createdBy = null;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = null;
+            this.queryModel.toDate = null;
+          }
+          this.advancedFilter?.removeFilter(event.filterKey);
+          this.queryModel.pageNumber = 0;
+          this.getList();
+        }
+        break;
+
+      case 'clearFilters':
+        this.queryModel = new IMakerCheckerRequestFilter(0, 10);
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getList() will be called automatically by lazy load event from table.clear()
+        break;
     }
   }
 
-  protected onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
+  toggleAdvancedFilter(event: any): void {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        { key: 'featureCode', label: 'Feature Name', type: 'text', placeholder: 'Feature Name' },
+        { key: 'createdBy', label: 'Created By', type: 'text', placeholder: 'Created By' },
+        {
+          key: 'dateRange',
+          label: 'Date Range',
+          type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+          dateFormat: 'YYYY-MM-DD',
+        },
+      ];
+
+      this.initialFilterValues = {
+        featureCode: this.queryModel.featureCode || null,
+        createdBy: this.queryModel.createdBy || null,
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
+        toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null,
+      };
+    }
+
+    this.advancedFilter?.toggle(event);
+  }
+
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+    const f = event.filters;
+    this.queryModel.featureCode = f['featureCode'] ?? null;
+    this.queryModel.createdBy = f['createdBy'] ?? null;
+    this.queryModel.fromDate = f['fromDate'] ?? null;
+    this.queryModel.toDate = f['toDate'] ?? null;
+    this.queryModel.pageNumber = 0;
+    this.getList();
+  }
+
+  onAdvancedFilterReset(): void {
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
-    op.hide();
   }
 
-  showDetails(details: any) {
-    let parseObj = JSON.parse(details.displayData);
-    if (parseObj?.startDate) {
-      parseObj.startDate = this.convertTo12HourFormat(parseObj.startDate);
-    }
-    if (parseObj?.endDate) {
-      parseObj.endDate = this.convertTo12HourFormat(parseObj.endDate);
-    }
-    details.displayData = JSON.stringify(parseObj);
-    let data = details;
+  // showRemarksDialog(remarks: string): void {
+  //   this.ref = this.dialogService.open(RemarksDetailsComponent, {
+  //     data: { remarks },
+  //     header: 'Remarks',
+  //     width: '50%',
+  //     contentStyle: { overflow: 'auto' },
+  //     baseZIndex: 10000,
+  //     maximizable: true,
+  //   });
+  // }
 
-    const isMobile = window.innerWidth <= 768; // Common mobile breakpoint
+  handleRowAction(actionId: string, rowData: any): void {
+    if (actionId === 'approve' || actionId === 'reject') {
+      this.confirmationService.confirm({
+        message: `Are you sure that you want to ${actionId === 'approve' ? 'Approve' : 'Reject'}?`,
+        header: 'Update Status',
+        icon: 'pi pi-exclamation-triangle',
+        accept: () => {
+          this.tempRequestService.checkRequest(rowData.id, actionId === 'approve' ? 1 : 0).subscribe({
+            next: (res) => {
+              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+              this.getList();
+            },
+            error: (err) => {
+              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+            },
+          });
+        },
+        reject: () => {
+          this.alertService.showWarningMessage();
+        },
+      });
+    } else if (actionId === 'details') {
+      this.showDetails(rowData);
+    }
+    // else if (actionId === 'remarks') {
+    //   this.showRemarksDialog(rowData.remarks);
+    // }
+  }
 
+  showDetails(details: any): void {
+    const isMobile = window.innerWidth <= 768;
     this.ref = this.dialogService.open(MakerCheckerRequestDetailsComponent, {
-      data,
+      data: details,
       header: details.featureCode,
       width: isMobile ? '70%' : '40%',
       maximizable: true,
     });
-
     this.ref.onClose.subscribe(() => {
-      // Only refresh if a status update occurred
       if (this.tempRequestService.checkStatusUpdated()) {
         this.getList();
       }
     });
   }
 
-  updateStatus(id: any, status: any) {
-    const type = status === 1 ? 'Approve' : 'Reject';
-    this.confirmationService.confirm({
-      message: `Are you sure that you want to ${type}?`,
-      header: 'Update Status',
-      icon: 'pi pi-exclamation-triangle',
-      rejectButtonStyleClass:
-        status === 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass:
-        status !== 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      accept: () => {
-        this.tempRequestService.checkRequest(id, status).subscribe({
-          next: (res) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            // Still refresh here for direct updates from the list
-            this.getList();
-          },
-          error: (err) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
-      },
-      reject: () => {
-        this.alertService.showWarningMessage();
-      },
-    });
-  }
-
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     if (this.ref) {
       this.ref.close();
     }
-    this.commonService.unsubscribe$.next(true);
-  }
-
-  convertTo12HourFormat(dateTimeString: string): string {
-    const date = new Date(dateTimeString);
-    if (isNaN(date.getTime())) return '';
-    const formattedDate = this.datePipe.transform(
-      date,
-      'yyyy-MM-dd hh:mm:ss a'
-    );
-    return formattedDate ?? '';
-  }
-  show(content: string) {
-    this.ref = this.dialogService.open(RemarksDetailsComponent, {
-      data: {
-        remarks: content,
-      },
-      header: 'Remarks',
-      width: '60%',
-      contentStyle: { overflow: 'auto' },
-      baseZIndex: 10000,
-      maximizable: true,
-    });
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 }

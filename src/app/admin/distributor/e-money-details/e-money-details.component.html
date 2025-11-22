@@ -11,8 +11,9 @@
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div class="space-y-4">
             <div class="flex flex-col space-y-2">
-              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">{{
-                getUserTypeLabel(selectedRequest?.userType) }} Identity</span>
+              <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide"
+                >{{ getUserTypeLabel(selectedRequest?.userType) }} Identity</span
+              >
               <span class="text-lg text-gray-900 font-medium">{{ selectedRequest?.userIdentity || '--' }}</span>
             </div>
 
@@ -35,24 +36,26 @@
 
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
-              <span class="text-2xl font-bold text-green-600" *ngIf="
-                  selectedRequest?.amount !== undefined &&
-                  selectedRequest?.amount !== null
-                ">
+              <span
+                class="text-2xl font-bold text-green-600"
+                *ngIf="selectedRequest?.amount !== undefined && selectedRequest?.amount !== null"
+              >
                 {{ formatNumberWithFourDecimals(selectedRequest.amount) }}
               </span>
-              <span class="text-2xl font-bold text-red-600" *ngIf="
-                  selectedRequest?.amount === undefined ||
-                  selectedRequest?.amount === null
-                ">
+              <span
+                class="text-2xl font-bold text-red-600"
+                *ngIf="selectedRequest?.amount === undefined || selectedRequest?.amount === null"
+              >
                 Amount not available
               </span>
             </div>
 
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Status</span>
-              <span [ngClass]="getEmoneyStatusClass(selectedRequest?.status)"
-                class="px-3 py-1 text-xs font-medium rounded-full inline-block w-fit">
+              <span
+                [ngClass]="getEmoneyStatusClass(selectedRequest?.status)"
+                class="px-3 py-1 text-xs font-medium rounded-full inline-block w-fit"
+              >
                 {{ getEmoneyStatus(selectedRequest?.status) }}
               </span>
             </div>
@@ -122,8 +125,9 @@
 
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Deposit Date</span>
-              <span class="text-base text-gray-900">{{ selectedRequest?.depositeDate | date: 'MMM d, y, h:mm a'
-                }}</span>
+              <span class="text-base text-gray-900">{{
+                selectedRequest?.depositeDate | date: 'MMM d, y, h:mm a'
+              }}</span>
             </div>
           </div>
 
@@ -146,18 +150,29 @@
         </div>
       </div>
 
-
-
       <!-- Approval Information -->
-      <div class="bg-gray-50 p-6 rounded-lg"
-        *ngIf="selectedRequest?.firstLevelApprovedBy || selectedRequest?.firstLevelActionDate || selectedRequest?.firstLevelComments || selectedRequest?.secondLevelApprovedBy || selectedRequest?.secondLevelActionDate || selectedRequest?.secondLevelComments">
-        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">
-          Approval Information
-        </h4>
+      <div
+        class="bg-gray-50 p-6 rounded-lg"
+        *ngIf="
+          selectedRequest?.firstLevelApprovedBy ||
+          selectedRequest?.firstLevelActionDate ||
+          selectedRequest?.firstLevelComments ||
+          selectedRequest?.secondLevelApprovedBy ||
+          selectedRequest?.secondLevelActionDate ||
+          selectedRequest?.secondLevelComments
+        "
+      >
+        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b border-gray-200 pb-2">Approval Information</h4>
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- First Level Approval -->
-          <div class="space-y-4"
-            *ngIf="selectedRequest?.firstLevelApprovedBy || selectedRequest?.firstLevelActionDate || selectedRequest?.firstLevelComments">
+          <div
+            class="space-y-4"
+            *ngIf="
+              selectedRequest?.firstLevelApprovedBy ||
+              selectedRequest?.firstLevelActionDate ||
+              selectedRequest?.firstLevelComments
+            "
+          >
             <h5 class="text-md font-semibold text-gray-700 mb-3">First Level Approval</h5>
 
             <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.firstLevelApprovedBy">
@@ -168,8 +183,9 @@
             <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.firstLevelActionDate">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action Date</span>
               <div class="flex flex-col items-start">
-                <span class="text-base text-gray-900">{{ selectedRequest?.firstLevelActionDate | date: 'MMM d, y'
-                  }}</span>
+                <span class="text-base text-gray-900">{{
+                  selectedRequest?.firstLevelActionDate | date: 'MMM d, y'
+                }}</span>
                 <span class="text-sm text-gray-500">{{ selectedRequest?.firstLevelActionDate | date: 'h:mm a' }}</span>
               </div>
             </div>
@@ -181,8 +197,14 @@
           </div>
 
           <!-- Second Level Approval -->
-          <div class="space-y-4"
-            *ngIf="selectedRequest?.secondLevelApprovedBy || selectedRequest?.secondLevelActionDate || selectedRequest?.secondLevelComments">
+          <div
+            class="space-y-4"
+            *ngIf="
+              selectedRequest?.secondLevelApprovedBy ||
+              selectedRequest?.secondLevelActionDate ||
+              selectedRequest?.secondLevelComments
+            "
+          >
             <h5 class="text-md font-semibold text-gray-700 mb-3">Second Level Approval</h5>
 
             <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.secondLevelApprovedBy">
@@ -193,8 +215,9 @@
             <div class="flex flex-col space-y-2" *ngIf="selectedRequest?.secondLevelActionDate">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Action Date</span>
               <div class="flex flex-col items-start">
-                <span class="text-base text-gray-900">{{ selectedRequest?.secondLevelActionDate | date: 'MMM d, y'
-                  }}</span>
+                <span class="text-base text-gray-900">{{
+                  selectedRequest?.secondLevelActionDate | date: 'MMM d, y'
+                }}</span>
                 <span class="text-sm text-gray-500">{{ selectedRequest?.secondLevelActionDate | date: 'h:mm a' }}</span>
               </div>
             </div>
@@ -220,11 +243,8 @@
             <div class="flex flex-col space-y-2">
               <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Purpose</span>
               <span class="text-base text-gray-900">
-                <span *ngFor="
-                              let purpose of selectedRequest?.purposeList;
-                              let last = last
-                            ">
-                  {{ purpose }}{{ !last ? ", " : "" }}
+                <span *ngFor="let purpose of selectedRequest?.purposeList; let last = last">
+                  {{ purpose }}{{ !last ? ', ' : '' }}
                 </span>
                 <span *ngIf="!selectedRequest?.purposeList?.length">--</span>
               </span>
@@ -252,13 +272,13 @@
     <!-- Documents Section -->
     <div class="mt-12">
       <div class="border-t border-gray-200 pt-8">
-        <h4 class="text-xl font-semibold text-gray-800 mb-6">
-          Uploaded Documents
-        </h4>
+        <h4 class="text-xl font-semibold text-gray-800 mb-6">Uploaded Documents</h4>
 
         <div *ngIf="selectedRequest?.uploadedDocumentList?.length" class="space-y-6">
-          <div *ngFor="let doc of selectedRequest.uploadedDocumentList"
-            class="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all duration-300">
+          <div
+            *ngFor="let doc of selectedRequest.uploadedDocumentList"
+            class="bg-white border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all duration-300"
+          >
             <!-- Document Header -->
             <div class="flex items-center justify-between mb-4">
               <div class="flex items-center space-x-3">
@@ -274,45 +294,66 @@
             <div class="space-y-4">
               <!-- Image Preview -->
               <div class="flex justify-center">
-                <p-image [src]="doc.path" [alt]="doc.type" width="250" [preview]="true">
-                </p-image>
+                <p-image [src]="doc.path" [alt]="doc.type" width="250" [preview]="true"> </p-image>
               </div>
             </div>
           </div>
         </div>
 
         <!-- Empty State -->
-        <div *ngIf="!selectedRequest?.uploadedDocumentList?.length"
-          class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+        <div
+          *ngIf="!selectedRequest?.uploadedDocumentList?.length"
+          class="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300"
+        >
           <div class="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mx-auto mb-4">
             <i class="pi pi-file-excel text-gray-400 text-2xl"></i>
           </div>
-          <h5 class="text-lg font-medium text-gray-600 mb-2">
-            No Documents
-          </h5>
-          <p class="text-gray-500">
-            No documents have been uploaded for this request.
-          </p>
+          <h5 class="text-lg font-medium text-gray-600 mb-2">No Documents</h5>
+          <p class="text-gray-500">No documents have been uploaded for this request.</p>
         </div>
       </div>
     </div>
 
     <!-- Action Buttons - Sticky Footer -->
     <div
-      class="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 mt-8 py-2 flex justify-center space-x-4">
-      <button pButton pRipple type="button" label="Back" icon="pi pi-arrow-left"
-        class="p-button-outlined p-button-secondary p-button-sm" (click)="goBack()"></button>
-      <button *ngIf="showStatusUpdateAction" pButton pRipple type="button" label="Approve or Reject"
-        icon="fi fi-rs-memo-circle-check !text-lg" class="p-button-primary p-button-sm"
-        (click)="updateRequestStatus()"></button>
+      class="sticky bottom-0 left-0 right-0 bg-white border-t border-gray-200 mt-8 py-2 flex justify-center space-x-4"
+    >
+      <button
+        pButton
+        pRipple
+        type="button"
+        label="Back"
+        icon="pi pi-arrow-left"
+        class="p-button-outlined p-button-secondary p-button-sm"
+        (click)="goBack()"
+      ></button>
+      <button
+        *ngIf="showStatusUpdateAction"
+        pButton
+        pRipple
+        type="button"
+        label="Approve or Reject"
+        icon="fi fi-rs-memo-circle-check !text-lg"
+        class="p-button-primary p-button-sm"
+        (click)="updateRequestStatus()"
+      ></button>
     </div>
   </div>
 </div>
 
 <!-- Status Update Dialog -->
-<p-dialog [(visible)]="displayDialog" [style]="{ width: '90vw', maxWidth: '550px' }" header="Request Status Update"
-  [modal]="true" [draggable]="false" [resizable]="false" styleClass="kyc-status-dialog"
-  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }" [closeOnEscape]="true" [dismissableMask]="true">
+<p-dialog
+  [(visible)]="displayDialog"
+  [style]="{ width: '90vw', maxWidth: '550px' }"
+  header="Request Status Update"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  styleClass="kyc-status-dialog"
+  [breakpoints]="{ '960px': '75vw', '640px': '90vw' }"
+  [closeOnEscape]="true"
+  [dismissableMask]="true"
+>
   <div class="p-fluid">
     <div class="request-info mb-2 border-round surface-ground bg-gray-50 p-3 rounded">
       <div class="grid gap-2">
@@ -325,8 +366,9 @@
         <div class="col-12">
           <div class="flex flex-col space-y-2">
             <span class="text-sm font-semibold text-gray-500 uppercase tracking-wide">Amount</span>
-            <span class="text-2xl font-bold text-green-600">{{ formatNumberWithFourDecimals(selectedRequest?.amount)
-              }}</span>
+            <span class="text-2xl font-bold text-green-600">{{
+              formatNumberWithFourDecimals(selectedRequest?.amount)
+            }}</span>
           </div>
         </div>
       </div>
@@ -334,18 +376,36 @@
 
     <div class="field">
       <label for="remarks" class="font-medium required-field">Remarks <span class="text-red-500">*</span></label>
-      <textarea id="remarks" pInputTextarea [(ngModel)]="remarks" rows="4" [autoResize]="false"
-        placeholder="Please enter your remarks here..." class="w-full" maxlength="300"></textarea>
-      <small class="text-gray-500">{{remarks.length}} / 300</small>
+      <textarea
+        id="remarks"
+        pInputTextarea
+        [(ngModel)]="remarks"
+        rows="4"
+        [autoResize]="false"
+        placeholder="Please enter your remarks here..."
+        class="w-full"
+        maxlength="300"
+      ></textarea>
+      <small class="text-gray-500">{{ remarks.length }} / 300</small>
     </div>
   </div>
 
   <ng-template pTemplate="footer">
     <div class="flex justify-content-end gap-2">
-      <button pButton label="Reject" class="p-button-danger p-button-sm" (click)="onReject()"
-        [disabled]="!remarks.trim()"></button>
-      <button pButton label="Approve" class="p-button-primary p-button-sm" (click)="onApprove()"
-        [disabled]="!remarks.trim()"></button>
+      <button
+        pButton
+        label="Reject"
+        class="p-button-danger p-button-sm"
+        (click)="onReject()"
+        [disabled]="!remarks.trim()"
+      ></button>
+      <button
+        pButton
+        label="Approve"
+        class="p-button-primary p-button-sm"
+        (click)="onApprove()"
+        [disabled]="!remarks.trim()"
+      ></button>
     </div>
   </ng-template>
 </p-dialog>

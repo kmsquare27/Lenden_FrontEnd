@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -12,9 +12,10 @@ import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { MonthendProcessDetailsComponent } from '../monthend-process-details/monthend-process-details.component';
 
 @Component({
-  selector: 'app-monthend-process-list',
-  templateUrl: './monthend-process-list.component.html',
-  styleUrls: ['./monthend-process-list.component.scss'],
+    selector: 'app-monthend-process-list',
+    templateUrl: './monthend-process-list.component.html',
+    styleUrls: ['./monthend-process-list.component.scss'],
+    standalone: false
 })
 export class MonthendProcessListComponent {
   queryModel: any; //IMonthendProcessFilter = new IMonthendProcessFilter(0, 10);

@@ -9,7 +9,7 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { PushNotificationListComponent } from './push-notification/push-notification-list/push-notification-list.component';
 import { PushNotificationFormComponent } from './push-notification/push-notification-form/push-notification-form.component';
 import { SharedModule } from 'src/app/shared/shared.module';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { NgxEditorModule } from 'ngx-editor';
 import { DatePipe } from '@angular/common';
 import { PushNotificationDetailsComponent } from './push-notification/push-notification-details/push-notification-details.component';
@@ -18,9 +18,10 @@ import { PushNotificationConfigFormComponent } from './push-notification/push-no
 import { TagModule } from 'primeng/tag';
 import { SMSHistoryComponent } from './sms-history/sms-history.component';
 import { NotificationConfigListComponent } from './notification-config-list/notification-config-list.component';
-import { ResuableTableModule } from 'src/app/components/resuable-table/resuable-table.module';
 import { NotificationConfigComponent } from './notification-config/notification-config.component';
 import { ConfigDetailsComponent } from './config-details/config-details.component';
+import { ResuableTableModule } from 'src/app/shared/components/resuable-table/resuable-table.module';
+
 @NgModule({
   declarations: [
     NotificationTemplateListComponent,
@@ -42,7 +43,7 @@ import { ConfigDetailsComponent } from './config-details/config-details.componen
     UIComponentModule,
     NotificationTemplateRoutingModule,
     SharedModule,
-    InputTextareaModule,
+    TextareaModule,
     NgxEditorModule,
     DialogModule,
     TagModule,

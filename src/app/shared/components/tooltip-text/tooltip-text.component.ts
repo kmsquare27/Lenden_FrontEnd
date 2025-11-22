@@ -14,7 +14,8 @@ import { Component, Input } from '@angular/core';
       </span>
     </div>
   `,
-  styleUrls: ['./tooltip-text.component.scss']
+  styleUrls: ['./tooltip-text.component.scss'],
+  standalone: false
 })
 export class TooltipTextComponent {
   @Input() text: string | null | undefined = '';

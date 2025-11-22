@@ -1,20 +1,22 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { TopupOfferService } from '../topup-offer.service';
+
 import { ITopupOfferFilter } from '../topup-offer.model';
-import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
+import { TopupOfferService } from '../topup-offer.service';
 
 @Component({
   selector: 'app-topup-offer-list',
   templateUrl: './topup-offer-list.component.html',
   styleUrls: ['./topup-offer-list.component.scss'],
+  standalone: false,
 })
-export class TopupOfferListComponent {
+export class TopupOfferListComponent implements OnInit {
   queryModel: ITopupOfferFilter = new ITopupOfferFilter(0, 10);
   topupOfferList: any[] = [];
   topupOfferListFiltered: any[] = [];
@@ -45,13 +47,12 @@ export class TopupOfferListComponent {
   operatorName: any;
   operator: any;
   operatorEnum = OperatorTypeEnum;
-  checkPageInit: Boolean = true;
+  checkPageInit: boolean = true;
   offerStatus: any;
 
   constructor(
     public router: Router,
     private activatedRoute: ActivatedRoute,
-    private alertService: AlertService,
     private commonService: CommonService,
     private topupOfferService: TopupOfferService
   ) {}
@@ -75,9 +76,7 @@ export class TopupOfferListComponent {
     if (endOfferDate < today) {
       return 'Expired';
     } else {
-      this.offerStatus = this.topupOfferListFiltered[index]?.isActive
-        ? 'Active'
-        : 'Inactive';
+      this.offerStatus = this.topupOfferListFiltered[index]?.isActive ? 'Active' : 'Inactive';
     }
     return this.offerStatus;
   }
@@ -93,9 +92,7 @@ export class TopupOfferListComponent {
   }
 
   matchSearchTerm(item: any, term: string): boolean {
-    const valuesArray = Object.values(item).map((value) =>
-      value?.toString().toLowerCase()
-    );
+    const valuesArray = Object.values(item).map((value) => value?.toString().toLowerCase());
     return valuesArray.some((value) => value?.includes(term.toLowerCase()));
   }
 
@@ -103,31 +100,27 @@ export class TopupOfferListComponent {
     if (this.checkPageInit === true) {
       this.queryModel.pageNumber = 0;
     }
-    this.topupOfferService
-      .queryOffer(this.queryModel, this.operator)
-      .subscribe({
-        next: (res: any) => {
-          // console.log(res);
-          if (this.checkPageInit === true) {
-            this.queryModel.pageNumber = 0;
-            this.checkPageInit = false;
-          } else this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.topupOfferList = [...res.body.data.data];
-          this.topupOfferListFiltered = [...res.body.data.data];
-          // console.log(this.topupOfferList);
-        },
-        error: (err: any) => {
-          console.log(err);
-        },
-      });
+    this.topupOfferService.queryOffer(this.queryModel, this.operator).subscribe({
+      next: (res: any) => {
+        // console.log(res);
+        if (this.checkPageInit === true) {
+          this.queryModel.pageNumber = 0;
+          this.checkPageInit = false;
+        } else this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.topupOfferList = [...res.body.data.data];
+        this.topupOfferListFiltered = [...res.body.data.data];
+        // console.log(this.topupOfferList);
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
-  protected loadData(event: LazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+  protected loadData(event: TableLazyLoadEvent) {
+    this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) };
     this.getList();
   }
 

@@ -7,7 +7,6 @@ import { MerchantTransactionMonitorDetailsComponent } from './merchant-transacti
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { SharedModule } from 'src/app/shared/shared.module';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { ConfirmationService } from 'primeng/api';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { DynamicDetailsPopupComponent } from './transaction-details-popup/transaction-details-popup.component';
@@ -22,7 +21,6 @@ import { DynamicDetailsPopupComponent } from './transaction-details-popup/transa
   imports: [
     CommonModule,
     UIComponentModule,
-    DynamicDialogModule,
     ReactiveFormsModule,
     FormsModule,
     MerchantTransactionMonitorRoutingModule,

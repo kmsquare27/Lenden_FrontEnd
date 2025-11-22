@@ -4,9 +4,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { PayoutService } from '../../payout.service';
 
 @Component({
-  selector: 'app-payout-aggregator-details',
-  templateUrl: './payout-aggregator-details.component.html',
-  styleUrls: ['./payout-aggregator-details.component.scss']
+    selector: 'app-payout-aggregator-details',
+    templateUrl: './payout-aggregator-details.component.html',
+    styleUrls: ['./payout-aggregator-details.component.scss'],
+    standalone: false
 })
 export class PayoutAggregatorDetailsComponent {
   id: any;

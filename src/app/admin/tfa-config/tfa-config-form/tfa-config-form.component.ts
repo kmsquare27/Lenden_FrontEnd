@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { TfaConfigService } from '../tfa-config.service';
 
 @Component({
-  selector: 'app-tfa-config-form',
-  templateUrl: './tfa-config-form.component.html',
-  styleUrls: ['./tfa-config-form.component.scss']
+    selector: 'app-tfa-config-form',
+    templateUrl: './tfa-config-form.component.html',
+    styleUrls: ['./tfa-config-form.component.scss'],
+    standalone: false
 })
 export class TfaConfigFormComponent {
   tfaConfigForm: FormGroup | any;

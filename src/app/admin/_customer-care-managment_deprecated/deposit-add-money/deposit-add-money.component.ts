@@ -3,10 +3,9 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
   ConfirmationService,
-  LazyLoadEvent,
   MessageService,
-  PrimeNGConfig,
 } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -16,9 +15,10 @@ import { ITransactionHistoryResponse } from '../models/ITransactionHistoryRespon
 import { DepositAddMoneyFilter } from '../models/disputeFilter';
 
 @Component({
-  selector: 'app-deposit-add-money',
-  templateUrl: './deposit-add-money.component.html',
-  styleUrls: ['./deposit-add-money.component.scss'],
+    selector: 'app-deposit-add-money',
+    templateUrl: './deposit-add-money.component.html',
+    styleUrls: ['./deposit-add-money.component.scss'],
+    standalone: false
 })
 export class DepositAddMoneyComponent implements OnInit {
   transactionHistories: ITransactionHistoryResponse | any = null;
@@ -47,12 +47,11 @@ export class DepositAddMoneyComponent implements OnInit {
     protected disputeService: CustomerCareManagmentService,
     protected customerService: CustomerService,
     protected confirmationService: ConfirmationService,
-    private primengConfig: PrimeNGConfig,
     private route: Router
   ) {}
 
   ngOnInit() {
-    this.primengConfig.ripple = true;
+    // Ripple is now configured globally in providePrimeNG()
     this.getTransactionHistory();
   }
 
@@ -86,7 +85,7 @@ export class DepositAddMoneyComponent implements OnInit {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

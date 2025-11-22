@@ -3,10 +3,9 @@ import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-app-config-details',
-  standalone: true,
-  imports: [CommonModule],
-  template: `
+    selector: 'app-app-config-details',
+    imports: [CommonModule],
+    template: `
     <div class="p-3">
       <table class="details-table">
         <tbody>
@@ -18,8 +17,8 @@ import { CommonModule } from '@angular/common';
       </table>
     </div>
   `,
-  styles: [
-    `
+    styles: [
+        `
       .details-table {
         width: 100%;
         border-collapse: separate;
@@ -38,7 +37,7 @@ import { CommonModule } from '@angular/common';
         white-space: pre-wrap;
       }
     `,
-  ],
+    ]
 })
 export class AppConfigDetailsComponent {
   constructor(

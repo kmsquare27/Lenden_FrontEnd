@@ -5,9 +5,10 @@ import { MerchantUserService } from '../merchant-user.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Component({
-  selector: 'app-merchant-menu-permission',
-  templateUrl: './merchant-menu-permission.component.html',
-  styleUrls: ['./merchant-menu-permission.component.scss'],
+    selector: 'app-merchant-menu-permission',
+    templateUrl: './merchant-menu-permission.component.html',
+    styleUrls: ['./merchant-menu-permission.component.scss'],
+    standalone: false
 })
 export class MerchantMenuPermissionComponent {
   menus: any[] = [];

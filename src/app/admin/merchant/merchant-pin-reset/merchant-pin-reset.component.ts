@@ -3,9 +3,10 @@ import { Router } from '@angular/router';
 import { MenuItem } from 'primeng/api';
 
 @Component({
-  selector: 'app-merchant-pin-reset',
-  templateUrl: './merchant-pin-reset.component.html',
-  styleUrls: ['./merchant-pin-reset.component.scss']
+    selector: 'app-merchant-pin-reset',
+    templateUrl: './merchant-pin-reset.component.html',
+    styleUrls: ['./merchant-pin-reset.component.scss'],
+    standalone: false
 })
 export class MerchantPinResetComponent {
 

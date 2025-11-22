@@ -8,9 +8,10 @@ import { MerchantTransactionFeatureService } from '../../merchant-transaction-fe
 import { forkJoin, catchError, of } from 'rxjs';
 
 @Component({
-  selector: 'app-merchant-transaction-amount-charge-slab-form',
-  templateUrl: './merchant-transaction-amount-charge-slab-form.component.html',
-  styleUrls: ['./merchant-transaction-amount-charge-slab-form.component.scss'],
+    selector: 'app-merchant-transaction-amount-charge-slab-form',
+    templateUrl: './merchant-transaction-amount-charge-slab-form.component.html',
+    styleUrls: ['./merchant-transaction-amount-charge-slab-form.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionAmountChargeSlabFormComponent {
   amountChargeSlabForm: FormGroup | any;

@@ -7,9 +7,10 @@ import { GlAccountService } from '../gl-account.service';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-gl-account-details',
-  templateUrl: './gl-account-details.component.html',
-  styleUrls: ['./gl-account-details.component.scss'],
+    selector: 'app-gl-account-details',
+    templateUrl: './gl-account-details.component.html',
+    styleUrls: ['./gl-account-details.component.scss'],
+    standalone: false
 })
 export class GlAccountDetailsComponent implements OnInit {
   glAccountDetails: IGlAccount | null = null;

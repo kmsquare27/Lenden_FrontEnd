@@ -6,9 +6,10 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-bulk-registration-ekyc-details',
-  templateUrl: './bulk-registration-ekyc-details.component.html',
-  styleUrls: ['./bulk-registration-ekyc-details.component.scss'],
+    selector: 'app-bulk-registration-ekyc-details',
+    templateUrl: './bulk-registration-ekyc-details.component.html',
+    styleUrls: ['./bulk-registration-ekyc-details.component.scss'],
+    standalone: false
 })
 export class BulkRegistrationEkycDetailsComponent {
   ekycDetails: any;

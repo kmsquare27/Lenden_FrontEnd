@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -8,11 +7,13 @@ import { CustomerCareManagmentService } from '../customer-care-managment.service
 import { IPinResetHistoryFilter } from '../models/IPinResetHistoryFilter';
 import { ICustomerPinResetHistory } from '../models/ICustomerPinResetHistory';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-customer-care-reset-pin-change-history',
-  templateUrl: './customer-care-reset-pin-change-history.component.html',
-  styleUrls: ['./customer-care-reset-pin-change-history.component.scss'],
+    selector: 'app-customer-care-reset-pin-change-history',
+    templateUrl: './customer-care-reset-pin-change-history.component.html',
+    styleUrls: ['./customer-care-reset-pin-change-history.component.scss'],
+    standalone: false
 })
 export class CustomerCareResetPinChangeHistoryComponent implements OnInit {
   customerPinResetHistories: ICustomerPinResetHistory[] | any[] = [];
@@ -38,7 +39,7 @@ export class CustomerCareResetPinChangeHistoryComponent implements OnInit {
 
   ngOnInit() {}
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {...this.commonService.getPaginationQuery(event, this.queryModel)};
     this.getPinResetHistoryList();
 

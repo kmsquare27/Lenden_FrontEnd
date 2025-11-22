@@ -1,9 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { DatePipe } from '@angular/common';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { CbsReportService } from '../../cbs-report.service';
 import {
   CbsReportResponse,
@@ -11,9 +9,13 @@ import {
 } from '../../cbs-report-response.model';
 import { data } from '../income-statement-form/income-statement-form.component';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { CommonModule } from '@angular/common';
+import { TableModule } from 'primeng/table';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
 @Component({
-  selector: 'app-limit-config-form',
+  selector: 'app-income-statement-list',
+  standalone: false, // Ensure this is set to false
   templateUrl: './income-statement-list.component.html',
   styleUrls: ['./income-statement-list.component.scss'],
 })

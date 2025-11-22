@@ -1,6 +1,6 @@
 <div class="layout-topbar">
   <a class="layout-topbar-logo py-2" [routerLink]="[homeRoute]">
-    <img src="../../assets/images/logo/lendenLogo.svg" class="w-[120px]" />
+    <img src="../../assets/images/logo/lendenLogo.svg" alt="logo" class="w-[120px]" />
   </a>
 
   <button #menubutton class="p-link layout-menu-button layout-topbar-button" (click)="layoutService.onMenuToggle()">
@@ -9,18 +9,28 @@
 
   <app-breadcrumb></app-breadcrumb>
 
-  <button #topbarmenubutton class="p-link layout-topbar-menu-button layout-topbar-button"
-    (click)="layoutService.showProfileSidebar()">
+  <button
+    #topbarmenubutton
+    class="p-link layout-topbar-menu-button layout-topbar-button"
+    (click)="layoutService.showProfileSidebar()"
+  >
     <i class="pi pi-ellipsis-v"></i>
   </button>
 
-  <div #topbarmenu class="layout-topbar-menu" [ngClass]="{
-      'layout-topbar-menu-mobile-active':
-        layoutService.state.profileSidebarVisible
-    }">
-    <p-button [label]="user?.username || 'Profile'" routerLink="/admin/account/me"
-      pTooltip="View Profile & Change Password" tooltipPosition="bottom"
-      styleClass="p-button-rounded p-button-raised p-button-text p-button-info p-button-sm"></p-button>
+  <div
+    #topbarmenu
+    class="layout-topbar-menu"
+    [ngClass]="{
+      'layout-topbar-menu-mobile-active': layoutService.state.profileSidebarVisible,
+    }"
+  >
+    <p-button
+      [label]="user?.username || 'Profile'"
+      routerLink="/admin/account/me"
+      pTooltip="View Profile & Change Password"
+      tooltipPosition="bottom"
+      styleClass="p-button-rounded p-button-raised p-button-text p-button-info p-button-sm"
+    ></p-button>
     <button class="p-link layout-topbar-button" pTooltip="Logout" tooltipPosition="bottom" (click)="logout()">
       <i class="pi pi-power-off"></i>
       <span>Logout</span>

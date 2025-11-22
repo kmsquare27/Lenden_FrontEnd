@@ -4,9 +4,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ReconciliationService } from '../../reconciliation.service';
 
 @Component({
-  selector: 'app-reconciliation-aggregator-details',
-  templateUrl: './reconciliation-aggregator-details.component.html',
-  styleUrls: ['./reconciliation-aggregator-details.component.scss']
+    selector: 'app-reconciliation-aggregator-details',
+    templateUrl: './reconciliation-aggregator-details.component.html',
+    styleUrls: ['./reconciliation-aggregator-details.component.scss'],
+    standalone: false
 })
 export class ReconciliationAggregatorDetailsComponent {
   id: any;

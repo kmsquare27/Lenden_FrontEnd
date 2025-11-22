@@ -48,7 +48,6 @@ import { DownloadConfirmationModalModule } from 'src/app/components/download-con
     GeneralLedgerFormComponent,
     GeneralLedgerListComponent,
     IncomeStatementFormComponent,
-    IncomeStatementListComponent,
     TrailBalanceFormComponent,
     TrailBalanceListComponent,
     StatementComponent,
@@ -64,6 +63,7 @@ import { DownloadConfirmationModalModule } from 'src/app/components/download-con
     EODComponent,
     StatisticalDashboardComponent,
     ReportDownloadComponent,
+    IncomeStatementListComponent,
   ],
   imports: [
     CommonModule,

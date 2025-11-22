@@ -1,283 +1,418 @@
-<div class="col-12">
-  <div class="card min-h-screen" *ngIf="userForm">
-    <div class="card-title">
-      <h3>{{ userData ? "Edit User Info" : "Create User" }}</h3>
-    </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="userForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="firstname"
-              >Firstname <span class="required">*</span></label
-            >
+<div class="w-full" *ngIf="userForm">
+  <p-card styleClass="shadow-sm">
+    <ng-template #header>
+      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-200">
+        <div>
+          <h3 class="text-xl font-semibold text-surface-900 mb-1">
+            {{ userData ? 'Edit User Information' : 'Create New User' }}
+          </h3>
+          <p class="text-sm text-surface-600">
+            {{ userData ? 'Update user details and account settings' : 'Enter user details to create a new account' }}
+          </p>
+        </div>
+      </div>
+    </ng-template>
+
+    <form [formGroup]="userForm" class="p-3">
+      <!-- Basic Information Section -->
+      <div class="mb-[3.5rem]">
+        <h4 class="text-lg font-semibold text-surface-800 mb-4 flex items-center gap-2">
+          <i class="pi pi-user text-primary-500"></i>
+          Basic Information
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-[1.714rem]">
+          <div class="space-y-2">
+            <label for="firstname" class="block text-sm font-medium text-surface-700">
+              First Name <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="firstname"
               type="text"
               formControlName="firstName"
+              placeholder="Enter first name"
+              class="w-full"
             />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="lastname"
-              >Lastname <span class="required">*</span></label
+            <!-- <div class="mt-1 min-h-[1.25rem]"> -->
+            <small
+              *ngIf="userForm.controls['firstName'].touched && userForm.controls['firstName'].hasError('required')"
+              class="text-red-500 block"
             >
+              First Name is required
+            </small>
+            <small
+              *ngIf="userForm.controls['firstName'].touched && userForm.controls['firstName'].hasError('minlength')"
+              class="text-red-500 block"
+            >
+              First Name must be at least 3 characters
+            </small>
+            <small
+              *ngIf="userForm.controls['firstName'].touched && userForm.controls['firstName'].hasError('whitespace')"
+              class="text-red-500 block"
+            >
+              First Name cannot contain only spaces
+            </small>
+            <!-- </div> -->
+          </div>
+
+          <div class="space-y-2">
+            <label for="lastname" class="block text-sm font-medium text-surface-700">
+              Last Name <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="lastname"
               type="text"
               formControlName="lastName"
+              placeholder="Enter last name"
+              class="w-full"
             />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userName"
-              >Username <span class="required">*</span></label
+            <small
+              *ngIf="userForm.controls['lastName'].touched && userForm.controls['lastName'].hasError('required')"
+              class="text-red-500 block"
             >
+              Last Name is required
+            </small>
+            <small
+              *ngIf="userForm.controls['lastName'].touched && userForm.controls['lastName'].hasError('minlength')"
+              class="text-red-500 block"
+            >
+              Last Name must be at least 3 characters
+            </small>
+            <small
+              *ngIf="userForm.controls['lastName'].touched && userForm.controls['lastName'].hasError('whitespace')"
+              class="text-red-500 block"
+            >
+              Last Name cannot contain only spaces
+            </small>
+          </div>
+
+          <div class="space-y-2">
+            <label for="userName" class="block text-sm font-medium text-surface-700">
+              Username <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="userName"
               type="text"
               formControlName="userName"
+              placeholder="Enter username"
+              class="w-full"
             />
-          </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="email">Email <span class="required">*</span></label>
-            <input pInputText id="email" type="email" formControlName="email" />
+            <small
+              *ngIf="userForm.controls['userName'].touched && userForm.controls['userName'].hasError('required')"
+              class="text-red-500 block"
+            >
+              Username is required
+            </small>
+            <small
+              *ngIf="userForm.controls['userName'].touched && userForm.controls['userName'].hasError('minlength')"
+              class="text-red-500 block"
+            >
+              Username must be at least 3 characters
+            </small>
+            <small
+              *ngIf="
+                userForm.controls['userName'].touched && userForm.controls['userName'].hasError('cannotContainSpace')
+              "
+              class="text-red-500 block"
+            >
+              Username cannot contain spaces
+            </small>
+            <small
+              *ngIf="userForm.controls['userName'].touched && userForm.controls['userName'].hasError('whitespace')"
+              class="text-red-500 block"
+            >
+              Username cannot contain only spaces
+            </small>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="role">Role <span class="required">*</span></label>
-            <p-dropdown
+          <div class="space-y-2">
+            <label for="email" class="block text-sm font-medium text-surface-700">
+              Email <span class="text-red-500">*</span>
+            </label>
+            <input
+              pInputText
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Enter email address"
+              class="w-full"
+            />
+            <small
+              *ngIf="userForm.controls['email'].touched && userForm.controls['email'].hasError('required')"
+              class="text-red-500 block"
+            >
+              Email is required
+            </small>
+            <small
+              *ngIf="userForm.controls['email'].touched && userForm.controls['email'].hasError('pattern')"
+              class="text-red-500 block"
+            >
+              Please enter a valid email address
+            </small>
+          </div>
+
+          <div class="space-y-2">
+            <label for="role" class="block text-sm font-medium text-surface-700">
+              Role <span class="text-red-500">*</span>
+            </label>
+            <p-select
               [options]="roles"
               placeholder="Select role"
               optionLabel="name"
               optionValue="id"
               formControlName="roleId"
               [filter]="true"
-              filterBy="name"
-            ></p-dropdown>
+              [showClear]="true"
+              styleClass="w-full"
+            ></p-select>
+            <small
+              *ngIf="userForm.controls['roleId'].touched && userForm.controls['roleId'].hasError('required')"
+              class="text-red-500 block"
+            >
+              Role is required
+            </small>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="phone">Phone <span class="required">*</span></label>
+
+          <div class="space-y-2">
+            <label for="phoneNumber" class="block text-sm font-medium text-surface-700">
+              Phone Number <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="phoneNumber"
               type="text"
               formControlName="phoneNumber"
+              placeholder="01XXXXXXXXX"
+              class="w-full"
             />
-          </div>
-          <div
-            *ngIf="userData"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <p-checkbox
-              formControlName="isActive"
-              inputId="isActive"
-              [binary]="true"
-            ></p-checkbox>
-            <label for="isActive" class="mx-2"
-              >Is Active <span class="required">*</span></label
+            <small
+              *ngIf="userForm.controls['phoneNumber'].touched && userForm.controls['phoneNumber'].hasError('required')"
+              class="text-red-500 block"
             >
+              Phone Number is required
+            </small>
+            <small
+              *ngIf="userForm.controls['phoneNumber'].touched && userForm.controls['phoneNumber'].hasError('pattern')"
+              class="text-red-500 block"
+            >
+              Phone Number must be 11 digits
+            </small>
           </div>
 
-          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox formControlName="twoFactorAuthEnabled" inputId="twoFactorAuthEnabled" [binary]="true"></p-checkbox>
-            <label for="twoFactorAuthEnabled" class="mx-2">Two Factor Authentication</label>
-          </div> -->
+          <div *ngIf="userData" class="space-y-2 flex items-center pt-6">
+            <p-checkbox formControlName="isActive" inputId="isActive" [binary]="true"></p-checkbox>
+            <label for="isActive" class="ml-2 text-sm font-medium text-surface-700">Is Active</label>
+          </div>
+        </div>
+      </div>
 
-          <!-- Date of Birth -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="dob"
-              >Date of Birth <span class="required">*</span></label
-            >
-            <p-calendar
-              id="dob"
+      <!-- Personal Details Section -->
+      <div class="mb-[3.5rem]">
+        <h4 class="text-lg font-semibold text-surface-800 mb-4 flex items-center gap-2">
+          <i class="pi pi-id-card text-primary-500"></i>
+          Personal Details
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:items-start">
+          <div class="flex flex-col">
+            <label for="dob" class="block text-sm font-medium text-surface-700 mb-2">
+              Date of Birth <span class="text-red-500">*</span>
+            </label>
+            <p-datepicker
+              inputId="dob"
               formControlName="dob"
               [showIcon]="true"
-              dateFormat="yy-mm-dd"
+              [iconDisplay]="'input'"
               [defaultDate]="defaultCalendarDate"
               [maxDate]="defaultCalendarDate"
               [readonlyInput]="true"
-            ></p-calendar>
-            <span
-              *ngIf="
-                userForm.controls['dob'].touched &&
-                userForm.controls['dob'].hasError('required')
-              "
-              class="text-danger"
+              placeholder="Select date of birth"
+              styleClass="w-full"
+            ></p-datepicker>
+            <small
+              *ngIf="userForm.controls['dob'].touched && userForm.controls['dob'].hasError('required')"
+              class="text-red-500 block"
             >
               Please select Date of Birth
-            </span>
-            <span
-              *ngIf="
-                userForm.controls['dob'].touched &&
-                userForm.controls['dob'].hasError('underage')
-              "
-              class="text-danger"
+            </small>
+            <small
+              *ngIf="userForm.controls['dob'].touched && userForm.controls['dob'].hasError('underage')"
+              class="text-red-500 block"
             >
               {{ dobError }}
-            </span>
+            </small>
           </div>
 
-          <!-- NID -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="nid">NID <span class="required">*</span></label>
-            <input pInputText id="nid" type="text" formControlName="nid" />
-            <span
-              *ngIf="
-                userForm.controls['nid'].touched &&
-                userForm.controls['nid'].hasError('required')
-              "
-              class="text-danger"
+          <div class="flex flex-col">
+            <label for="nid" class="block text-sm font-medium text-surface-700 mb-2">
+              National ID (NID) <span class="text-red-500">*</span>
+            </label>
+            <input
+              pInputText
+              id="nid"
+              type="text"
+              formControlName="nid"
+              placeholder="Enter NID number"
+              class="w-full"
+            />
+            <small
+              *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('required')"
+              class="text-red-500 block"
             >
               NID is required
-            </span>
-            <span
-              *ngIf="
-                userForm.controls['nid'].touched &&
-                userForm.controls['nid'].hasError('pattern')
-              "
-              class="text-danger"
+            </small>
+            <small
+              *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('pattern')"
+              class="text-red-500 block"
             >
               Invalid NID
-            </span>
-            <span
-              *ngIf="
-                userForm.controls['nid'].touched &&
-                userForm.controls['nid'].hasError('invalidLength')
-              "
-              class="text-danger"
+            </small>
+            <small
+              *ngIf="userForm.controls['nid'].touched && userForm.controls['nid'].hasError('invalidLength')"
+              class="text-red-500 block"
             >
               NID must be 10, 13, or 17 characters long
-            </span>
+            </small>
           </div>
 
-          <!-- Gender -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="gender"
-              >Gender <span class="required">*</span></label
-            >
-            <p-dropdown
-              id="gender"
+          <div class="space-y-2">
+            <label for="gender" class="block text-sm font-medium text-surface-700">
+              Gender <span class="text-red-500">*</span>
+            </label>
+            <p-select
+              inputId="gender"
               [options]="dropdownOptions.GENDER"
               optionLabel="value"
               optionValue="key"
               formControlName="gender"
-              [placeholder]="'Select Gender'"
+              placeholder="Select gender"
               [showClear]="true"
               [filter]="true"
-            ></p-dropdown>
-            <span
-              *ngIf="
-                userForm.controls['gender'].touched &&
-                userForm.controls['gender'].hasError('required')
-              "
-              class="text-danger"
+              styleClass="w-full"
+            ></p-select>
+            <small
+              *ngIf="userForm.controls['gender'].touched && userForm.controls['gender'].hasError('required')"
+              class="text-red-500 block"
             >
               Please select Gender
-            </span>
+            </small>
           </div>
+        </div>
+      </div>
 
-          <!-- Present Address -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="presentAddress"
-              >Present Address <span class="required">*</span></label
-            >
+      <!-- Address Information Section -->
+      <div class="mb-[3.5rem]">
+        <h4 class="text-lg font-semibold text-surface-800 mb-4 flex items-center gap-2">
+          <i class="pi pi-map-marker text-primary-500"></i>
+          Address Information
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label for="presentAddress" class="block text-sm font-medium text-surface-700">
+              Present Address <span class="text-red-500">*</span>
+            </label>
             <textarea
               id="presentAddress"
-              pInputTextarea
+              pTextarea
               [rows]="3"
               [autoResize]="true"
               formControlName="presentAddress"
-              class="w-100"
+              placeholder="Enter present address"
+              class="w-full"
             ></textarea>
-            <span
+            <small
               *ngIf="
-                userForm.controls['presentAddress'].touched &&
-                userForm.controls['presentAddress'].hasError('required')
+                userForm.controls['presentAddress'].touched && userForm.controls['presentAddress'].hasError('required')
               "
-              class="text-danger"
+              class="text-red-500 block"
             >
               Present Address is required
-            </span>
+            </small>
           </div>
-          <!-- Permanent Address -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="permanentAddress"
-              >Permanent Address <span class="required">*</span></label
-            >
+
+          <div class="space-y-2">
+            <label for="permanentAddress" class="block text-sm font-medium text-surface-700">
+              Permanent Address <span class="text-red-500">*</span>
+            </label>
             <textarea
               id="permanentAddress"
-              pInputTextarea
+              pTextarea
               [rows]="3"
               [autoResize]="true"
               formControlName="permanentAddress"
-              class="w-100"
+              placeholder="Enter permanent address"
+              class="w-full"
             ></textarea>
-            <span
+            <small
               *ngIf="
                 userForm.controls['permanentAddress'].touched &&
                 userForm.controls['permanentAddress'].hasError('required')
               "
-              class="text-danger"
+              class="text-red-500 block"
             >
               Permanent Address is required
-            </span>
+            </small>
           </div>
+        </div>
+      </div>
 
-          <!-- Picture Upload -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label class="block font-semibold mb-2">
-              Picture <span class="text-red-400" *ngIf="!userData">*</span>
-            </label>
-            <p-fileUpload
-              [showUploadButton]="false"
-              [showCancelButton]="false"
-              (onSelect)="onPictureFileChange($event)"
-              accept="image/*"
-              chooseLabel="Choose Picture"
-              class="custom-upload w-100"
-            >
-              <ng-template pTemplate="content">
-                <div *ngIf="imagePreview" class="mt-4 w-100">
-                  <img
-                    [src]="imagePreview"
-                    alt="User Picture"
-                    class="w-100 h-auto max-h-300px object-contain rounded shadow"
-                  />
-                </div>
-              </ng-template>
-            </p-fileUpload>
-            <span
-              *ngIf="
-                !userData &&
-                userForm.controls['imageUrl'].touched &&
-                userForm.controls['imageUrl'].invalid
-              "
-              class="text-danger"
-            >
-              Picture is required for new users
-            </span>
-          </div>
-        </div>
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-danger m-1" [routerLink]="['./', '']">
-            Cancel
-          </button>
-          <button
-            class="btn btn-primary m-1"
-            type="button"
-            [disabled]="
-              !userForm.valid || (!userData && !userForm.value.imageUrl)
-            "
-            (click)="userData ? editUserInfo() : AddNewUser()"
+      <!-- Profile Picture Section -->
+      <div class="mb-[3.5rem]">
+        <h4 class="text-lg font-semibold text-surface-800 mb-4 flex items-center gap-2">
+          <i class="pi pi-image text-primary-500"></i>
+          Profile Picture
+        </h4>
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-surface-700">
+            Picture <span class="text-red-500" *ngIf="!userData">*</span>
+          </label>
+          <p-fileUpload
+            [showUploadButton]="false"
+            [showCancelButton]="false"
+            (onSelect)="onPictureFileChange($event)"
+            accept="image/*"
+            chooseLabel="Choose Picture"
+            [chooseIcon]="'pi pi-upload'"
+            styleClass="w-full"
           >
-            <i class="uil-user-plus"></i>
-            {{ userData ? "Update User Info" : "Create User" }}
-          </button>
+            <ng-template pTemplate="content">
+              <div *ngIf="imagePreview" class="mt-4 flex justify-center">
+                <img
+                  [src]="imagePreview"
+                  alt="User Picture"
+                  class="max-w-full h-auto max-h-[300px] object-contain rounded-lg shadow-md border border-surface-200"
+                />
+              </div>
+            </ng-template>
+          </p-fileUpload>
+          <small
+            *ngIf="!userData && userForm.controls['imageUrl'].touched && userForm.controls['imageUrl'].invalid"
+            class="text-red-500 block"
+          >
+            Picture is required for new users
+          </small>
         </div>
-      </form>
-    </div>
-  </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end gap-3 pt-4 border-t border-surface-200">
+        <p-button
+          label="Cancel"
+          icon="pi pi-times"
+          severity="secondary"
+          [outlined]="true"
+          [routerLink]="['./', '']"
+        ></p-button>
+
+        <p-button
+          [label]="userData ? 'Update User Info' : 'Create User'"
+          [icon]="userData ? 'pi pi-check' : 'pi pi-user-plus'"
+          severity="primary"
+          [disabled]="!userForm.valid || (!userData && !userForm.value.imageUrl)"
+          (onClick)="userData ? editUserInfo() : AddNewUser()"
+        ></p-button>
+      </div>
+    </form>
+  </p-card>
 </div>

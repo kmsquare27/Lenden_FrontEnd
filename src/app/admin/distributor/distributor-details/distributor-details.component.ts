@@ -5,12 +5,14 @@ import { formatNumberWithFourDecimals, IMAGE_BASE_URL } from 'src/app/shared/com
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { DistributorDetailsService } from './distributor-details.service';
 
 @Component({
   selector: 'app-distributor-details',
   templateUrl: './distributor-details.component.html',
   styleUrls: ['./distributor-details.component.scss'],
+  standalone: false,
 })
 export class DistributorDetailsComponent implements OnInit {
   distributor: any;
@@ -43,17 +45,11 @@ export class DistributorDetailsComponent implements OnInit {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.bankInfo = res.body.data?.data[0];
         } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
-          );
+          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -64,17 +60,11 @@ export class DistributorDetailsComponent implements OnInit {
         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.distributor = res.body.data;
         } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
-          );
+          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
         this.route.navigate(['/admin', 'distributor/pending-list']);
       },
     });
@@ -83,12 +73,7 @@ export class DistributorDetailsComponent implements OnInit {
     this.location.back();
   }
   preloadImages() {
-    const imageKeys = [
-      'nidFrontImageData',
-      'nidBackImageData',
-      'signatureImageData',
-      'liveSelfieImageData',
-    ];
+    const imageKeys = ['nidFrontImageData', 'nidBackImageData', 'signatureImageData', 'liveSelfieImageData'];
 
     imageKeys.forEach((key) => {
       const imageData = this.distributor?.ekycData?.[key];

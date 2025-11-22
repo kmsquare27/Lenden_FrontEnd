@@ -5,9 +5,10 @@ import { MenuService } from '../menu.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-menu-list',
-  templateUrl: './menu-list.component.html',
-  styleUrls: ['./menu-list.component.scss'],
+    selector: 'app-menu-list',
+    templateUrl: './menu-list.component.html',
+    styleUrls: ['./menu-list.component.scss'],
+    standalone: false
 })
 export class MenuListComponent implements OnInit {
   menuItems: MenuItem[] = [];

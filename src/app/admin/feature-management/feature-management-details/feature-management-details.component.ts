@@ -8,9 +8,10 @@ import { FeatureManagementService } from '../feature-management.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 
 @Component({
-  selector: 'app-feature-management-details',
-  templateUrl: './feature-management-details.component.html',
-  styleUrls: ['./feature-management-details.component.scss'],
+    selector: 'app-feature-management-details',
+    templateUrl: './feature-management-details.component.html',
+    styleUrls: ['./feature-management-details.component.scss'],
+    standalone: false
 })
 export class FeatureManagementDetailsComponent implements OnInit {
   @Input() menu: any;

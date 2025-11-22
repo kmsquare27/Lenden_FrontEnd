@@ -13,7 +13,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
@@ -55,20 +55,19 @@ interface DropdownOption {
 }
 
 @Component({
-  selector: 'app-merchant-registration',
-  standalone: true,
-  imports: [
-    ReactiveFormsModule,
-    NgIf,
-    NgClass,
-    NgFor,
-    UIComponentModule,
-    FileUploadModule,
-    ImageModule,
-    DialogModule,
-  ],
-  templateUrl: './merchant-registration.component.html',
-  styleUrls: ['./merchant-registration.component.scss'],
+    selector: 'app-merchant-registration',
+    imports: [
+        ReactiveFormsModule,
+        NgIf,
+        NgClass,
+        NgFor,
+        UIComponentModule,
+        FileUploadModule,
+        ImageModule,
+        DialogModule,
+    ],
+    templateUrl: './merchant-registration.component.html',
+    styleUrls: ['./merchant-registration.component.scss']
 })
 export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   basicInfoForm!: FormGroup;

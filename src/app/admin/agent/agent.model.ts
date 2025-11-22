@@ -5,7 +5,7 @@ export enum KycStatus {
   KYC_SUBMITTED = 'KYC_SUBMITTED',
   KYC_APPROVED = 'KYC_APPROVED',
   KYC_REJECTED = 'KYC_REJECTED',
-  KYC_REVERTED = 'KYC_REVERTED'
+  KYC_REVERTED = 'KYC_REVERTED',
 }
 
 export interface KycStatusDetail {

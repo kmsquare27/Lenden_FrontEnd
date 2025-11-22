@@ -4,9 +4,10 @@ import { LimitConfigModel } from '../limit-config.model';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-limit-config-details',
-  templateUrl: './limit-config-details.component.html',
-  styleUrls: ['./limit-config-details.component.scss']
+    selector: 'app-limit-config-details',
+    templateUrl: './limit-config-details.component.html',
+    styleUrls: ['./limit-config-details.component.scss'],
+    standalone: false
 })
 export class LimitConfigDetailsComponent implements OnInit{
   limitDetails : LimitConfigModel | null = null;

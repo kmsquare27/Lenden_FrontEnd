@@ -12,12 +12,13 @@ import { TableModule } from 'primeng/table';
 import { DropdownModule } from 'primeng/dropdown';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
 import { TagModule } from 'primeng/tag';
 import { MessageService } from 'primeng/api';
 import { DialogModule } from 'primeng/dialog';
 import { UIComponentModule } from '../../uicomponent/uicomponent.module';
 import { SharedModule } from '../../shared/shared.module';
+import { InputGroupModule } from 'primeng/inputgroup';
+import { InputGroupAddonModule } from 'primeng/inputgroupaddon';
 
 @NgModule({
   declarations: [
@@ -35,11 +36,12 @@ import { SharedModule } from '../../shared/shared.module';
     DropdownModule,
     ButtonModule,
     InputTextModule,
-    DynamicDialogModule,
     TagModule,
     DialogModule,
     UIComponentModule,
     SharedModule,
+    InputGroupModule,
+    InputGroupAddonModule,
   ],
   providers: [MessageService],
 })

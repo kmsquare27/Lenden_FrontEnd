@@ -35,9 +35,10 @@ interface Branch {
 }
 
 @Component({
-  selector: 'app-create-payout-request',
-  templateUrl: './create-payout-request.component.html',
-  styleUrls: ['./create-payout-request.component.scss'],
+    selector: 'app-create-payout-request',
+    templateUrl: './create-payout-request.component.html',
+    styleUrls: ['./create-payout-request.component.scss'],
+    standalone: false
 })
 export class CreatePayoutRequestComponent implements OnDestroy {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;

@@ -12,12 +12,7 @@ export class QueryModel implements IQueryModel {
   pageSize: number = ITEMS_PER_PAGE;
   sortBy: string = 'id';
   sortOrder: string = 'desc';
-  constructor(
-    pageNo: number,
-    size: number,
-    sortby: string = 'id',
-    sortOder: string = 'desc'
-  ) {
+  constructor(pageNo: number, size: number, sortby: string = 'id', sortOder: string = 'desc') {
     this.pageNumber = pageNo;
     this.pageSize = size;
     this.sortBy = sortby;

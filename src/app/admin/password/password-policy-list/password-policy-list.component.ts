@@ -1,14 +1,15 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { LazyLoadEvent } from 'primeng/api';
 import { PasswordPolicyService } from '../password-policy.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { PasswordPolicy } from '../password-policy.model';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-password-policy-list',
-  templateUrl: './password-policy-list.component.html',
-  styleUrls: ['./password-policy-list.component.scss'],
+    selector: 'app-password-policy-list',
+    templateUrl: './password-policy-list.component.html',
+    styleUrls: ['./password-policy-list.component.scss'],
+    standalone: false
 })
 export class PasswordPolicyListComponent implements OnInit {
   passwordPolicies: PasswordPolicy[] = [];
@@ -61,7 +62,7 @@ export class PasswordPolicyListComponent implements OnInit {
     });
   }
 
-  loadData(event: LazyLoadEvent): void {
+  loadData(event: TableLazyLoadEvent): void {
     this.queryModel.page = event.first! / event.rows! + 1;
     this.queryModel.pageSize = event.rows!;
     this.fetchPasswordPolicies();

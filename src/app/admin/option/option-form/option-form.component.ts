@@ -10,9 +10,10 @@ import {FeatureCodeEnum} from "../../../shared/Entity/feature-code.enum";
 import {catchError, forkJoin, of} from "rxjs";
 
 @Component({
-  selector: 'app-option-form',
-  templateUrl: './option-form.component.html',
-  styleUrls: ['./option-form.component.scss']
+    selector: 'app-option-form',
+    templateUrl: './option-form.component.html',
+    styleUrls: ['./option-form.component.scss'],
+    standalone: false
 })
 export class OptionFormComponent implements OnInit {
   optionInfo: OptionInfo = new OptionInfo();

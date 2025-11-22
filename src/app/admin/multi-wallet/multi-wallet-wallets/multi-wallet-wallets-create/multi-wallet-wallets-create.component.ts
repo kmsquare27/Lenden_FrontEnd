@@ -9,9 +9,10 @@ import { jwtDecode } from 'jwt-decode';
 import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-multi-wallet-wallets-create',
-  templateUrl: './multi-wallet-wallets-create.component.html',
-  styleUrls: ['./multi-wallet-wallets-create.component.scss'],
+    selector: 'app-multi-wallet-wallets-create',
+    templateUrl: './multi-wallet-wallets-create.component.html',
+    styleUrls: ['./multi-wallet-wallets-create.component.scss'],
+    standalone: false
 })
 export class MultiWalletWalletsCreateComponent implements OnInit {
   walletForm: FormGroup | any;

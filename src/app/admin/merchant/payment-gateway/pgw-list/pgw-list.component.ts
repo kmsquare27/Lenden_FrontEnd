@@ -1,7 +1,7 @@
 import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -19,10 +19,11 @@ enum MerchantStatus {
 }
 
 @Component({
-  selector: 'app-pgw-list',
-  templateUrl: './pgw-list.component.html',
-  styleUrls: ['./pgw-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-pgw-list',
+    templateUrl: './pgw-list.component.html',
+    styleUrls: ['./pgw-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class PgwListComponent {
   @ViewChild('dataTable') dataTable: any;
@@ -63,7 +64,7 @@ export class PgwListComponent {
       },
     });
   }
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     if (this.isResetting) {
       return;
     }

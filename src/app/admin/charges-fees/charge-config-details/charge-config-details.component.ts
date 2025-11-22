@@ -6,9 +6,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ChargeService } from '../charge.service';
 
 @Component({
-  selector: 'app-charge-config-details',
-  templateUrl: './charge-config-details.component.html',
-  styleUrls: ['./charge-config-details.component.scss']
+    selector: 'app-charge-config-details',
+    templateUrl: './charge-config-details.component.html',
+    styleUrls: ['./charge-config-details.component.scss'],
+    standalone: false
 })
 export class ChargeConfigDetailsComponent implements OnInit {
 

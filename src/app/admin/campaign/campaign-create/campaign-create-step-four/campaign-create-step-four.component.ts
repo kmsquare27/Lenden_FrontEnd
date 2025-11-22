@@ -6,9 +6,10 @@ import { CampaignService } from '../../campaign.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
-  selector: 'app-campaign-create-step-four',
-  templateUrl: './campaign-create-step-four.component.html',
-  styleUrls: ['./campaign-create-step-four.component.scss']
+    selector: 'app-campaign-create-step-four',
+    templateUrl: './campaign-create-step-four.component.html',
+    styleUrls: ['./campaign-create-step-four.component.scss'],
+    standalone: false
 })
 export class CampaignCreateStepFourComponent {
   triggerForm: any;

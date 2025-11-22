@@ -7,9 +7,10 @@ import { CustomerService } from '../../customer.service';
 import { FileService } from 'src/app/core/services/file.service';
 
 @Component({
-  selector: 'app-customer-onboard-step-three',
-  templateUrl: './customer-onboard-step-three.component.html',
-  styleUrls: ['./customer-onboard-step-three.component.scss']
+    selector: 'app-customer-onboard-step-three',
+    templateUrl: './customer-onboard-step-three.component.html',
+    styleUrls: ['./customer-onboard-step-three.component.scss'],
+    standalone: false
 })
 export class CustomerOnboardStepThreeComponent {
   verifyEkycForm: FormGroup | any;

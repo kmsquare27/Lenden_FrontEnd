@@ -1,12 +1,13 @@
-@import './_variables';
-@import "./_mixins";
-@import "./_preloading";
-@import "./_main";
-@import "./_topbar";
-@import "./_menu";
-@import "./_config";
-@import "./_content";
-@import "./_footer";
-@import "./_responsive";
-@import "./_utils";
-@import "./_typography";
+// Forward all modules to make them available when this file is imported
+@forward './variables';
+@forward "./mixins";
+@forward "./preloading";
+@forward "./main";
+@forward "./topbar";
+@forward "./menu";
+@forward "./config";
+@forward "./content";
+@forward "./footer";
+@forward "./responsive";
+@forward "./utils";
+@forward "./typography";

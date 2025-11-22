@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import * as saveAs from 'file-saver';
-import { LazyLoadEvent } from 'primeng/api';
+import saveAs from 'file-saver';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -10,9 +10,10 @@ import { IReconciliationAggregatorFilter } from '../../reconciliation.model';
 import { ReconciliationService } from '../../reconciliation.service';
 
 @Component({
-  selector: 'app-reconciliation-aggregator-list',
-  templateUrl: './reconciliation-aggregator-list.component.html',
-  styleUrls: ['./reconciliation-aggregator-list.component.scss']
+    selector: 'app-reconciliation-aggregator-list',
+    templateUrl: './reconciliation-aggregator-list.component.html',
+    styleUrls: ['./reconciliation-aggregator-list.component.scss'],
+    standalone: false
 })
 export class ReconciliationAggregatorListComponent {
   queryModel: IReconciliationAggregatorFilter = new IReconciliationAggregatorFilter(0, 10);
@@ -86,7 +87,7 @@ export class ReconciliationAggregatorListComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { TRANSACTION_STATUS } from '../../../../shared/common/common.constant';
 import { ChargeService } from '../../../charges-fees/charge.service';
 import { TransactionFeatureService } from '../../../transaction/transaction-feature/transaction-feature.service';
@@ -8,8 +9,7 @@ import { AlertService } from '../../../../shared/services/alert.service';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { DynamicDetailsPopupComponent } from '../../../transaction/transaction-monitor/transaction-details-popup/transaction-details-popup.component';
-import { LazyLoadEvent } from 'primeng/api';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import {
   BanglaQrCustomerTransactionFilter,
   IBanglaQrCustomerTransaction,
@@ -17,10 +17,11 @@ import {
 import { BanglaQrCustomerService } from '../bangla-qr-customer.service';
 
 @Component({
-  selector: 'app-bangla-qr-customer-transaction-list',
-  templateUrl: './bangla-qr-customer-transaction-list.component.html',
-  styleUrls: ['./bangla-qr-customer-transaction-list.component.scss'],
-  providers: [DialogService, DynamicDialogRef],
+    selector: 'app-bangla-qr-customer-transaction-list',
+    templateUrl: './bangla-qr-customer-transaction-list.component.html',
+    styleUrls: ['./bangla-qr-customer-transaction-list.component.scss'],
+    providers: [DialogService, DynamicDialogRef],
+    standalone: false
 })
 export class BanglaQrCustomerTransactionListComponent implements OnInit {
   ref: DynamicDialogRef | undefined;
@@ -140,7 +141,7 @@ export class BanglaQrCustomerTransactionListComponent implements OnInit {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

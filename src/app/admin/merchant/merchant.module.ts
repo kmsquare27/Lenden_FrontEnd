@@ -8,7 +8,7 @@ import { DialogService } from 'primeng/dynamicdialog';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
 import { InplaceModule } from 'primeng/inplace';
-import { InputTextareaModule } from 'primeng/inputtextarea';
+import { TextareaModule } from 'primeng/textarea';
 import { StepsModule } from 'primeng/steps';
 import { SharedModule as CustomSharedModule } from 'src/app/shared/shared.module';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
@@ -92,7 +92,7 @@ import { PgwFormComponent } from './payment-gateway/pgw-form/pgw-form.component'
     CustomSharedModule,
     DialogModule,
     MerchantRegistrationComponent,
-    InputTextareaModule,
+    TextareaModule,
   ],
   providers: [ConfirmationService, DialogService],
 })

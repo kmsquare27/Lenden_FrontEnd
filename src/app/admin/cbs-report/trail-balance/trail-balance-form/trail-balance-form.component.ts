@@ -1,23 +1,24 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { LazyLoadEvent } from 'primeng/api';
 import { differenceInDays, format } from 'date-fns';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
+
 import { ErrorMessage } from '../../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { ITrailBalance } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
-import { GenerateReportService } from 'src/app/shared/services/generate-report.service';
 
 export let data: any;
 @Component({
   selector: 'app-general-ledger-form',
   templateUrl: './trail-balance-form.component.html',
   styleUrls: ['./trail-balance-form.component.scss'],
+  standalone: false,
 })
 export class TrailBalanceFormComponent implements OnInit {
   queryModel: ITrailBalance = new ITrailBalance(0, 10);
@@ -154,40 +155,25 @@ export class TrailBalanceFormComponent implements OnInit {
     const toDate = this.trialBalanceForm.get('toDate').value;
 
     if (fromDate && toDate && fromDate > toDate) {
-      this.trialBalanceForm
-        .get('fromDate')
-        .setErrors({ greaterThanEndDate: true });
-      this.trialBalanceForm
-        .get('toDate')
-        .setErrors({ lessThanStartDate: true });
+      this.trialBalanceForm.get('fromDate').setErrors({ greaterThanEndDate: true });
+      this.trialBalanceForm.get('toDate').setErrors({ lessThanStartDate: true });
 
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.GREATER_THAN_END_DATE,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.alertService.showCommonAlertMessage(ErrorMessage.GREATER_THAN_END_DATE, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.trialBalanceForm.get('fromDate').setErrors(null);
       this.trialBalanceForm.get('toDate').setErrors(null);
     }
 
     if (fromDate && fromDate > this.today) {
-      this.trialBalanceForm
-        .get('fromDate')
-        .setErrors({ greaterThanToday: true });
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.START_DATE_GREATER_THAN_TODAY,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.trialBalanceForm.get('fromDate').setErrors({ greaterThanToday: true });
+      this.alertService.showCommonAlertMessage(ErrorMessage.START_DATE_GREATER_THAN_TODAY, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.trialBalanceForm.get('fromDate').setErrors(null);
     }
 
     if (toDate && toDate > this.today) {
       this.trialBalanceForm.get('toDate').setErrors({ greaterThanToday: true });
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.END_DATE_GREATER_THAN_TODAY,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.alertService.showCommonAlertMessage(ErrorMessage.END_DATE_GREATER_THAN_TODAY, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.trialBalanceForm.get('toDate').setErrors(null);
     }
@@ -216,9 +202,7 @@ export class TrailBalanceFormComponent implements OnInit {
           data = res;
 
           this.columnHeaders = res.data.columnHeaders;
-          this.columnNames = this.columnHeaders.map(
-            (column) => column.columnName
-          );
+          this.columnNames = this.columnHeaders.map((column) => column.columnName);
           this.rows = this.data.map((column) => column.row);
 
           this.colSize = this.columnNames.length;
@@ -238,10 +222,7 @@ export class TrailBalanceFormComponent implements OnInit {
         // );
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -261,14 +242,9 @@ export class TrailBalanceFormComponent implements OnInit {
       }
 
       // Format date range text
-      this.downloadDateRangeText = `${format(
-        fromDate,
-        'dd-MM-yyyy'
-      )} to ${format(toDate, 'dd-MM-yyyy')}`;
+      this.downloadDateRangeText = `${format(fromDate, 'dd-MM-yyyy')} to ${format(toDate, 'dd-MM-yyyy')}`;
     } else if (!fromDate || !toDate) {
-      this.alertService.showErrorMessage(
-        'Please select both From Date and To Date for download request.'
-      );
+      this.alertService.showErrorMessage('Please select both From Date and To Date for download request.');
       return;
     } else {
       const today = new Date();
@@ -303,9 +279,7 @@ export class TrailBalanceFormComponent implements OnInit {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.alertService.showSuccessMessage(response.responseMessage);
         } else {
-          this.alertService.showErrorMessage(
-            'Failed to request download: ' + response.responseMessage
-          );
+          this.alertService.showErrorMessage('Failed to request download: ' + response.responseMessage);
         }
         this.downloadLoading = false;
       },

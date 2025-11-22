@@ -2,9 +2,10 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { FormGroup, FormControl } from '@angular/forms';
 
 @Component({
-  selector: 'app-transaction-filter',
-  templateUrl: './transaction-filter.component.html',
-  styleUrls: ['./transaction-filter.component.scss']
+    selector: 'app-transaction-filter',
+    templateUrl: './transaction-filter.component.html',
+    styleUrls: ['./transaction-filter.component.scss'],
+    standalone: false
 })
 export class TransactionFilterComponent {
   filterForm: FormGroup | null = null;

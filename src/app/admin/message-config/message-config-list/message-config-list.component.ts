@@ -8,9 +8,10 @@ import { IMessageConfig } from '../message-config-model';
 import { MessageConfigService } from '../message-config.service';
 
 @Component({
-  selector: 'app-message-config-list',
-  templateUrl: './message-config-list.component.html',
-  styleUrls: ['./message-config-list.component.scss'],
+    selector: 'app-message-config-list',
+    templateUrl: './message-config-list.component.html',
+    styleUrls: ['./message-config-list.component.scss'],
+    standalone: false
 })
 export class MessageConfigListComponent {
   queryModel: IMessageConfig = {

@@ -11,9 +11,10 @@ import { ChargeService } from '../charge.service';
 import { TransactionFeatureService } from '../../transaction/transaction-feature/transaction-feature.service';
 
 @Component({
-  selector: 'app-charge-config-form',
-  templateUrl: './charge-config-form.component.html',
-  styleUrls: ['./charge-config-form.component.scss']
+    selector: 'app-charge-config-form',
+    templateUrl: './charge-config-form.component.html',
+    styleUrls: ['./charge-config-form.component.scss'],
+    standalone: false
 })
 export class ChargeConfigFormComponent implements OnInit {
 

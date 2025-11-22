@@ -8,6 +8,7 @@ export interface AppConfig {
   ripple: boolean;
   menuMode: string;
   scale: number;
+  darkMode: boolean;
 }
 
 interface LayoutState {
@@ -28,8 +29,9 @@ export class LayoutService {
     inputStyle: 'outlined',
     menuMode: 'static',
     colorScheme: 'light',
-    theme: 'lara-light-blue',
+    theme: 'aura',
     scale: 14,
+    darkMode: false,
   };
 
   state: LayoutState = {
@@ -62,8 +64,7 @@ export class LayoutService {
     }
 
     if (this.isDesktop()) {
-      this.state.staticMenuDesktopInactive =
-        !this.state.staticMenuDesktopInactive;
+      this.state.staticMenuDesktopInactive = !this.state.staticMenuDesktopInactive;
     } else {
       this.state.staticMenuMobileActive = !this.state.staticMenuMobileActive;
 
@@ -109,5 +110,22 @@ export class LayoutService {
 
   onConfigUpdate() {
     this.configUpdate.next(this.config);
+  }
+
+  toggleDarkMode() {
+    this.config.darkMode = !this.config.darkMode;
+    this.config.colorScheme = this.config.darkMode ? 'dark' : 'light';
+
+    if (this.config.darkMode) {
+      document.documentElement.classList.add('app-dark');
+    } else {
+      document.documentElement.classList.remove('app-dark');
+    }
+
+    this.onConfigUpdate();
+  }
+
+  applyScale() {
+    document.documentElement.style.fontSize = this.config.scale + 'px';
   }
 }

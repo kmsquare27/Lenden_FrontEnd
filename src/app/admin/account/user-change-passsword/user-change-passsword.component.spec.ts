@@ -8,9 +8,8 @@ describe('UserChangePassswordComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ UserChangePassswordComponent ]
-    })
-    .compileComponents();
+      declarations: [UserChangePassswordComponent],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(UserChangePassswordComponent);
     component = fixture.componentInstance;

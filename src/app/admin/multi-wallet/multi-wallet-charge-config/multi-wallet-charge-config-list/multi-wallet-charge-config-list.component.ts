@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { catchError, forkJoin, of } from 'rxjs';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -10,9 +10,10 @@ import { MultiWalletChargeConfigFilter } from '../multi-wallet-charge-config.mod
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
-  selector: 'app-multi-wallet-charge-config-list',
-  templateUrl: './multi-wallet-charge-config-list.component.html',
-  styleUrls: ['./multi-wallet-charge-config-list.component.scss'],
+    selector: 'app-multi-wallet-charge-config-list',
+    templateUrl: './multi-wallet-charge-config-list.component.html',
+    styleUrls: ['./multi-wallet-charge-config-list.component.scss'],
+    standalone: false
 })
 export class MultiWalletChargeConfigListComponent {
   featureList: string[] = [];
@@ -74,7 +75,7 @@ export class MultiWalletChargeConfigListComponent {
       });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     if (this.multiWalletChargeConfigList.length > 0) {
       this.queryModel = {
         ...this.commonService.getPaginationQuery(event, this.queryModel),

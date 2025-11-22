@@ -4,15 +4,16 @@ import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { TopupHeadtitleService } from '../topup-headtitle.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
 
 @Component({
-  selector: 'app-topup-headtitle-list',
-  templateUrl: './topup-headtitle-list.component.html',
-  styleUrls: ['./topup-headtitle-list.component.css']
+    selector: 'app-topup-headtitle-list',
+    templateUrl: './topup-headtitle-list.component.html',
+    styleUrls: ['./topup-headtitle-list.component.css'],
+    standalone: false
 })
 export class TopupHeadtitleListComponent  {
   queryModel: ITopupHeadTitleFilterByOperator = new ITopupHeadTitleFilterByOperator(0, 10);
@@ -70,7 +71,7 @@ export class TopupHeadtitleListComponent  {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getAllList();
   }

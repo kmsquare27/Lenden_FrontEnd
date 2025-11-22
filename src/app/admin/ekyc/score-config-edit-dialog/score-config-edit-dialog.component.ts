@@ -7,9 +7,10 @@ import { ConfiguredScore } from '../ekyc.model';
 import { AlertService } from '../../../shared/services/alert.service';
 
 @Component({
-  selector: 'app-score-config-edit-dialog',
-  templateUrl: './score-config-edit-dialog.component.html',
-  styleUrls: ['./score-config-edit-dialog.component.scss'],
+    selector: 'app-score-config-edit-dialog',
+    templateUrl: './score-config-edit-dialog.component.html',
+    styleUrls: ['./score-config-edit-dialog.component.scss'],
+    standalone: false
 })
 export class ScoreConfigEditDialogComponent {
   editForm!: FormGroup;

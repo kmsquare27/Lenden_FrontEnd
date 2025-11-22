@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { AccountService } from 'src/app/auth/account.service';
 import { MessageService } from 'primeng/api';
-import { AlertService } from 'src/app/shared/services/alert.service';
+import { AccountService } from 'src/app/auth/account.service';
 import { EncryptionService } from 'src/app/auth/encryption.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
   selector: 'app-user-change-passsword',
   templateUrl: './user-change-passsword.component.html',
   styleUrls: ['./user-change-passsword.component.scss'],
+  standalone: false,
 })
 export class UserChangePassswordComponent {
   changePasswordForm: FormGroup = this.fb.group({
@@ -43,9 +44,7 @@ export class UserChangePassswordComponent {
     const confirmPassword = formGroup.get('confirmPassword')?.value;
 
     if (currentPassword === newPassword && newPassword !== '') {
-      formGroup
-        .get('confirmPassword')
-        ?.setErrors({ currentEqualsNewPassword: true });
+      formGroup.get('confirmPassword')?.setErrors({ currentEqualsNewPassword: true });
     } else {
       formGroup.get('confirmPassword')?.setErrors(null);
     }
@@ -59,15 +58,12 @@ export class UserChangePassswordComponent {
 
   submit(): void {
     if (this.changePasswordForm.valid) {
-      const currentPassword =
-        this.changePasswordForm.get('currentPassword')?.value;
+      const currentPassword = this.changePasswordForm.get('currentPassword')?.value;
       const newPassword = this.changePasswordForm.get('newPassword')?.value;
-      const confirmPassword =
-        this.changePasswordForm.get('confirmPassword')?.value;
+      const confirmPassword = this.changePasswordForm.get('confirmPassword')?.value;
 
       if (currentPassword != newPassword && newPassword === confirmPassword) {
-        const { currentPassword, newPassword, confirmPassword } =
-          this.changePasswordForm.value;
+        const { currentPassword, newPassword, confirmPassword } = this.changePasswordForm.value;
         this.accountService
           .changePassword({
             currentPassword: this.encryptionService.encrypt(currentPassword),
@@ -77,26 +73,17 @@ export class UserChangePassswordComponent {
           .subscribe({
             next: (res: any) => {
               if (res) {
-                this.alertService.showCommonAlertMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
+                this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
               }
             },
             error: (err: any) => {
-              this.alertService.showCommonAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
+              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
             },
           });
         // this.alertService.showCommonAlertMessage("Current password and new password should not be the same.", 'error');
       } else {
         // this.alertService.showCommonAlertMessage("Password changed successfully.", 'success');
-        this.alertService.showCommonAlertMessage(
-          'Current password and new password should not be the same.',
-          'error'
-        );
+        this.alertService.showCommonAlertMessage('Current password and new password should not be the same.', 'error');
       }
     }
   }

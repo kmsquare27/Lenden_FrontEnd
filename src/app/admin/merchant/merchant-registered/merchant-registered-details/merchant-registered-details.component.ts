@@ -7,7 +7,7 @@ import { MerchantService } from '../../merchant.service';
 import { IMerchantRegistered } from '../merchant-registered.model';
 import { IMerchantRequest } from '../merchant-registered.model';
 import { IMerchantBankAccount } from '../../merchant-request/merchant-request.model';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { MerchantRateCardService } from 'src/app/admin/merchant-rate-card/merchant-rate-card.service';
@@ -17,9 +17,10 @@ import { ILinkedBankFilter } from 'src/app/admin/bank-management/bank-management
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 
 @Component({
-  selector: 'app-merchant-registered-details',
-  templateUrl: './merchant-registered-details.component.html',
-  styleUrls: ['./merchant-registered-details.component.scss'],
+    selector: 'app-merchant-registered-details',
+    templateUrl: './merchant-registered-details.component.html',
+    styleUrls: ['./merchant-registered-details.component.scss'],
+    standalone: false
 })
 export class MerchantRegisteredDetailsComponent {
   base64Image: string = '';

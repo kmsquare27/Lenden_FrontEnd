@@ -1,19 +1,20 @@
 import { Component, OnInit } from '@angular/core';
 import { QueryModel } from './../../../shared/common/query.model';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ITicketFilter } from '../ticket.model';
 import { TicketService } from '../ticket.service';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { ActivatedRoute } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 
 @Component({
-  selector: 'app-ticket-inventory-list',
-  templateUrl: './ticket-inventory-list.component.html',
-  styleUrls: ['./ticket-inventory-list.component.scss']
+    selector: 'app-ticket-inventory-list',
+    templateUrl: './ticket-inventory-list.component.html',
+    styleUrls: ['./ticket-inventory-list.component.scss'],
+    standalone: false
 })
 export class TicketInventoryListComponent implements OnInit {
   queryModel: ITicketFilter = new ITicketFilter(0, 10);
@@ -107,7 +108,7 @@ export class TicketInventoryListComponent implements OnInit {
     })
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.inventotyList();
   }

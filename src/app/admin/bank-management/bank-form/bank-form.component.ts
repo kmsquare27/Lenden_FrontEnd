@@ -9,9 +9,10 @@ import { IBankInfo } from '../bank-management.models';
 import { BankManagementService } from '../bank-management.service';
 
 @Component({
-  selector: 'app-bank-form',
-  templateUrl: './bank-form.component.html',
-  styleUrls: ['./bank-form.component.scss']
+    selector: 'app-bank-form',
+    templateUrl: './bank-form.component.html',
+    styleUrls: ['./bank-form.component.scss'],
+    standalone: false
 })
 export class BankFormComponent implements OnInit {
   bankDetails: IBankInfo | null = null;

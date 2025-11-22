@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent, MenuItem } from 'primeng/api';
+import { ConfirmationService, MenuItem ,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CampaignService } from '../campaign.service';
@@ -9,9 +9,10 @@ import { Campaign, CampaignFilter } from '../campaign.model';
 import { catchError, of } from 'rxjs';
 
 @Component({
-  selector: 'app-campaign-draft',
-  templateUrl: './campaign-draft.component.html',
-  styleUrls: ['./campaign-draft.component.scss']
+    selector: 'app-campaign-draft',
+    templateUrl: './campaign-draft.component.html',
+    styleUrls: ['./campaign-draft.component.scss'],
+    standalone: false
 })
 
 export class CampaignDraftComponent {
@@ -89,7 +90,7 @@ export class CampaignDraftComponent {
     });
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

@@ -4,6 +4,7 @@ import { environment } from 'src/environments/environment';
 export const FALLBACK_IMAGE_URL = 'assets/images/placeholder.png'; // Path to your placeholder image
 export const MOBILE_NUM_REGEX = new RegExp(/^01(3|4|5|6|7|8|9)[0-9]{8}$/);
 export const EMAIL_PATTERN = new RegExp(
+  // eslint-disable-next-line no-useless-escape
   /^(?:[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+\.)*[\w\!\#\$\%\&\'\*\+\-\/\=\?\^\`\{\|\}\~]+@(?:(?:(?:[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!\.)){0,61}[a-zA-Z0-9]?\.)+[a-zA-Z0-9](?:[a-zA-Z0-9\-](?!$)){0,61}[a-zA-Z0-9]?)|(?:\[(?:(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\.){3}(?:[01]?\d{1,2}|2[0-4]\d|25[0-5])\]))$/
 );
 
@@ -47,9 +48,7 @@ export const USER_TYPE_LIST = [
 ];
 
 export function getUserTypeLabel(value: string | number): string {
-  return (
-    USER_TYPE_LIST.find((type) => type.value === String(value))?.label ?? ''
-  );
+  return USER_TYPE_LIST.find((type) => type.value === String(value))?.label ?? '';
 }
 
 export enum UserType {
@@ -107,14 +106,10 @@ export const formatDate = (today: any) => {
 };
 
 type NonNullableObject<T> = {
-  [K in keyof T]: T[K] extends object
-    ? NonNullableObject<T[K]>
-    : Exclude<T[K], null | undefined>;
+  [K in keyof T]: T[K] extends object ? NonNullableObject<T[K]> : Exclude<T[K], null | undefined>;
 };
 
-export function removeNullAndUndefined<T extends object>(
-  obj: T
-): NonNullableObject<T> {
+export function removeNullAndUndefined<T extends object>(obj: T): NonNullableObject<T> {
   return _.omitBy(
     _.mapValues(obj, (value: any) => {
       if (_.isObject(value) && !_.isArray(value)) {
@@ -131,15 +126,8 @@ export const LOCALE_LIST = [
   { value: 'bn', label: 'Bangla' },
 ];
 
-export function formatNumberWithFourDecimalsWithoutPadding(
-  value: string | number
-): string {
-  if (
-    _.isNil(value) ||
-    _.isNaN(Number(value)) ||
-    _.isEmpty(value.toString().trim())
-  )
-    return '';
+export function formatNumberWithFourDecimalsWithoutPadding(value: string | number): string {
+  if (_.isNil(value) || _.isNaN(Number(value)) || _.isEmpty(value.toString().trim())) return '';
   const num = Number(value);
   const [intPart, decPart] = num.toFixed(4).split('.');
   if (_.toNumber(decPart) === 0) return intPart;
@@ -164,15 +152,8 @@ export function formatNumberWithFourDecimalsWithoutPadding(
 //   return num.toFixed(4);
 // }
 
-export const formatNumberWithFourDecimals = (
-  value: number | string
-): string => {
-  if (
-    _.isNil(value) ||
-    _.isNaN(Number(value)) ||
-    _.isEmpty(value.toString().trim())
-  )
-    return '';
+export const formatNumberWithFourDecimals = (value: number | string): string => {
+  if (_.isNil(value) || _.isNaN(Number(value)) || _.isEmpty(value.toString().trim())) return '';
   if (value === null || value === undefined) return '0.0000';
 
   const num = typeof value === 'string' ? parseFloat(value) : value;
@@ -233,9 +214,7 @@ export enum KycStatusString {
 export const getUserTypesAsOptions = (filterOut: UserType[] = []) => {
   return Object.keys(UserType)
     .filter((key) => isNaN(Number(key)) && key !== 'All')
-    .filter(
-      (key) => !filterOut.includes(UserType[key as keyof typeof UserType])
-    )
+    .filter((key) => !filterOut.includes(UserType[key as keyof typeof UserType]))
     .map((key) => ({
       label: key.replace('_', ' '),
       value: UserType[key as keyof typeof UserType],
@@ -244,13 +223,12 @@ export const getUserTypesAsOptions = (filterOut: UserType[] = []) => {
 
 export const getOnlyStatusList = (noCheckerMakerFailed?: boolean) => {
   if (noCheckerMakerFailed) {
-    return EMONEY_STATUS.filter(
-      (status) =>
-        status.value !== '2' && status.value !== '3' && status.value !== '6'
-    ).map((status) => ({
-      label: status.label,
-      value: Number(status.value),
-    }));
+    return EMONEY_STATUS.filter((status) => status.value !== '2' && status.value !== '3' && status.value !== '6').map(
+      (status) => ({
+        label: status.label,
+        value: Number(status.value),
+      })
+    );
   }
 
   return EMONEY_STATUS.map((status) => ({

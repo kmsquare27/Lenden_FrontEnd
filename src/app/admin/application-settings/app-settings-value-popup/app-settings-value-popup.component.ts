@@ -3,9 +3,10 @@ import { DialogService, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { CommonModule } from '@angular/common';
 
 @Component({
-  selector: 'app-dynamic-details',
-  templateUrl: './app-settings-value-popup.component.html',
-  styleUrls: ['./app-settings-value-popup.component.scss'],
+    selector: 'app-dynamic-details',
+    templateUrl: './app-settings-value-popup.component.html',
+    styleUrls: ['./app-settings-value-popup.component.scss'],
+    standalone: false
 })
 export class AppSettingsValuePopupComponent {
   requestDetails: any;

@@ -12,9 +12,10 @@ import {
 import { JournalService } from '../../journal/journal.service';
 
 @Component({
-  selector: 'app-biller-account-statement',
-  templateUrl: './biller-account-statement.component.html',
-  styleUrls: ['./biller-account-statement.component.scss'],
+    selector: 'app-biller-account-statement',
+    templateUrl: './biller-account-statement.component.html',
+    styleUrls: ['./biller-account-statement.component.scss'],
+    standalone: false
 })
 export class BillerAccountStatementComponent implements OnInit {
   maxFromDate: Date = new Date();

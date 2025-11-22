@@ -1,15 +1,16 @@
 import { Component } from '@angular/core';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { BillerFilter, IBiller } from '../biller-management.model';
 import { BillingManagementService } from '../billing-management.service';
 
 @Component({
-  selector: 'app-biller-list',
-  templateUrl: './biller-list.component.html',
-  styleUrls: ['./biller-list.component.scss'],
-  providers: [ConfirmationService]
+    selector: 'app-biller-list',
+    templateUrl: './biller-list.component.html',
+    styleUrls: ['./biller-list.component.scss'],
+    providers: [ConfirmationService],
+    standalone: false
 })
 export class BillerListComponent {
   queryModel: BillerFilter = new BillerFilter(0, 10);
@@ -36,7 +37,7 @@ export class BillerListComponent {
     })
   }
 
-  loadData(event: LazyLoadEvent) {
+  loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getBillerList();
   }

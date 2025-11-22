@@ -1,18 +1,7 @@
-import {
-  Component,
-  Input,
-  Output,
-  EventEmitter,
-  OnInit,
-  OnChanges,
-  SimpleChanges,
-} from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import {
-  DynamicTableColumn,
-  DynamicTableConfig,
-  PaginationEvent,
-} from './dynamic-table.interface';
+
+import { DynamicTableColumn, DynamicTableConfig, PaginationEvent } from './dynamic-table.interface';
 import { JsonViewerModalComponent } from '../json-viewer-modal/json-viewer-modal.component';
 
 @Component({
@@ -20,6 +9,7 @@ import { JsonViewerModalComponent } from '../json-viewer-modal/json-viewer-modal
   templateUrl: './dynamic-table.component.html',
   styleUrls: ['./dynamic-table.component.scss'],
   providers: [DialogService],
+  standalone: false,
 })
 export class DynamicTableComponent implements OnInit, OnChanges {
   @Input() data: any[] = [];
@@ -87,8 +77,7 @@ export class DynamicTableComponent implements OnInit, OnChanges {
         }
         // Optionally, set the first non-empty type as fallback type
         if (type === 'text' && typeof value === 'number') type = 'number';
-        else if (type === 'text' && this.detectColumnType(value) === 'date')
-          type = 'date';
+        else if (type === 'text' && this.detectColumnType(value) === 'date') type = 'date';
       }
 
       return {
@@ -134,10 +123,7 @@ export class DynamicTableComponent implements OnInit, OnChanges {
       /^\d{2}\/\d{2}\/\d{4}/, // MM/DD/YYYY
     ];
 
-    return (
-      datePatterns.some((pattern) => pattern.test(value)) &&
-      !Number.isNaN(Date.parse(value))
-    );
+    return datePatterns.some((pattern) => pattern.test(value)) && !Number.isNaN(Date.parse(value));
   }
 
   /**
@@ -184,26 +170,18 @@ export class DynamicTableComponent implements OnInit, OnChanges {
    */
   isJsonValue(value: any): boolean {
     // If it's already an object (but not Date or Array), it's JSON
-    if (
-      typeof value === 'object' &&
-      value !== null &&
-      !(value instanceof Date) &&
-      !Array.isArray(value)
-    ) {
+    if (typeof value === 'object' && value !== null && !(value instanceof Date) && !Array.isArray(value)) {
       return true;
     }
 
     // If it's a string, try to parse it as JSON
     if (typeof value === 'string') {
       const trimmed = value.trim();
-      if (
-        (trimmed.startsWith('{') && trimmed.endsWith('}')) ||
-        (trimmed.startsWith('[') && trimmed.endsWith(']'))
-      ) {
+      if ((trimmed.startsWith('{') && trimmed.endsWith('}')) || (trimmed.startsWith('[') && trimmed.endsWith(']'))) {
         try {
           const parsed = JSON.parse(trimmed);
           return typeof parsed === 'object' && parsed !== null;
-        } catch (e) {
+        } catch (_e) {
           return false;
         }
       }

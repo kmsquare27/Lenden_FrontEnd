@@ -1,0 +1,69 @@
+<div class="layout-topbar bg-white/80 backdrop-blur-[8px] flex items-center">
+  <div class="flex items-center gap-2 w-[18.57rem] -ml-4 justify-center">
+    <a class="layout-topbar-logo min-w-0 py-1" [routerLink]="[homeRoute]">
+      <img src="../../assets/images/logo/Telecash_logo_small.svg" alt="logo" class="w-auto !h-[3.4rem]" />
+    </a>
+  </div>
+  <p-button
+    #menubutton
+    icon="pi pi-bars"
+    [rounded]="true"
+    [text]="true"
+    severity="secondary"
+    size="small"
+    (onClick)="layoutService.onMenuToggle()"
+  />
+
+  <!-- <app-breadcrumb></app-breadcrumb> -->
+  <p-button
+    #topbarmenubutton
+    icon="pi pi-ellipsis-v"
+    class="layout-topbar-menu-button layout-topbar-button"
+    [rounded]="true"
+    [text]="true"
+    size="small"
+    (onClick)="layoutService.showProfileSidebar()"
+  />
+  <!-- <p-button
+    #topbarmenubutton
+    icon="pi pi-ellipsis-v"
+    [rounded]="true"
+    [text]="true"
+    size="small"
+    (click)="layoutService.showProfileSidebar()"
+  >
+  </p-button> -->
+
+  <div
+    #topbarmenu
+    class="layout-topbar-menu flex items-center mr-5"
+    [ngClass]="{
+      'layout-topbar-menu-mobile-active': layoutService.state.profileSidebarVisible,
+    }"
+  >
+    <button
+      (click)="menu.toggle($event)"
+      pRipple
+      class="relative overflow-hidden w-full border-0 bg-transparent flex gap-2 items-center p-2 pl-4 hover:bg-surface-100 dark:hover:bg-surface-800 rounded-none cursor-pointer transition-colors duration-200"
+    >
+      <p-overlay-badge
+        [severity]="user?.active ? 'success' : 'danger'"
+        styleClass="mr-1"
+        class="inline-flex items-center"
+      >
+        <p-avatar
+          class="p-overlay-badge"
+          image="https://primefaces.org/cdn/primeng/images/demo/avatar/amyelsner.png"
+          shape="circle"
+          size="normal"
+        />
+      </p-overlay-badge>
+      <span class="inline-flex flex-col text-sm mr-2">
+        <span class="font-bold">{{ user?.fullName || 'Profile' }}</span>
+        <span class="text-sm self-start justify-start">{{ user?.phoneNo || '-' }}</span>
+      </span>
+      <i class="pi pi-chevron-down ml-auto !text-[12px]"></i>
+    </button>
+  </div>
+</div>
+<p-menu #menu [popup]="true" [model]="items" appendTo="body" [autoZIndex]="true" [baseZIndex]="10000"></p-menu>

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -12,9 +12,10 @@ import {
 import { MerchantTransactionCategoryService } from '../merchant-transaction-category.service';
 
 @Component({
-  selector: 'app-merchant-transaction-category-list',
-  templateUrl: './merchant-transaction-category-list.component.html',
-  styleUrls: ['./merchant-transaction-category-list.component.scss'],
+    selector: 'app-merchant-transaction-category-list',
+    templateUrl: './merchant-transaction-category-list.component.html',
+    styleUrls: ['./merchant-transaction-category-list.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionCategoryListComponent {
   queryModel: IMerchantTransactionCategoryFilter =
@@ -70,7 +71,7 @@ export class MerchantTransactionCategoryListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

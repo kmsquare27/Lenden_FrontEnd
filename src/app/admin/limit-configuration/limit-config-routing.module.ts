@@ -1,9 +1,9 @@
 import { NgModule } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { RouterModule, Routes } from '@angular/router';
-import { LimitConfigComponent } from './limit-config.component';
-import { LimitConfigDetailsComponent } from './limit-config-details/limit-config-details.component';
+
+// import { LimitConfigDetailsComponent } from './limit-config-details/limit-config-details.component';
 import { LimitConfigFormComponent } from './limit-config-form/limit-config-form.component';
+import { LimitConfigComponent } from './limit-config.component';
 
 const routes: Routes = [
   {

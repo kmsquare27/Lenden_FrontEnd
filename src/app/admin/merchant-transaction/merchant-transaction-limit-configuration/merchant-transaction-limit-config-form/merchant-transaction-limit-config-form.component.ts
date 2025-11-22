@@ -11,9 +11,10 @@ import { MerchantTransactionLimitConfigService } from '../merchant-transaction-l
 import { MerchantGroupService } from 'src/app/admin/merchant-group/merchant-group.service';
 
 @Component({
-  selector: 'app-limit-config-form',
-  templateUrl: './merchant-transaction-limit-config-form.component.html',
-  styleUrls: ['./merchant-transaction-limit-config-form.component.scss']
+    selector: 'app-limit-config-form',
+    templateUrl: './merchant-transaction-limit-config-form.component.html',
+    styleUrls: ['./merchant-transaction-limit-config-form.component.scss'],
+    standalone: false
 })
 export class MerchantTransactionLimitConfigFormComponent implements OnInit {
 

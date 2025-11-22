@@ -1,7 +1,7 @@
 import { HttpHeaders } from '@angular/common/http';
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute, ParamMap, Data } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Observable, combineLatest, tap, switchMap } from 'rxjs';
 import {
@@ -27,9 +27,10 @@ import {
 } from '../billing-integration.service';
 
 @Component({
-  selector: 'app-billing-integration-list',
-  templateUrl: './billing-integration-list.component.html',
-  styleUrls: ['./billing-integration-list.component.scss'],
+    selector: 'app-billing-integration-list',
+    templateUrl: './billing-integration-list.component.html',
+    styleUrls: ['./billing-integration-list.component.scss'],
+    standalone: false
 })
 export class BillingIntegrationListComponent {
   billingIntegrations: IBillingIntegration[] | any[] = [];
@@ -114,7 +115,7 @@ export class BillingIntegrationListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

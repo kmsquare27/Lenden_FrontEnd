@@ -3,9 +3,10 @@ import { ActivatedRoute } from '@angular/router';
 import { MenuService } from '../menu.service';
 
 @Component({
-  selector: 'app-menudetails',
-  templateUrl: './menudetails.component.html',
-  styleUrls: ['./menudetails.component.scss'],
+    selector: 'app-menudetails',
+    templateUrl: './menudetails.component.html',
+    styleUrls: ['./menudetails.component.scss'],
+    standalone: false
 })
 export class MenudetailsComponent implements OnInit {
   subMenuDetails: any;

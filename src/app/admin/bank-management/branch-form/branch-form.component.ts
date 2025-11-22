@@ -8,9 +8,10 @@ import { IBranchInfo } from '../bank-management.models';
 import { BankManagementService } from '../bank-management.service';
 
 @Component({
-  selector: 'app-branch-form',
-  templateUrl: './branch-form.component.html',
-  styleUrls: ['./branch-form.component.scss'],
+    selector: 'app-branch-form',
+    templateUrl: './branch-form.component.html',
+    styleUrls: ['./branch-form.component.scss'],
+    standalone: false
 })
 export class BranchFormComponent implements OnInit {
   branchDetails: IBranchInfo | null = null;

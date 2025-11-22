@@ -1,17 +1,18 @@
 import { Component } from '@angular/core';
 import { IMerchantGroupFilter } from '../merchant-group.model';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { MerchantGroupService } from '../merchant-group.service';
 
 @Component({
-  selector: 'app-merchant-group-list',
-  templateUrl: './merchant-group-list.component.html',
-  styleUrls: ['./merchant-group-list.component.scss'],
+    selector: 'app-merchant-group-list',
+    templateUrl: './merchant-group-list.component.html',
+    styleUrls: ['./merchant-group-list.component.scss'],
+    standalone: false
 })
 export class MerchantGroupListComponent {
   queryModel: IMerchantGroupFilter = new IMerchantGroupFilter(0, 10);
@@ -51,7 +52,7 @@ export class MerchantGroupListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

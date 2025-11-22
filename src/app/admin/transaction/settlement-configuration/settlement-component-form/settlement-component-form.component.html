@@ -1,20 +1,22 @@
 <div class="col-12">
   <div class="card max-w-7xl mx-auto">
     <div class="card-title">
-      <h3>{{ isEditMode ? "Edit" : "Create" }} GL to GL Transfer Configuration</h3>
+      <h3>{{ isEditMode ? 'Edit' : 'Create' }} GL to GL Transfer Configuration</h3>
     </div>
 
     <div class="col-12">
       <form [formGroup]="settlementForm" class="form-container">
-        <div
-          class="p-fluid p-form grid d-flex flex-column align-items-center col-lg-8 col-md-12 col-sm-12">
-
+        <div class="p-fluid p-form grid d-flex flex-column align-items-center col-lg-8 col-md-12 col-sm-12">
           <!-- Configuration Name -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="configurationName">Configuration Name <span
-                class="required">*</span></label>
-            <input pInputText id="configurationName" type="text" formControlName="configurationName"
-              placeholder="Enter configuration name" />
+            <label for="configurationName">Configuration Name <span class="required">*</span></label>
+            <input
+              pInputText
+              id="configurationName"
+              type="text"
+              formControlName="configurationName"
+              placeholder="Enter configuration name"
+            />
             <div *ngIf="isFieldInvalid('configurationName')" class="text-danger mt-1">
               {{ getFieldError('configurationName') }}
             </div>
@@ -23,8 +25,14 @@
           <!-- Description -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="description">Description <span class="required">*</span></label>
-            <textarea pInputTextarea id="description" rows="3" formControlName="description"
-              placeholder="Enter description" class="form-control"></textarea>
+            <textarea
+              pInputTextarea
+              id="description"
+              rows="3"
+              formControlName="description"
+              placeholder="Enter description"
+              class="form-control"
+            ></textarea>
             <div *ngIf="isFieldInvalid('description')" class="text-danger mt-1">
               {{ getFieldError('description') }}
             </div>
@@ -46,9 +54,15 @@
           <!-- Liability Account -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="fromGlAccountId">From GL Account <span class="required">*</span></label>
-            <p-dropdown [options]="glAccounts" placeholder="Select From GL Account"
-              formControlName="fromGlAccountId" optionLabel="name" optionValue="id" [filter]="true"
-              styleClass="w-full">
+            <p-dropdown
+              [options]="glAccounts"
+              placeholder="Select From GL Account"
+              formControlName="fromGlAccountId"
+              optionLabel="name"
+              optionValue="id"
+              [filter]="true"
+              styleClass="w-full"
+            >
               <ng-template let-account pTemplate="item">
                 {{ account.name + ' (' + account.glCode + ')' }}
               </ng-template>
@@ -61,9 +75,15 @@
           <!-- TCS Account -->
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="toGlAccountId">To GL Account <span class="required">*</span></label>
-            <p-dropdown [options]="glAccounts" placeholder="Select To GL Account"
-              formControlName="toGlAccountId" optionLabel="name" optionValue="id" [filter]="true"
-              styleClass="w-full">
+            <p-dropdown
+              [options]="glAccounts"
+              placeholder="Select To GL Account"
+              formControlName="toGlAccountId"
+              optionLabel="name"
+              optionValue="id"
+              [filter]="true"
+              styleClass="w-full"
+            >
               <ng-template let-account pTemplate="item">
                 {{ account.name + ' (' + account.glCode + ')' }}
               </ng-template>
@@ -75,8 +95,14 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label htmlFor="rateCard">Rate Card Value</label>
-            <textarea pInputText id="rateCard" type="number" rows="7" formControlName="rateCard"
-              placeholder="Enter Rate Card Value"></textarea>
+            <textarea
+              pInputText
+              id="rateCard"
+              type="number"
+              rows="7"
+              formControlName="rateCard"
+              placeholder="Enter Rate Card Value"
+            ></textarea>
           </div>
 
           <!-- Transaction Fee (Optional) -->
@@ -102,18 +128,14 @@
             <p-checkbox formControlName="status" inputId="status" [binary]="true"></p-checkbox>
             <label htmlFor="status" class="mx-2">Active Status</label>
           </div>
-
         </div>
 
         <!-- Action Buttons -->
         <div class="m-3 col-lg-8 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-danger m-1" (click)="cancel()">
-            Cancel
-          </button>
+          <button class="btn btn-outline-danger m-1" (click)="cancel()">Cancel</button>
 
-          <button [disabled]="settlementForm.invalid" class="btn btn-primary m-1" type="button"
-            (click)="onSubmit()">
-            {{ isEditMode ? "Update" : "Create" }}
+          <button [disabled]="settlementForm.invalid" class="btn btn-primary m-1" type="button" (click)="onSubmit()">
+            {{ isEditMode ? 'Update' : 'Create' }}
           </button>
         </div>
       </form>

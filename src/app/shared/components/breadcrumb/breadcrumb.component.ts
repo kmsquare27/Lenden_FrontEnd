@@ -7,6 +7,7 @@ import { filter } from 'rxjs/operators';
   selector: 'app-breadcrumb',
   templateUrl: './breadcrumb.component.html',
   styleUrls: ['./breadcrumb.component.scss'],
+  standalone: false,
 })
 export class BreadcrumbComponent implements OnInit {
   private static readonly ROUTE_DATA_BREADCRUMB = 'breadcrumb';
@@ -14,7 +15,10 @@ export class BreadcrumbComponent implements OnInit {
 
   items: MenuItem[] = [];
 
-  constructor(private router: Router, private activatedRoute: ActivatedRoute) {}
+  constructor(
+    private router: Router,
+    private activatedRoute: ActivatedRoute
+  ) {}
 
   ngOnInit(): void {
     this.updateBreadcrumbs();
@@ -31,11 +35,7 @@ export class BreadcrumbComponent implements OnInit {
     this.items = this.createBreadcrumbs(this.activatedRoute.root);
   }
 
-  private createBreadcrumbs(
-    route: ActivatedRoute,
-    url: string = '',
-    breadcrumbs: MenuItem[] = []
-  ): MenuItem[] {
+  private createBreadcrumbs(route: ActivatedRoute, url: string = '', breadcrumbs: MenuItem[] = []): MenuItem[] {
     const children = route.children;
 
     if (children.length === 0) {
@@ -65,14 +65,9 @@ export class BreadcrumbComponent implements OnInit {
     return child.snapshot.url.map((segment) => segment.path).join('/');
   }
 
-  private addBreadcrumbIfValid(
-    child: ActivatedRoute,
-    breadcrumbs: MenuItem[]
-  ): void {
-    const label =
-      child.snapshot.data[BreadcrumbComponent.ROUTE_DATA_BREADCRUMB];
-    const parentLabel =
-      child.snapshot.data[BreadcrumbComponent.ROUTE_DATA_BREADCRUMB_PARENT];
+  private addBreadcrumbIfValid(child: ActivatedRoute, breadcrumbs: MenuItem[]): void {
+    const label = child.snapshot.data[BreadcrumbComponent.ROUTE_DATA_BREADCRUMB];
+    const parentLabel = child.snapshot.data[BreadcrumbComponent.ROUTE_DATA_BREADCRUMB_PARENT];
 
     // Handle dynamic operator breadcrumbs
     if (this.isOperatorRoute(child)) {
@@ -89,23 +84,14 @@ export class BreadcrumbComponent implements OnInit {
     }
   }
 
-  private addParentBreadcrumb(
-    parentLabel: string,
-    breadcrumbs: MenuItem[]
-  ): void {
-    if (
-      this.isValidBreadcrumbLabel(parentLabel) &&
-      !this.isLabelAlreadyAdded(parentLabel, breadcrumbs)
-    ) {
+  private addParentBreadcrumb(parentLabel: string, breadcrumbs: MenuItem[]): void {
+    if (this.isValidBreadcrumbLabel(parentLabel) && !this.isLabelAlreadyAdded(parentLabel, breadcrumbs)) {
       breadcrumbs.push({ label: parentLabel });
     }
   }
 
   private addCurrentBreadcrumb(label: string, breadcrumbs: MenuItem[]): void {
-    if (
-      this.isValidBreadcrumbLabel(label) &&
-      !this.isLabelAlreadyAdded(label, breadcrumbs)
-    ) {
+    if (this.isValidBreadcrumbLabel(label) && !this.isLabelAlreadyAdded(label, breadcrumbs)) {
       breadcrumbs.push({ label });
     }
   }
@@ -120,9 +106,7 @@ export class BreadcrumbComponent implements OnInit {
 
   private isOperatorRoute(route: ActivatedRoute): boolean {
     const url = route.snapshot.url.map((segment) => segment.path).join('/');
-    return (
-      url.includes('offer/operator/') && route.snapshot.params['operatorType']
-    );
+    return url.includes('offer/operator/') && route.snapshot.params['operatorType'];
   }
 
   private getOperatorName(route: ActivatedRoute): string {

@@ -5,9 +5,10 @@ import { AlertService } from 'src/app/shared/services/alert.service';
 import { ConfirmationService } from 'primeng/api';
 
 @Component({
-  selector: 'app-profile-checker-details',
-  templateUrl: './profile-checker-details.component.html',
-  styleUrls: ['./profile-checker-details.component.scss'],
+    selector: 'app-profile-checker-details',
+    templateUrl: './profile-checker-details.component.html',
+    styleUrls: ['./profile-checker-details.component.scss'],
+    standalone: false
 })
 export class ProfileCheckerDetailsComponent {
   currentRequestData: any;

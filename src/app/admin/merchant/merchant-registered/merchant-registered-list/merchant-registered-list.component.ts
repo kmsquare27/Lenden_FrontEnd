@@ -1,6 +1,6 @@
 import { Component, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -12,9 +12,10 @@ import {
 } from '../merchant-registered.model';
 
 @Component({
-  selector: 'app-merchant-registered-list',
-  templateUrl: './merchant-registered-list.component.html',
-  styleUrls: ['./merchant-registered-list.component.scss'],
+    selector: 'app-merchant-registered-list',
+    templateUrl: './merchant-registered-list.component.html',
+    styleUrls: ['./merchant-registered-list.component.scss'],
+    standalone: false
 })
 export class MerchantRegisteredListComponent {
   @ViewChild('dataTable') dataTable: any;
@@ -105,7 +106,7 @@ export class MerchantRegisteredListComponent {
     return this.accountStatus.find((el) => el.value === value)?.name;
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

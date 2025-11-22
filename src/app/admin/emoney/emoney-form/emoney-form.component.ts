@@ -11,9 +11,10 @@ import {
 import { EmoneyService } from '../emoney.service';
 
 @Component({
-  selector: 'app-emoney-form',
-  templateUrl: './emoney-form.component.html',
-  styleUrls: ['./emoney-form.component.scss'],
+    selector: 'app-emoney-form',
+    templateUrl: './emoney-form.component.html',
+    styleUrls: ['./emoney-form.component.scss'],
+    standalone: false
 })
 export class EmoneyFormComponent implements OnInit, OnDestroy {
   emoneyDetails: any;
@@ -31,7 +32,7 @@ export class EmoneyFormComponent implements OnInit, OnDestroy {
     private location: Location,
     private alertService: AlertService,
     private emoneyService: EmoneyService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     // Capture query parameter 'level'

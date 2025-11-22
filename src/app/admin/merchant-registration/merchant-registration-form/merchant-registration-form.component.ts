@@ -9,9 +9,10 @@ import { IMerchantRegistration } from '../merchant-registration.model';
 import { MerchantRegistrationService } from '../merchant-registration.service';
 
 @Component({
-  selector: 'app-merchant-registration-form',
-  templateUrl: './merchant-registration-form.component.html',
-  styleUrls: ['./merchant-registration-form.component.scss'],
+    selector: 'app-merchant-registration-form',
+    templateUrl: './merchant-registration-form.component.html',
+    styleUrls: ['./merchant-registration-form.component.scss'],
+    standalone: false
 })
 export class MerchantRegistrationFormComponent {
   merchantRegistrationForm: FormGroup | any;

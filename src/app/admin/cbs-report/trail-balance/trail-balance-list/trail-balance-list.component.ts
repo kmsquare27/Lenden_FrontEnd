@@ -3,7 +3,7 @@ import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { DatePipe } from '@angular/common';
-import * as saveAs from 'file-saver';
+import saveAs from 'file-saver';
 import { CbsReportService } from '../../cbs-report.service';
 import {
   CbsReportResponse,
@@ -14,9 +14,10 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
 
 
 @Component({
-  selector: 'app-limit-config-form',
-  templateUrl: './trail-balance-list.component.html',
-  styleUrls: ['./trail-balance-list.component.scss'],
+    selector: 'app-limit-config-form',
+    templateUrl: './trail-balance-list.component.html',
+    styleUrls: ['./trail-balance-list.component.scss'],
+    standalone: false
 })
 export class TrailBalanceListComponent implements OnInit {
   responseData: CbsReportResponse | any;

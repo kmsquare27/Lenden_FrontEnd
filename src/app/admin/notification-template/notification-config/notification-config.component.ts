@@ -38,6 +38,7 @@ interface UserTypeOption {
   selector: 'app-notification-config',
   templateUrl: './notification-config.component.html',
   styleUrls: ['./notification-config.component.scss'],
+  standalone: false,
 })
 export class NotificationConfigComponent implements OnInit {
   notificationForm!: FormGroup;

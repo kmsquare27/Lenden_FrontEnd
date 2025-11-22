@@ -5,9 +5,10 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
 @Component({
-  selector: 'app-sub-menu-add',
-  templateUrl: './sub-menu-add.component.html',
-  styleUrls: ['./sub-menu-add.component.scss'],
+    selector: 'app-sub-menu-add',
+    templateUrl: './sub-menu-add.component.html',
+    styleUrls: ['./sub-menu-add.component.scss'],
+    standalone: false
 })
 export class SubMenuAddComponent implements OnInit {
   menuForm: FormGroup;

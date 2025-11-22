@@ -28,9 +28,10 @@ const greaterThanZeroValidator: ValidatorFn = (control: AbstractControl) => {
 
 
 @Component({
-  selector: 'app-banner-form',
-  templateUrl: './banner-form.component.html',
-  styleUrls: ['./banner-form.component.scss']
+    selector: 'app-banner-form',
+    templateUrl: './banner-form.component.html',
+    styleUrls: ['./banner-form.component.scss'],
+    standalone: false
 })
 export class BannerFormComponent implements OnInit {
   roles: any[] = [];

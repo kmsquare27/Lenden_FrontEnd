@@ -9,12 +9,14 @@ import { MerchantRegistrationService } from '../merchant-registration.service';
 import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
 import { MerchantRegistrationFilter } from '../merchant-registration.model';
 import { catchError, forkJoin, of } from 'rxjs';
+import { TableLazyLoadEvent } from 'primeng/table';
 // import {CbsReportService} from "../../cbs-report/cbs-report.serice";
 
 @Component({
-  selector: 'app-merchant-registration-list',
-  templateUrl: './merchant-registration-list.component.html',
-  styleUrls: ['./merchant-registration-list.component.scss'],
+    selector: 'app-merchant-registration-list',
+    templateUrl: './merchant-registration-list.component.html',
+    styleUrls: ['./merchant-registration-list.component.scss'],
+    standalone: false
 })
 export class MerchantRegistrationListComponent {
   queryModel: MerchantRegistrationFilter = new MerchantRegistrationFilter(
@@ -60,7 +62,7 @@ export class MerchantRegistrationListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };

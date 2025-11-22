@@ -1,7 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
 
 @Pipe({
-  name: 'keyToLabel'
+    name: 'keyToLabel',
+    standalone: false
 })
 export class KeyToLabelPipe implements PipeTransform {
 

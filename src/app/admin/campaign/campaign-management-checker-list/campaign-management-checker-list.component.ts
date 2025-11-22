@@ -4,15 +4,16 @@ import { CommonService } from 'src/app/shared/services/common.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { Router } from '@angular/router';
 import { CampaignService } from '../campaign.service';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { catchError, of } from 'rxjs';
 import { CbsReportService } from '../../cbs-report/cbs-report.service';
 
 @Component({
-  selector: 'app-campaign-management-checker-list',
-  templateUrl: './campaign-management-checker-list.component.html',
-  styleUrls: ['./campaign-management-checker-list.component.scss']
+    selector: 'app-campaign-management-checker-list',
+    templateUrl: './campaign-management-checker-list.component.html',
+    styleUrls: ['./campaign-management-checker-list.component.scss'],
+    standalone: false
 })
 export class CampaignManagementCheckerListComponent {
   queryModel: CampaignFilter = new CampaignFilter(0, 10);
@@ -75,7 +76,7 @@ export class CampaignManagementCheckerListComponent {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) }
     this.getList();
   }

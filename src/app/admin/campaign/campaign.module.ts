@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CampaignListComponent } from './campaign-list/campaign-list.component';
 import { CommonModule, DatePipe } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { SharedModule } from 'primeng/api';
 import { ImageModule } from 'primeng/image';
@@ -35,6 +35,7 @@ import { DialogModule } from 'primeng/dialog';
   ],
   imports: [
     CommonModule,
+    FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
     SharedModule,

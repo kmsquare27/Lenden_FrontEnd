@@ -1,14 +1,15 @@
 import { Component } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { CustomerPendingListService } from './customer-pending-list.service';
-import { KycStatus } from '../../distributor/distributor-list/distributor-list.component';
+import { KycStatus } from '../../distributor/distributor.model';
+import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
-  selector: 'app-customer-pending-list',
-  templateUrl: './customer-pending-list.component.html',
-  styleUrls: ['./customer-pending-list.component.scss'],
+    selector: 'app-customer-pending-list',
+    templateUrl: './customer-pending-list.component.html',
+    styleUrls: ['./customer-pending-list.component.scss'],
+    standalone: false
 })
 export class CustomerPendingListComponent {
   customerList: any[] = [];
@@ -140,7 +141,7 @@ export class CustomerPendingListComponent {
         return 'All Customers';
     }
   }
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
       pageNumber: 0,
