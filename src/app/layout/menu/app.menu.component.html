@@ -10,11 +10,21 @@
   </div> -->
 
   <!-- Menu Items -->
-  <ng-container *ngFor="let item of filteredMenuItems || userMenuModel || []; let i = index"
-    class="text-sm">
-    <li app-menuitem class="mb-1" *ngIf="!item.separator" [item]="item" [index]="i" [root]="true" [ngClass]="{
-        'search-highlight': layoutService.searchActive && item.isSearchResult
-      }">
+  <ng-container
+    *ngFor="let item of filteredMenuItems || userMenuModel || []; let i = index; trackBy: trackByMenuItem"
+    class="text-sm"
+  >
+    <li
+      app-menuitem
+      class="mb-1"
+      *ngIf="!item.separator"
+      [item]="item"
+      [index]="i"
+      [root]="true"
+      [ngClass]="{
+        'search-highlight': layoutService.searchActive && item.isSearchResult,
+      }"
+    >
       <i class="{{ item.icon }} !text-xs leading-none"></i>
     </li>
     <li *ngIf="item.separator" class="menu-separator"></li>

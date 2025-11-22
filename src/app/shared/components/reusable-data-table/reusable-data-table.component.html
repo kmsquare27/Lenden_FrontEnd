@@ -14,7 +14,7 @@
             [label]="config.labels?.filter || 'Filter'"
             icon="pi pi-filter"
             (onClick)="onFilter($event)"
-            severity="secondary"
+            severity="primary"
             [outlined]="true"
             size="small"
           >
@@ -129,7 +129,10 @@
         </p-button>
       </div>
       <!-- Active / Applied Filters Chips -->
-      <div class="flex items-center flex-wrap gap-2" *ngIf="!loading && displayFilters.length > 0">
+      <div
+        class="flex items-center flex-wrap gap-2"
+        *ngIf="shouldShowFilterChips && !loading && displayFilters.length > 0"
+      >
         <p-chip
           *ngFor="let f of displayFilters; trackBy: trackByFilterKey"
           [label]="formatFilter(f)"
@@ -313,6 +316,7 @@
             pFrozenColumn
             [frozen]="col.frozen"
             [alignFrozen]="col.alignFrozen || 'left'"
+            [ngStyle]="{ width: col.width, 'min-width': col.minWidth }"
           >
             <!-- Custom Template -->
             <ng-container *ngIf="hasCustomTemplate(col)">
@@ -398,6 +402,11 @@
               </app-remarks-display>
             </ng-container>
 
+            <!-- Status Type -->
+            <ng-container *ngIf="!hasCustomTemplate(col) && col.dataType === 'status'">
+              <app-status-badge [value]="rowData[col.field]" [config]="col.statusConfig"></app-status-badge>
+            </ng-container>
+
             <!-- Default/Other Types -->
             <span
               *ngIf="
@@ -407,7 +416,8 @@
                 col.dataType !== 'badge' &&
                 col.dataType !== 'boolean' &&
                 col.dataType !== 'date' &&
-                col.dataType !== 'long-text'
+                col.dataType !== 'long-text' &&
+                col.dataType !== 'status'
               "
             >
               {{ getFormattedValue(rowData, col) }}

@@ -1,6 +1,16 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { Popover } from 'primeng/popover';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  ViewChild,
+  OnInit,
+} from '@angular/core';
 import { format } from 'date-fns';
+import { Popover } from 'primeng/popover';
+
 import { AdvancedFilterField, AdvancedFilterApplyEvent } from './advanced-filter.model';
 
 @Component({
@@ -10,9 +20,11 @@ import { AdvancedFilterField, AdvancedFilterApplyEvent } from './advanced-filter
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
-export class AdvancedFilterComponent {
+export class AdvancedFilterComponent implements OnInit {
   @ViewChild(Popover) popover!: Popover;
-  
+
+  constructor(private cdr: ChangeDetectorRef) {}
+
   /** Field definitions */
   @Input() fields: AdvancedFilterField[] = [];
   /** Initial model (useful for edit/reset) */
@@ -31,17 +43,21 @@ export class AdvancedFilterComponent {
   /** Emit when user applies filters */
   @Output() apply = new EventEmitter<AdvancedFilterApplyEvent>();
   /** Emit on reset */
-  @Output() reset = new EventEmitter<void>();
+  @Output() filterReset = new EventEmitter<void>();
   /** Emit on cancel/close */
-  @Output() cancel = new EventEmitter<void>();
+  @Output() filterCancel = new EventEmitter<void>();
 
   /** Internal working model */
   model: Record<string, any> = {};
+  /** Derived applied filter chips (auto generated) */
+  appliedFilters: { key: string; label: string; value: any }[] = [];
+  /** Whether to auto build and expose appliedFilters */
+  @Input() enableAppliedFilterChips: boolean = true;
+  /** Emits chips after rebuild (optional consumption by parent) */
+  @Output() appliedFiltersChange = new EventEmitter<{ key: string; label: string; value: any }[]>();
 
   ngOnInit() {
     this.model = { ...this.initialValues };
-    console.log(this.model);
-    
   }
 
   onApply() {
@@ -76,22 +92,28 @@ export class AdvancedFilterComponent {
       raw[field.key] = this.model[field.key];
     }
 
-    console.log('Raw',raw);
     const payload = this.sanitizePayload(raw);
-    console.log('Sanitized',payload);
-
+    // Emit filters upward
     this.apply.emit({ filters: payload });
+    // Build chips if enabled
+    if (this.enableAppliedFilterChips) {
+      this.rebuildAppliedFilters(payload);
+    }
     this.popover?.hide();
   }
 
   onReset() {
     this.model = {};
-    this.reset.emit();
+    this.filterReset.emit();
+    if (this.enableAppliedFilterChips) {
+      this.appliedFilters = [];
+      this.appliedFiltersChange.emit(this.appliedFilters);
+    }
     this.popover?.hide();
   }
 
   onCancel() {
-    this.cancel.emit();
+    this.filterCancel.emit();
     this.popover?.hide();
   }
 
@@ -101,6 +123,51 @@ export class AdvancedFilterComponent {
 
   hide() {
     this.popover?.hide();
+  }
+
+  /** Reset filters externally (e.g., from parent component) without emitting filterReset event */
+  resetFilters() {
+    this.model = {};
+    if (this.enableAppliedFilterChips) {
+      this.appliedFilters = [];
+      this.appliedFiltersChange.emit(this.appliedFilters);
+    }
+    this.cdr.markForCheck();
+  }
+
+  /** Remove filter externally (e.g., data table chip removal) */
+  removeFilter(key: string) {
+    // Handle dateRange collapse (rangeKeys.from used as chip key)
+    const rangeField = this.fields.find((f) => f.type === 'dateRange' && f.rangeKeys?.from === key);
+    if (rangeField) {
+      // Clear range selection
+      this.model[rangeField.key] = null;
+    } else {
+      // For simple keys, null out value(s) and handle paired range keys (number range)
+      const numberRangeField = this.fields.find(
+        (f) => f.type === 'rangeNumber' && (f.numberRangeKeys?.min === key || f.numberRangeKeys?.max === key)
+      );
+      if (numberRangeField) {
+        this.model[numberRangeField.key] = { ...this.model[numberRangeField.key] };
+        if (numberRangeField.numberRangeKeys?.min === key) {
+          delete this.model[numberRangeField.key]?.min;
+        }
+        if (numberRangeField.numberRangeKeys?.max === key) {
+          delete this.model[numberRangeField.key]?.max;
+        }
+        const rangeObj = this.model[numberRangeField.key];
+        if (!rangeObj || (rangeObj.min === undefined && rangeObj.max === undefined)) {
+          this.model[numberRangeField.key] = null;
+        }
+      } else {
+        this.model[key] = null;
+      }
+    }
+    if (this.enableAppliedFilterChips) {
+      const raw: Record<string, any> = { ...this.model };
+      const payload = this.sanitizePayload(raw);
+      this.rebuildAppliedFilters(payload);
+    }
   }
 
   toDate(value: Date | string | undefined): Date | undefined {
@@ -117,7 +184,7 @@ export class AdvancedFilterComponent {
   /** Remove empty entries from payload */
   private sanitizePayload(payload: Record<string, any>): Record<string, any> {
     const clean: Record<string, any> = {};
-    Object.keys(payload).forEach(k => {
+    Object.keys(payload).forEach((k) => {
       const v = payload[k];
       const isEmptyString = typeof v === 'string' && v.trim() === '';
       const isNullish = v === null || v === undefined;
@@ -187,5 +254,54 @@ export class AdvancedFilterComponent {
   get hasFilters(): boolean {
     const cleaned = this.sanitizePayload(this.model);
     return Object.keys(cleaned).length > 0;
+  }
+
+  /** Build appliedFilters from payload and field definitions */
+  private rebuildAppliedFilters(payload: Record<string, any>): void {
+    this.appliedFilters = [];
+    const push = (key: string, label: string, value: any) => {
+      if (value === null || value === undefined) return;
+      if (typeof value === 'string' && value.trim() === '') return;
+      if (Array.isArray(value) && value.length === 0) return;
+      this.appliedFilters.push({ key, label, value });
+    };
+    for (const field of this.fields) {
+      // Date range: collapse into single chip using from key
+      if (field.type === 'dateRange' && field.rangeKeys) {
+        const fromVal = payload[field.rangeKeys.from];
+        const toVal = payload[field.rangeKeys.to];
+        if (fromVal && toVal) {
+          // Single chip combining from/to
+          push(field.rangeKeys.from, field.label || field.key, `${fromVal} → ${toVal}`);
+        }
+        continue;
+      }
+      // Number range: collapse if min or max present
+      if (field.type === 'rangeNumber' && field.numberRangeKeys) {
+        const minVal = payload[field.numberRangeKeys.min];
+        const maxVal = payload[field.numberRangeKeys.max];
+        if (minVal !== undefined || maxVal !== undefined) {
+          const display = `${minVal !== undefined ? minVal : '–'} → ${maxVal !== undefined ? maxVal : '–'}`;
+          push(field.numberRangeKeys.min, field.label || field.key, display);
+        }
+        continue;
+      }
+      // Simple field
+      const val = payload[field.key];
+      if (val === undefined) continue;
+      let displayVal = val;
+      if (field.options && (field.type === 'select' || field.type === 'multiselect')) {
+        if (Array.isArray(val)) {
+          displayVal = val
+            .map((v) => field.options?.find((o) => o.value === v)?.label || v)
+            .filter((v) => v !== undefined && v !== null)
+            .join(', ');
+        } else {
+          displayVal = field.options?.find((o) => o.value === val)?.label || val;
+        }
+      }
+      push(field.key, field.label || field.key, displayVal);
+    }
+    this.appliedFiltersChange.emit(this.appliedFilters);
   }
 }

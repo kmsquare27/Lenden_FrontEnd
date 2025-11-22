@@ -6,8 +6,7 @@
   [loading]="loading"
   [appliedFilters]="appliedFilters"
   (tableEvent)="handleTableEvent($event)"
->
-</app-reusable-data-table>
+></app-reusable-data-table>
 
 <!-- Advanced Filter Popover -->
 <app-advanced-filter
@@ -15,10 +14,11 @@
   [title]="'Filter Journal Entries'"
   [fields]="advancedFilterFields"
   [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
   (apply)="onAdvancedFilterApply($event)"
-  (reset)="onAdvancedFilterReset()"
+  (filterReset)="onAdvancedFilterReset()"
+  (appliedFiltersChange)="appliedFilters = $event"
 ></app-advanced-filter>
-<!-- Advanced filter overlay removed (replaced by component) -->
 
 <!-- Export Dialog -->
 <p-dialog

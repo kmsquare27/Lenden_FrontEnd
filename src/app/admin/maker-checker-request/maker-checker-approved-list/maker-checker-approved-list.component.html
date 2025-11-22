@@ -4,7 +4,6 @@
   [data]="requestList"
   [totalRecords]="totalSize"
   [loading]="loading"
-  [appliedFilters]="appliedFilters"
   (tableEvent)="handleTableEvent($event)"
 >
 </app-reusable-data-table>
@@ -16,6 +15,7 @@
   [fields]="advancedFilterFields"
   [initialValues]="initialFilterValues"
   [dateFormat]="'YYYY-MM-DD'"
+  [enableAppliedFilterChips]="true"
   (apply)="onAdvancedFilterApply($event)"
-  (reset)="onAdvancedFilterReset()"
+  (filterReset)="onAdvancedFilterReset()"
 ></app-advanced-filter>

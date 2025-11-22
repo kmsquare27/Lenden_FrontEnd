@@ -4,11 +4,8 @@ import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { UserType } from 'src/app/shared/common/common.constant';
 import { CommonService } from 'src/app/shared/services/common.service';
-import {
-  DistributorFilter,
-  KYC_STATUS_MAP,
-  KycStatus,
-} from '../../distributor.model';
+
+import { DistributorFilter, KYC_STATUS_MAP, KycStatus } from '../../distributor.model';
 
 @Injectable({
   providedIn: 'root',
@@ -26,12 +23,8 @@ export class DistributorListBaseService {
     this.resourceUrl = this.applicationConfigService.getEndpointFor(
       `user/kyc-list/all?userType=${UserType.DISTRIBUTOR}`
     );
-    this.approveUrl = this.applicationConfigService.getEndpointFor(
-      'user/paper-kyc/check'
-    );
-    this.exportUrl = this.applicationConfigService.getEndpointFor(
-      'user/kyc-list/export'
-    );
+    this.approveUrl = this.applicationConfigService.getEndpointFor('user/paper-kyc/check');
+    this.exportUrl = this.applicationConfigService.getEndpointFor('user/kyc-list/export');
   }
 
   getDistributorList(query?: DistributorFilter): Observable<any> {
@@ -49,15 +42,9 @@ export class DistributorListBaseService {
       ...(query?.userIdentity ? { userIdentity: query.userIdentity } : {}),
       ...(query?.nid ? { nid: query.nid } : {}),
       ...(query?.dob ? { dob: this.commonService.formatDate(query.dob) } : {}),
-      ...(query?.fromDate
-        ? { fromDate: this.commonService.formatDate(query.fromDate) }
-        : {}),
-      ...(query?.toDate
-        ? { toDate: this.commonService.formatDate(query.toDate) }
-        : {}),
-      ...(query?.pageNumber !== undefined
-        ? { pageNumber: query.pageNumber }
-        : {}),
+      ...(query?.fromDate ? { fromDate: this.commonService.formatDate(query.fromDate) } : {}),
+      ...(query?.toDate ? { toDate: this.commonService.formatDate(query.toDate) } : {}),
+      ...(query?.pageNumber !== undefined ? { pageNumber: query.pageNumber } : {}),
       ...(query?.pageSize !== undefined ? { pageSize: query.pageSize } : {}),
       ...(query?.sortBy ? { sortBy: query.sortBy } : {}),
       ...(query?.sortOrder ? { sortOrder: query.sortOrder } : {}),
@@ -68,18 +55,11 @@ export class DistributorListBaseService {
     return this.http.get(url);
   }
 
-  updateDistributorStatus(
-    distributor: any,
-    remarks: string = '',
-    status: string
-  ): Observable<any> {
-    return this.http.patch(
-      `${this.approveUrl}/${distributor.phoneNumber}?status=${status}`,
-      {
-        userId: distributor.userId,
-        remarks: remarks,
-      }
-    );
+  updateDistributorStatus(distributor: any, remarks: string = '', status: string): Observable<any> {
+    return this.http.patch(`${this.approveUrl}/${distributor.phoneNumber}?status=${status}`, {
+      userId: distributor.userId,
+      remarks: remarks,
+    });
   }
 
   exportDistributorList(params: DistributorFilter): Observable<any> {
@@ -98,12 +78,8 @@ export class DistributorListBaseService {
       ...(params.userIdentity ? { userIdentity: params.userIdentity } : {}),
       ...(params.nid ? { nid: params.nid } : {}),
       ...(params.dob ? { dob: this.commonService.formatDate(params.dob) } : {}),
-      ...(params.fromDate
-        ? { fromDate: this.commonService.formatDate(params.fromDate) }
-        : {}),
-      ...(params.toDate
-        ? { toDate: this.commonService.formatDate(params.toDate) }
-        : {}),
+      ...(params.fromDate ? { fromDate: this.commonService.formatDate(params.fromDate) } : {}),
+      ...(params.toDate ? { toDate: this.commonService.formatDate(params.toDate) } : {}),
     };
     url += `&${this.commonService.toQueryString(queryParams)}`;
 

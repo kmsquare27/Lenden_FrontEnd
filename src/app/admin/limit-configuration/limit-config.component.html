@@ -1,121 +1,17 @@
-<div class="card">
-  <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="limit-list-header__title col-6 text-left">
-      <h3>Transaction Limit Configuration List</h3>
-    </div>
-    <div class="limit-list-header__action col-6 text-right btn-wrapper">
-      <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
-      </button>
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="limitList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+></app-reusable-data-table>
 
-      <button class="btn btn-primary" [routerLink]="['./create']">
-        <i class="uil-plus"></i> Create
-      </button>
-    </div>
-  </section>
-  <p-table [value]="limitList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [showCurrentPageReport]="true" currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    <ng-template pTemplate="header">
-      <tr>
-        <th scope="col">SL</th>
-        <th scope="col">Transaction Title</th>
-        <!-- <th scope="col">Configuration Code</th>
-        <th scope="col">Category Code</th>
-        <th scope="col">Feature Code</th>
-        <th scope="col">Group Code</th> -->
-        <th class='text-center' scope="col">Daily Limit</th>
-        <th class='text-center' scope="col">Mssthly Limit</th>
-        <th scope="col">UserType</th>
-        <th scope="col" class="text-center">Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-limit>
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td>{{ limit.transactionTitle }}</td>
-        <!-- <td>{{ limit.transactionConfigCode }}</td>
-        <td>
-          {{ limit.transactionCategoryName || limit.transactionCategoryCode }}
-        </td>
-        <td>
-          {{ limit.transactionFeatureName || limit.transactionFeatureCode }}
-        </td>
-        <td>{{ limit.groupCode }}</td> -->
-        <td class='text-right'>
-          {{ formatNumberWithFourDecimals(limit.dailyTransactionAmountLimit) }}
-        </td>
-        <td class='text-right'>
-          {{ formatNumberWithFourDecimals(limit.monthlyTransactionAmountLimit) }}
-        </td>
-        <td>{{ limit.userTypeName }}</td>
-
-        <td class="text-center">
-          <div class="btn-wrapper">
-            <p-button icon="pi pi-eye" styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details" tooltipPosition="top"
-              [routerLink]="['./', 'details', limit.transactionConfigCode]"></p-button>
-            <p-button icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
-              tooltipPosition="top" [routerLink]="['./', 'edit', limit.transactionConfigCode]"></p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
-</div>
-
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="categoryCode">Transaction Title</label>
-          <input pInputText placeholder="Filter by Transaction Title" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionTitle" (ngModelChange)="queryModel.transactionTitle = $event.trim()" />
-        </div>
-
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="categoryCode">Category Code</label>
-          <input pInputText placeholder="Filter by Transaction Category Code" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionCategoryCode"
-            (ngModelChange)="queryModel.transactionCategoryCode = $event.trim()" />
-        </div>
-
-        <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="groupCode">Group Code</label>
-          <input
-            pInputText
-            placeholder="Filter by Group Code"
-            id="groupCode"
-            type="text"
-            [(ngModel)]="queryModel.groupCode"
-            (ngModelChange)="queryModel.groupCode = $event.trim()"
-          />
-        </div> -->
-
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="categoryCode">Transaction Feature Code</label>
-          <input pInputText placeholder="Filter by Transaction Feature Code" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionFeatureCode"
-            (ngModelChange)="queryModel.transactionFeatureCode = $event.trim()" />
-        </div>
-
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="categoryCode">Transaction Configuration Code</label>
-          <input pInputText placeholder="Filter by Transaction Configuration Code" id="categoryCode" type="text"
-            [(ngModel)]="queryModel.transactionConfigCode"
-            (ngModelChange)="queryModel.transactionConfigCode = $event.trim()" />
-        </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-            Reset
-          </button>
-          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
-        </div>
-      </div>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Limit Configurations'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+></app-advanced-filter>

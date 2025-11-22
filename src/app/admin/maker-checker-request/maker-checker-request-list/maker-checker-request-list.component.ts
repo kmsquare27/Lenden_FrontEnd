@@ -29,7 +29,6 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
   tableConfig!: DataTableConfig;
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
-  appliedFilters: { key: string; label: string; value: any }[] = [];
 
   private initializeTableConfig(): void {
     this.tableConfig = {
@@ -194,20 +193,24 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
 
       case 'filterRemove':
         if (event.filterKey) {
-          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
           if (event.filterKey === 'featureCode') this.queryModel.featureCode = null;
           if (event.filterKey === 'createdBy') this.queryModel.createdBy = null;
-          if (event.filterKey === 'fromDate') this.queryModel.fromDate = null;
-          if (event.filterKey === 'toDate') this.queryModel.toDate = null;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = null;
+            this.queryModel.toDate = null;
+          }
+          this.advancedFilter?.removeFilter(event.filterKey);
           this.queryModel.pageNumber = 0;
           this.getList();
         }
         break;
 
       case 'clearFilters':
-        this.appliedFilters = [];
         this.queryModel = new IMakerCheckerRequestFilter(0, 10);
-        this.getList();
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -244,44 +247,14 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
     this.queryModel.fromDate = f['fromDate'] ?? null;
     this.queryModel.toDate = f['toDate'] ?? null;
     this.queryModel.pageNumber = 0;
-
-    // Build applied filters for display
-    this.appliedFilters = [];
-    if (f['featureCode']) {
-      this.appliedFilters.push({
-        key: 'featureCode',
-        label: 'Feature Code',
-        value: f['featureCode'],
-      });
-    }
-    if (f['createdBy']) {
-      this.appliedFilters.push({
-        key: 'createdBy',
-        label: 'Created By',
-        value: f['createdBy'],
-      });
-    }
-    if (f['fromDate']) {
-      this.appliedFilters.push({
-        key: 'fromDate',
-        label: 'From Date',
-        value: f['fromDate'],
-      });
-    }
-    if (f['toDate']) {
-      this.appliedFilters.push({
-        key: 'toDate',
-        label: 'To Date',
-        value: f['toDate'],
-      });
-    }
-
     this.getList();
   }
 
   onAdvancedFilterReset(): void {
     this.queryModel = new IMakerCheckerRequestFilter(0, 10);
-    this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
   }
 

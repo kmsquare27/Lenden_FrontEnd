@@ -1,13 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
 import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { UserFilter } from './user.model';
+
 import { IDeviceFilter } from './devicelist/devicelist.model';
-import { Observable } from 'rxjs';
+import { UserFilter } from './user.model';
 
 @Injectable({
   providedIn: 'root',
@@ -24,9 +25,7 @@ export class UserManagementService {
     protected tempRequestService: TempRequestService,
     private configService: ApplicationConfigService
   ) {
-    this.devicelistUrl = this.configService.getEndpointFor(
-      'payment/mobile-recharge/list/all'
-    );
+    this.devicelistUrl = this.configService.getEndpointFor('payment/mobile-recharge/list/all');
     this.blacklistUrl = this.configService.getEndpointFor('user');
   }
 
@@ -79,11 +78,7 @@ export class UserManagementService {
   }
   getDevices(query: IDeviceFilter) {
     const queryStr = this.commonService.toQueryString(query);
-    const api = this.configService.getEndpointFor(
-      'user/device/details/all',
-      '/api/',
-      'v1/'
-    );
+    const api = this.configService.getEndpointFor('user/device/details/all', '/api/', 'v1/');
     return this.http.get(`${api}?${queryStr}`);
   }
 

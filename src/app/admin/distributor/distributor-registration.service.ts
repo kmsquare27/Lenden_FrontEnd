@@ -1,13 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { format } from 'date-fns';
 import { Observable } from 'rxjs';
 import { ApplicationConfigService } from 'src/app/core/config/application-config.service';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { BASE_URL, UserType } from 'src/app/shared/common/common.constant';
-import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
 import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
-import moment from 'moment';
+import { FeatureCodeEnum } from 'src/app/shared/Entity/feature-code.enum';
+import { CommonService } from 'src/app/shared/services/common.service';
 
 @Injectable({
   providedIn: 'root',
@@ -23,26 +23,17 @@ export class DistributorRegistrationService {
 
   constructor(
     protected http: HttpClient,
-
     protected tempRequestService: TempRequestService,
     protected applicationConfigService: ApplicationConfigService,
     protected commonService: CommonService
   ) {
-    this.resourceUrl =
-      this.applicationConfigService.getEndpointFor('user/onboard');
-    this.requestUrl =
-      this.applicationConfigService.getRequestUrlFor('user/onboard');
-    this.basedropdownUrl =
-      this.applicationConfigService.getEndpointFor('meta/dropdown');
-    this.basebankUrl =
-      this.applicationConfigService.getEndpointFor('meta/bank/list');
-    this.bankBranchUrl =
-      this.applicationConfigService.getEndpointFor('meta/branches/list');
-    this.userBankUrl = this.applicationConfigService.getEndpointFor(
-      'user/details/account/bank'
-    );
-    this.resourceUrlDistributorlist =
-      this.applicationConfigService.getEndpointFor('user/list/distributor');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor('user/onboard');
+    this.requestUrl = this.applicationConfigService.getRequestUrlFor('user/onboard');
+    this.basedropdownUrl = this.applicationConfigService.getEndpointFor('meta/dropdown');
+    this.basebankUrl = this.applicationConfigService.getEndpointFor('meta/bank/list');
+    this.bankBranchUrl = this.applicationConfigService.getEndpointFor('meta/branches/list');
+    this.userBankUrl = this.applicationConfigService.getEndpointFor('user/details/account/bank');
+    this.resourceUrlDistributorlist = this.applicationConfigService.getEndpointFor('user/list/distributor');
   }
   getDropdownData(dropdownType: string) {
     const url = `${this.basedropdownUrl}?dropdownType=${dropdownType}`;
@@ -59,9 +50,7 @@ export class DistributorRegistrationService {
   getDistributorList(req?: any): Observable<any[]> {
     const queryString = req ? this.commonService.toQueryString(req) : '';
 
-    const url = queryString
-      ? `${this.resourceUrlDistributorlist}?${queryString}`
-      : this.resourceUrlDistributorlist;
+    const url = queryString ? `${this.resourceUrlDistributorlist}?${queryString}` : this.resourceUrlDistributorlist;
 
     return this.http.get<any[]>(url);
   }
@@ -76,17 +65,13 @@ export class DistributorRegistrationService {
   }
 
   exportDistributorOnboardingTemplate(): Observable<any> {
-    return this.http.get(
-      `${this.resourceUrl}/bulk/demo/export?userType=${UserType.DISTRIBUTOR}`,
-      { responseType: 'arraybuffer' }
-    );
+    return this.http.get(`${this.resourceUrl}/bulk/demo/export?userType=${UserType.DISTRIBUTOR}`, {
+      responseType: 'arraybuffer',
+    });
   }
 
   bulkDistributorOnboarding(payload: any): Observable<any> {
-    return this.http.post<any>(
-      `${this.resourceUrl}/bulk?userType=${UserType.DISTRIBUTOR}`,
-      payload
-    );
+    return this.http.post<any>(`${this.resourceUrl}/bulk?userType=${UserType.DISTRIBUTOR}`, payload);
   }
 
   downloadBulkResult(url: string, token: string): Observable<any> {
@@ -103,9 +88,7 @@ export class DistributorRegistrationService {
     const walletNo = originalData.phoneNo || originalData.walletNo || '';
     const nid = originalData.ekycData?.nid || '';
     const fullName = originalData.ekycData?.fullName || '';
-    const dob = originalData.ekycData?.dob
-      ? moment(originalData.ekycData.dob).format('YYYY-MM-DD')
-      : '';
+    const dob = originalData.ekycData?.dob ? format(new Date(originalData.ekycData.dob), 'yyyy-MM-dd') : '';
 
     const getChangedFieldsDescription = (changedData: any): string => {
       const changes: string[] = [];
@@ -114,24 +97,13 @@ export class DistributorRegistrationService {
         Object.keys(obj).forEach((key) => {
           const currentPath = [...path, key];
           const value = obj[key];
-          if (
-            typeof value === 'object' &&
-            value !== null &&
-            !Array.isArray(value)
-          ) {
+          if (typeof value === 'object' && value !== null && !Array.isArray(value)) {
             traverse(value, currentPath);
           } else {
-            const originalValue = currentPath.reduce(
-              (acc, part) => acc?.[part],
-              originalData
-            );
+            const originalValue = currentPath.reduce((acc, part) => acc?.[part], originalData);
 
-            const fieldName = key
-              .replace(/([A-Z])/g, ' $1')
-              .replace(/^./, (str) => str.toUpperCase());
-            changes.push(
-              `${fieldName}: ${value} (Previous: ${originalValue ?? ' '})`
-            );
+            const fieldName = key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase());
+            changes.push(`${fieldName}: ${value} (Previous: ${originalValue ?? ' '})`);
           }
         });
       };

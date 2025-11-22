@@ -364,17 +364,11 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.downloadFile(res);
         if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.responseMessage,
-          err.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
       },
     });
   }

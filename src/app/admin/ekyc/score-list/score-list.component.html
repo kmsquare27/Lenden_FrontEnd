@@ -1,82 +1,9 @@
-<div class="card">
-  <!-- <div class="flex justify-content-between align-items-center mb-4">
-    <h5>Score Configuration List</h5>
-    <button pButton type="button" label="Add New Configuration" icon="pi pi-plus" class="p-button-primary"
-      (click)="addNewScoreConfig()"></button>
-  </div> -->
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>Score Configuration</h3>
-    </div>
-    <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-primary" (click)="addNewScoreConfig()">
-        <i class="uil-plus"></i>
-        Configure Score
-      </button>
-    </div>
-  </section>
-
-
-  <p-table [value]="scoreConfigs" [tableStyle]="{ 'min-width': '50rem' }" styleClass="p-datatable-sm">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>ID</th>
-        <th>Photo Card EC Match Score</th>
-        <th>Photo App EC Match Score</th>
-        <th>NID</th>
-        <th>Date of Birth</th>
-        <th>Name (English)</th>
-        <th>Name (Bangla)</th>
-        <th>Father Name</th>
-        <th>Mother Name</th>
-        <th>Spouse Name</th>
-        <th>Status</th>
-        <th>Actions</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-config>
-      <tr>
-        <td>{{ config.id }}</td>
-
-        <td>{{ config.applicantPhotoCardEcMatchScore }}%</td>
-        <td>{{ config.applicantPhotoAppEcMatchScore }}%</td>
-        <td>
-          <p-tag [value]="getStatusText(config.nid)" [severity]="getStatusSeverity(config.nid)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.dob)" [severity]="getStatusSeverity(config.dob)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.nameEng)" [severity]="getStatusSeverity(config.nameEng)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.nameBn)" [severity]="getStatusSeverity(config.nameBn)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.fatherName)" [severity]="getStatusSeverity(config.fatherName)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.motherName)" [severity]="getStatusSeverity(config.motherName)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.spouseName)" [severity]="getStatusSeverity(config.spouseName)"></p-tag>
-        </td>
-        <td>
-          <p-tag [value]="getStatusText(config.isEnable)" [severity]="getStatusSeverity(config.isEnable)"></p-tag>
-        </td>
-        <td>
-          <p-button icon="fa-regular fa-pen-to-square"
-            styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
-            tooltipPosition="top" (click)="editScoreConfig(config)"></p-button>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="12" class="text-center p-4">
-          No score configurations found
-        </td>
-      </tr>
-    </ng-template>
-  </p-table>
-</div>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="scoreConfigs"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>

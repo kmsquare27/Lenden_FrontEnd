@@ -1,50 +1,73 @@
 <ng-container>
-    <!-- Root Menu Item with Toggle -->
-    <div *ngIf="root && item.visible !== false"
-        class="flex items-center justify-between px-3 py-2 mb-0.5 select-none cursor-pointer transition-colors duration-200 text-white hover:text-white hover:bg-[#2674ce4f] rounded-[12px] -ml-4 border-2 border-transparent"
-        [ngClass]="{ '!border-[#A6D5FA]': isRootActiveWithoutActiveSubmenu }"
-        (click)="toggleRootSubMenu($event)">
-        <div class="flex items-center">
-            <i [ngClass]="item.icon" class="mr-3 !text-sm !leading-none"></i>
-            <span>{{ item.menuName }}</span>
-        </div>
-
-        <!-- Arrow Icon -->
-        <i *ngIf="item.subMenus && item.subMenus.length > 0"
-            class="pi transition-all duration-300 ease-in-out !text-xs !leading-none" [ngClass]="{
-            'pi-chevron-right': !active,
-            'pi-chevron-down': active
-          }"></i>
+  <!-- Root Menu Item with Toggle -->
+  <!-- [ngClass]="{ '!border-[#A6D5FA]': isRootActiveWithoutActiveSubmenu }" -->
+  <div
+    *ngIf="root && item.visible !== false"
+    class="flex items-center justify-between p-3 pb-6.5 mb-0.5 select-none cursor-pointer transition-colors duration-200 text-white hover:text-white hover:bg-primary-700 -ml-4 border-2 border-transparent"
+    [ngClass]="{
+      'bg-primary-700': rootHasAnyActiveDescendant,
+    }"
+    (click)="toggleRootSubMenu($event)"
+  >
+    <div class="flex items-center">
+      <i [ngClass]="item.icon" class="mr-2 !text-[1.35rem] leading-none"></i>
+      <span>{{ item.menuName }}</span>
     </div>
 
-    <!-- Non-root Menu Item (Submenu items) -->
-    <a *ngIf="!root" (click)="itemClick($event)" [ngClass]="item.class"
-        [routerLink]="!item.subMenus ? (item.menuUrl || item.routerLink) : null"
-        [routerLinkActive]="!item.subMenus ? 'active-route' : ''" [routerLinkActiveOptions]="{
-          paths: 'subset',
-          queryParams: 'ignored',
-          matrixParams: 'ignored',
-          fragment: 'ignored'
-        }" [fragment]="item.fragment" [queryParamsHandling]="item.queryParamsHandling"
-        [preserveFragment]="item.preserveFragment" [skipLocationChange]="item.skipLocationChange"
-        [replaceUrl]="item.replaceUrl" [state]="item.state" [queryParams]="item.queryParams"
-        [attr.target]="item.target"
-        class="flex items-center mb-1 px-3 py-2 text-white hover:text-white hover:bg-[#2674ce4f] transition-all duration-200 cursor-pointer -ml-2 rounded-[8px] mx-2 active-route-bg"
-        tabindex="0" pRipple>
-        <i [ngClass]="item.icon" class="mr-3 !text-sm !leading-none"></i>
-        <span class="layout-menuitem-text">{{ item.menuName }}</span>
-        <i class="pi pi-fw pi-chevron-down layout-submenu-toggler ml-auto !text-xs !leading-none"
-            *ngIf="
-            item.subMenus && item.subMenus !== null && item.subMenus.length > 0
-          "></i>
-    </a>
+    <!-- Arrow Icon -->
+    <i
+      *ngIf="item.subMenus && item.subMenus.length > 0"
+      class="pi transition-all duration-300 ease-in-out !text-base !leading-none"
+      [ngClass]="{
+        'pi-chevron-right': !active,
+        'pi-chevron-down': active,
+      }"
+    ></i>
+  </div>
 
-    <!-- Submenu Container -->
-    <ul *ngIf="item.subMenus && item.visible !== false" [@children]="submenuAnimation"
-        class="overflow-hidden">
-        <ng-template ngFor let-child let-i="index" [ngForOf]="item.subMenus | sort : 'position'">
-            <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child.badgeClass"
-                [root]="false"></li>
-        </ng-template>
-    </ul>
+  <!-- Non-root Menu Item (Submenu items) -->
+  <a
+    *ngIf="!root"
+    (click)="itemClick($event)"
+    [ngClass]="item.class"
+    [routerLink]="!item.subMenus ? getRouterLink(item) : null"
+    [routerLinkActive]="!item.subMenus ? 'active-route' : ''"
+    [routerLinkActiveOptions]="{
+      paths: 'subset',
+      queryParams: 'ignored',
+      matrixParams: 'ignored',
+      fragment: 'ignored',
+    }"
+    [fragment]="item.fragment"
+    [queryParamsHandling]="item.queryParamsHandling"
+    [preserveFragment]="item.preserveFragment"
+    [skipLocationChange]="item.skipLocationChange"
+    [replaceUrl]="item.replaceUrl"
+    [state]="item.state"
+    [queryParams]="item.queryParams"
+    [attr.target]="item.target"
+    class="flex items-center my-2 px-3 py-2 text-white hover:text-white !hover:bg-primary-700 transition-all duration-200 cursor-pointer -ml-2 mx-2 mr-0 active-route-bg"
+    tabindex="0"
+    pRipple
+  >
+    <i [ngClass]="item.icon" class="mr-2 !text-[1.35rem] leading-none"></i>
+    <span class="layout-menuitem-text">{{ item.menuName }}</span>
+    <i
+      class="pi pi-fw pi-chevron-down layout-submenu-toggler ml-auto !text-xs !leading-none"
+      *ngIf="item.subMenus && item.subMenus !== null && item.subMenus.length > 0"
+    ></i>
+  </a>
+
+  <!-- Submenu Container -->
+  <ul *ngIf="item.subMenus && item.visible !== false" [@children]="submenuAnimation" class="overflow-hidden">
+    <ng-template
+      ngFor
+      let-child
+      let-i="index"
+      [ngForOf]="item.subMenus | sort: 'position'"
+      [ngForTrackBy]="trackByChild"
+    >
+      <li app-menuitem [item]="child" [index]="i" [parentKey]="key" [class]="child.badgeClass" [root]="false"></li>
+    </ng-template>
+  </ul>
 </ng-container>

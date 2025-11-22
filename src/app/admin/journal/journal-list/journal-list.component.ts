@@ -41,11 +41,12 @@ export class JournalListComponent implements OnInit, OnDestroy {
 
   maxToDate: any = new Date();
   reportedDate: any;
+  // Applied filters for data table chips
+  appliedFilters: { key: string; label: string; value: any }[] = [];
   // Removed legacy reportDate (was causing key mismatch with advanced filter)
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
-  appliedFilters: { key: string; label: string; value: any }[] = [];
   $unsubscribe = new Subject<void>();
 
   constructor(
@@ -140,6 +141,7 @@ export class JournalListComponent implements OnInit, OnDestroy {
       features: {
         export: true,
         filter: true,
+        showFilterChips: true,
         create: true,
         rowHover: true,
       },
@@ -182,6 +184,7 @@ export class JournalListComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.$unsubscribe))
       .subscribe({
         next: (res: any) => {
+          this.loading = false;
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.queryModel.pageNumber = res.data.currentPage;
             this.queryModel.pageSize = res.data.pageSize;
@@ -197,7 +200,6 @@ export class JournalListComponent implements OnInit, OnDestroy {
           } else {
             this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
           }
-          this.loading = false;
         },
         error: () => {
           // this.alertService.showErrorMessage(err);
@@ -240,25 +242,28 @@ export class JournalListComponent implements OnInit, OnDestroy {
         break;
 
       case 'filterRemove':
-        // Remove filter by key
         if (event.filterKey) {
-          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
-          // Clear the corresponding query model property
+          // Clear query model value(s)
           if (event.filterKey === 'glAccountId') this.queryModel.glAccountId = null;
           if (event.filterKey === 'transactionId') this.queryModel.transactionId = null;
           if (event.filterKey === 'fromDate') {
             this.queryModel.fromDate = null;
             this.queryModel.toDate = null;
           }
+          // Reflect removal in advanced filter component (chips rebuild internally)
+          this.advancedFilter.removeFilter(event.filterKey);
           this.queryModel.pageNumber = 0;
           this.getJournalList();
         }
         break;
 
       case 'clearFilters':
-        this.appliedFilters = [];
         this.queryModel = new JournalFilter(0, 10);
-        this.getJournalList();
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: getJournalList() will be called automatically by lazy load event from table.clear()
         break;
     }
   }
@@ -342,38 +347,18 @@ export class JournalListComponent implements OnInit, OnDestroy {
     this.queryModel.fromDate = f['fromDate'] ?? null;
     this.queryModel.toDate = f['fromDate'] ?? null;
     this.queryModel.pageNumber = 0;
-
-    // Build applied filters for display
-    this.appliedFilters = [];
-    if (f['glAccountId']) {
-      const selectedAccount = this.glAccountList.find((acc) => acc.id === f['glAccountId']);
-      this.appliedFilters.push({
-        key: 'glAccountId',
-        label: 'GL Account',
-        value: selectedAccount?.name || f['glAccountId'],
-      });
-    }
-    if (f['transactionId']) {
-      this.appliedFilters.push({
-        key: 'transactionId',
-        label: 'Settlement Id',
-        value: f['transactionId'],
-      });
-    }
-    if (f['fromDate']) {
-      this.appliedFilters.push({
-        key: 'fromDate',
-        label: 'Report Date',
-        value: f['fromDate'],
-      });
-    }
-
     this.getJournalList();
   }
 
+  /**
+   * Rebuild rawFilters object from query model; passed to reusable table for chip derivation
+   */
   onAdvancedFilterReset() {
     this.queryModel = new JournalFilter(0, 10);
     this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getJournalList();
   }
 }

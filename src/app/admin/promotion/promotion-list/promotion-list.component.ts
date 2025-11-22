@@ -1,32 +1,38 @@
-import { Component, OnInit } from '@angular/core';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { TableLazyLoadEvent } from 'primeng/table';
+import { DatePipe } from '@angular/common';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, forkJoin, of, Subject, takeUntil } from 'rxjs';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterApplyEvent,
+  AdvancedFilterField,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { DataTableConfig, DataTableEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { IPromotionBanner, PromotionBannerFilter, linkedFeatureResponse } from '../promotion.models';
 import { PromotionService } from '../promotion.service';
-import { DatePipe } from '@angular/common';
-import { catchError, forkJoin, of } from 'rxjs';
-import { Router } from '@angular/router';
 
 @Component({
-    selector: 'app-promotion-list',
-    templateUrl: './promotion-list.component.html',
-    styleUrls: ['./promotion-list.component.scss'],
-    standalone: false
+  selector: 'app-promotion-list',
+  templateUrl: './promotion-list.component.html',
+  styleUrls: ['./promotion-list.component.scss'],
+  standalone: false,
 })
-export class PromotionListComponent implements OnInit {
+export class PromotionListComponent implements OnInit, OnDestroy {
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+
+  tableConfig!: DataTableConfig;
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
+  loading = false;
+  private unsubscribe$ = new Subject<void>();
   queryModel: PromotionBannerFilter = new PromotionBannerFilter(0, 10);
   totalSize: number = 0;
   bannerList: IPromotionBanner[] = [];
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
   statusList: any;
-  fromDate: any;
-  toDate: any;
-  linkedFeatures!: linkedFeatureResponse [];
+  linkedFeatures!: linkedFeatureResponse[];
   schedulingDropdown: any;
 
   constructor(
@@ -38,107 +44,287 @@ export class PromotionListComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.getDropDowns();
     this.statusList = [
       { label: 'Active', value: true },
       { label: 'Inactive', value: false },
     ];
+    this.initializeTableConfig();
+    this.getDropDowns();
   }
 
-  setMinMaxDate() {
-    this.maxFromDate = new Date(this.queryModel.toDate);
-    this.minToDate = new Date(this.queryModel.fromDate);
-    this.minFromDate = new Date(this.queryModel.fromDate);
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'promotion-banner-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'bannerTitle',
+          header: 'Banner Title',
+          minWidth: '180px',
+          filterable: false,
+          copyable: true,
+        },
+        {
+          field: 'scheduleTypeName',
+          header: 'Schedule Type',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'linkedFeatureName',
+          header: 'Linked Feature',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'userTypeName',
+          header: 'User Type',
+          minWidth: '120px',
+          filterable: false,
+        },
+        {
+          field: 'statusLabel',
+          header: 'Status',
+          width: '120px',
+          filterable: false,
+          dataType: 'badge',
+          badgeSeverityMap: {
+            Active: 'success',
+            Inactive: 'danger',
+          },
+        },
+        {
+          field: 'createdDate',
+          header: 'Created At',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+        {
+          field: 'startDate',
+          header: 'Start Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+        {
+          field: 'endDate',
+          header: 'End Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+      ],
+      features: {
+        filter: true,
+        create: true,
+        rowHover: true,
+        frozenActionColumn: true,
+        alignFrozenActionColumn: 'right',
+      },
+      actions: [
+        {
+          id: 'view',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+        {
+          id: 'edit',
+          label: 'Edit',
+          icon: 'fa-regular fa-pen-to-square',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No promotional banners found.',
+      card: {
+        enabled: true,
+        title: 'Promotional Banner List',
+      },
+    };
   }
 
   fetchBankList() {
-    this.promotionService.getPromotionList(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.data.currentPage;
-        this.queryModel.pageSize = res.data.pageSize;
-        this.totalSize = res.data.totalItems;
-
-        this.bannerList = [...res.data.data];
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
+    this.loading = true;
+    this.promotionService
+      .getPromotionList(this.queryModel)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.queryModel.pageNumber = res.data.currentPage;
+          this.queryModel.pageSize = res.data.pageSize;
+          this.totalSize = res.data.totalItems;
+          this.bannerList = (res.data.data ?? []).map((item: any, index: number) => ({
+            ...item,
+            rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+            scheduleTypeName: this.getScheduleTypeName(item.schedulerType),
+            linkedFeatureName: this.getlinkedFeatureLabel(item.linkedFeatureCode),
+            statusLabel: item.isActive ? 'Active' : 'Inactive',
+          }));
+          this.loading = false;
+        },
+        error: (err: any) => {
+          this.loading = false;
+        },
+      });
   }
 
-  loadData(event: TableLazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
-    this.fetchBankList();
-  }
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.fetchBankList();
+        break;
+      }
 
-  onFilter(op: OverlayPanel, event: any) {
-    
-    this.queryModel.fromDate = new Date(this.fromDate);
-    this.queryModel.toDate = new Date(this.toDate);
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
 
-    this.queryModel.fromDate = this.datePipe.transform(this.fromDate, 'yyyy-MM-dd HH:mm:ss') || '';
-    this.queryModel.toDate = this.datePipe.transform(this.toDate, 'yyyy-MM-dd HH:mm:ss') || '';
-  
-      
-    if (
-      this.queryModel?.bannerTitle ||
-      this.queryModel?.bannerLocation ||
-      this.queryModel?.actionCode ||
-      this.queryModel?.isActive ||
-      this.queryModel?.isActive === false ||
-      this.queryModel.fromDate ||
-      this.queryModel.toDate
-    ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.fetchBankList();
-      op.toggle(event);
+      case 'create':
+        this.route.navigate(['/admin/promotion-banner/create']);
+        break;
+
+      case 'action':
+        if (event.action) {
+          this.handleRowAction(event.action, event.data);
+        }
+        break;
+
+      case 'rowClick':
+        this.route.navigate(['/admin/promotion-banner/details', event.data.id]);
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          if (event.filterKey === 'bannerTitle') this.queryModel.bannerTitle = null;
+          if (event.filterKey === 'isActive') this.queryModel.isActive = null;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = null;
+            this.queryModel.toDate = null;
+          }
+          this.advancedFilter?.removeFilter(event.filterKey);
+          this.queryModel.pageNumber = 0;
+          this.fetchBankList();
+        }
+        break;
+
+      case 'clearFilters':
+        this.queryModel = new PromotionBannerFilter(0, 10);
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: fetchBankList() will be called automatically by lazy load event from table.clear()
+        break;
     }
-    
   }
 
-  onReset(op: OverlayPanel, event: any) {
-    this.fromDate = null;
-    this.toDate = null;
-    this.queryModel = new PromotionBannerFilter(0, 10);
+  toggleAdvancedFilter(event: any): void {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        { key: 'bannerTitle', label: 'Banner Title', type: 'text', placeholder: 'Enter banner title' },
+        {
+          key: 'isActive',
+          label: 'Status',
+          type: 'select',
+          options: this.statusList.map((s: any) => ({ label: s.label, value: s.value })),
+        },
+        {
+          key: 'dateRange',
+          label: 'Date Range',
+          type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+          dateFormat: 'YYYY-MM-DD',
+        },
+      ];
+
+      this.initialFilterValues = {
+        bannerTitle: this.queryModel.bannerTitle || null,
+        isActive: this.queryModel.isActive,
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
+        toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null,
+      };
+    }
+
+    this.advancedFilter?.toggle(event);
+  }
+
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+    const f = event.filters;
+    this.queryModel.bannerTitle = f['bannerTitle'] ?? null;
+    this.queryModel.isActive = f['isActive'] ?? null;
+    this.queryModel.fromDate = f['fromDate'] ?? null;
+    this.queryModel.toDate = f['toDate'] ?? null;
+    this.queryModel.pageNumber = 0;
     this.fetchBankList();
-    op.toggle(event);
+  }
+
+  onAdvancedFilterReset(): void {
+    this.queryModel = new PromotionBannerFilter(0, 10);
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
+    this.fetchBankList();
+  }
+
+  handleRowAction(actionId: string, rowData: any): void {
+    if (actionId === 'view') {
+      this.route.navigate(['/admin/promotion-banner/details', rowData.id]);
+    } else if (actionId === 'edit') {
+      this.route.navigate(['/admin/promotion-banner/edit', rowData.id]);
+    }
   }
 
   getDropDowns() {
     forkJoin({
-      scheduleTypeResponse: this.promotionService.getScheduleTypeList().pipe(catchError(error => of(error))),
-      linkedFeatureResponse: this.promotionService.getlinkedFeatureTypeDropDown().pipe(catchError(error => of(error)))
-    }).subscribe({
-      next: (res: any) => {
-        this.linkedFeatures = [...res?.linkedFeatureResponse.data ?? []];
-        this.schedulingDropdown = res?.scheduleTypeResponse.data;
-      },
-      error: (err: any) => {
-        this.alertService.showAlertMessage(err.error.responseCode, err.error.responseMessage);
-        this.route.navigateByUrl("/admin/promotion-banner");
-      }
+      scheduleTypeResponse: this.promotionService.getScheduleTypeList().pipe(catchError((error) => of(error))),
+      linkedFeatureResponse: this.promotionService
+        .getlinkedFeatureTypeDropDown()
+        .pipe(catchError((error) => of(error))),
     })
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe({
+        next: (res: any) => {
+          this.linkedFeatures = [...(res?.linkedFeatureResponse.data ?? [])];
+          this.schedulingDropdown = res?.scheduleTypeResponse.data;
+          this.fetchBankList();
+        },
+        error: (err: any) => {
+          this.alertService.showAlertMessage(err.error.responseCode, err.error.responseMessage);
+          this.route.navigateByUrl('/admin/promotion-banner');
+        },
+      });
   }
 
   getlinkedFeatureLabel(Code: any) {
-    return this.linkedFeatures.find(item => item.featureCode === Code)?.featureName ?? "Unknown";
+    return this.linkedFeatures?.find((item) => item.featureCode === Code)?.featureName ?? 'Unknown';
   }
 
   getScheduleTypeName(data: any) {
-    return this.schedulingDropdown.find((value: any) => value.scheduleTypeCode === data)?.scheduleTypeName
-  }
-
-  convertTo12HourFormat(dateTimeString: string): string {
-    const date = new Date(dateTimeString);
-    if (isNaN(date.getTime())) return '';
-    
-    const formattedDate = this.datePipe.transform(date, 'yyyy-MM-dd hh:mm:ss a');
-    return formattedDate ?? '';
+    return (
+      this.schedulingDropdown?.find((value: any) => value.scheduleTypeCode === data)?.scheduleTypeName ?? 'Unknown'
+    );
   }
 }

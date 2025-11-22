@@ -1,15 +1,17 @@
-import { Component } from '@angular/core';
-import { SettlementService } from '../settlement.service';
+import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 
+import { SettlementService } from '../settlement.service';
+
 @Component({
-    selector: 'app-refundable',
-    templateUrl: './refundable.component.html',
-    styleUrls: ['./refundable.component.scss'],
-    standalone: false
+  selector: 'app-refundable',
+  templateUrl: './refundable.component.html',
+  styleUrls: ['./refundable.component.scss'],
+  standalone: false,
 })
-export class RefundableComponent {
+export class RefundableComponent implements OnInit {
   refundableTransactions: any;
   searchForm: FormGroup;
   currentPage = 0;
@@ -26,6 +28,7 @@ export class RefundableComponent {
       transactionRefNo: [''],
     });
   }
+
   ngOnInit(): void {
     this.fetchRefundableTransactions();
   }
@@ -33,26 +36,17 @@ export class RefundableComponent {
   fetchRefundableTransactions(): void {
     const { transactionRefNo } = this.searchForm.value || '';
 
-    this.settlementService
-      .getRefundableTransactions(
-        transactionRefNo,
-        this.currentPage,
-        this.pageSize
-      )
-      .subscribe({
-        next: (response) => {
-          this.refundableTransactions = response;
-          this.totalPages = response.data.totalPages;
-          this.totalElements = response.data.totalElements;
-        },
-        error: (error) => {
-          console.error('Error fetching transactions:', error);
-          this.alertService.showErrorMessage(
-            'Failed to set password restriction.',
-            'ERROR'
-          );
-        },
-      });
+    this.settlementService.getRefundableTransactions(transactionRefNo, this.currentPage, this.pageSize).subscribe({
+      next: (response) => {
+        this.refundableTransactions = response;
+        this.totalPages = response.data.totalPages;
+        this.totalElements = response.data.totalElements;
+      },
+      error: (error) => {
+        console.error('Error fetching transactions:', error);
+        this.alertService.showErrorMessage('Failed to set password restriction.', 'ERROR');
+      },
+    });
   }
 
   onPageChange(event: any): void {
@@ -65,23 +59,15 @@ export class RefundableComponent {
     this.searchForm.reset();
     this.fetchRefundableTransactions();
   }
-  onProcess(transactionRefNo: string): void {
-    console.log('Processing transaction with RefNo:', transactionRefNo);
 
-    this.settlementService.refundProcess(transactionRefNo).subscribe(
-      (response) => {
-        this.alertService.showResponseAlert(
-          response.responseCode,
-          response.responseMessage
-        );
-        setTimeout(() => {
+  onProcess(transactionRefNo: string): void {
+    this.settlementService.refundProcess(transactionRefNo).subscribe({
+      next: (response) => {
+        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.alertService.showResponseAlert(response.responseCode, response.responseMessage);
           this.fetchRefundableTransactions();
-        }, 2000);
+        }
       },
-      (error) => {
-        console.error('Error processing refund:', error);
-        this.alertService.showErrorMessage('Failed to Refund.', 'ERROR');
-      }
-    );
+    });
   }
 }

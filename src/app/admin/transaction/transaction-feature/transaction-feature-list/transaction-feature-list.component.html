@@ -1,180 +1,19 @@
-<div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>Customer Transaction Features</h3>
-    </div>
-    <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
-        <i class="pi pi-filter"></i>
-        Filter
-      </button>
-      <button class="btn btn-primary" [routerLink]="['create']">
-        <i class="uil-plus"></i>
-        Create
-      </button>
-    </div>
-  </section>
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="transactionFeatures"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
 
-  <p-table
-    [value]="transactionFeatures"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    [rowsPerPageOptions]="[10, 25, 50]"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-  >
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th>Description</th>
-        <th>Feature code</th>
-        <th>Category</th>
-        <th>Created At</th>
-        <th class="text-center">Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-transactionFeature>
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td>{{ transactionFeature.transactionFeatureDescription }}</td>
-        <td>{{ transactionFeature.transactionFeatureCode }}</td>
-        <td>{{ transactionFeature.transactionCategoryName }}</td>
-        <td>
-          {{ transactionFeature.createDate | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">{{
-            transactionFeature.createDate | date : "h:mm a" : "Asia/Dhaka"
-          }}</small>
-        </td>
-        <td>
-          <div class="btn-wrapper">
-            <p-button
-              icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-              pTooltip="Edit"
-              tooltipPosition="top"
-              [routerLink]="[
-                './',
-                'edit',
-                transactionFeature.transactionFeatureCode
-              ]"
-            ></p-button>
-            <!-- <button pButton pRipple type="button" icon="pi pi-trash"
-              class="p-button-rounded p-button-text p-button-danger" (click)="delete(transactionFeature.id)"></button> -->
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="paginatorleft"> </ng-template>
-    <ng-template pTemplate="paginatorright"> </ng-template>
-  </p-table>
-</div>
-
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="featureCode">Feature code</label>
-          <input
-            pInputText
-            placeholder="Feature Code"
-            id="featureCode"
-            type="text"
-            [(ngModel)]="queryModel.featureCode"
-            (ngModelChange)="queryModel.featureCode = $event.trim()"
-          />
-        </div>
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="featureName">Name</label>
-          <input
-            pInputText
-            placeholder="Feature Name"
-            id="featureName"
-            type="text"
-            [(ngModel)]="queryModel.featureName"
-            (ngModelChange)="queryModel.featureName = $event.trim()"
-          />
-        </div>
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="transactionCategoryCode">Category</label>
-          <p-dropdown
-            [options]="transactionCategories"
-            [(ngModel)]="queryModel.transactionCategoryCode"
-            placeholder="Select Transaction Category"
-            [filter]="true"
-            filterBy="transactionCategoryName"
-            optionLabel="transactionCategoryDescription"
-            optionValue="transactionCategoryCode"
-            [showClear]="true"
-          ></p-dropdown>
-        </div>
-
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="userType">User Type</label>
-          <p-dropdown
-            [options]="[
-              { label: 'Distributor', value: userTypes.DISTRIBUTOR },
-              { label: 'Agent', value: userTypes.AGENT },
-              { label: 'Customer', value: userTypes.CUSTOMER },
-              { label: 'DSR', value: userTypes.DSR },
-              { label: 'Merchant', value: userTypes.MERCHANT },
-              { label: 'Retail Merchant', value: userTypes.RETAIL_MERCHANT }
-            ]"
-            [(ngModel)]="queryModel.userType"
-            placeholder="Select User Type"
-            [filter]="true"
-            [showClear]="true"
-          ></p-dropdown>
-        </div>
-
-        <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <p-checkbox
-            [(ngModel)]="queryModel.isActive"
-            inputId="isActive"
-            [binary]="true"
-          ></p-checkbox>
-          <label for="isActive" class="mx-2">Is Active</label>
-        </div>
-
-        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-          <div class="row">
-            <div class="col">
-              <label htmlFor="username">From Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="from"
-              ></app-custom-calendar>
-            </div>
-            <div class="col">
-              <label htmlFor="username">To Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="to"
-              ></app-custom-calendar>
-            </div>
-          </div>
-        </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
-        </div>
-      </div>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Transaction Features'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+>
+</app-advanced-filter>

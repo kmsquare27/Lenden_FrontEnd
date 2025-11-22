@@ -1,20 +1,19 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { TableLazyLoadEvent } from 'primeng/table';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { QueryModel } from 'src/app/shared/common/query.model';
+import {
+  AdvancedFilterField,
+  AdvancedFilterApplyEvent,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { CustomerService } from '../../customer/customer.service';
-import { MerchantService } from '../../merchant/merchant.service';
 import { FeedbackService } from '../feedback.service';
-
-import {
-  DialogService,
-  DynamicDialogRef,
-} from 'primeng/dynamicdialog';
+import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { FeedbackDetailsComponent } from '../feedback-details/feedback-details.component';
+import { QueryModel } from 'src/app/shared/common/query.model';
 
 export class IFeedbackFilter extends QueryModel {
   fromDate?: any | null;
@@ -23,31 +22,27 @@ export class IFeedbackFilter extends QueryModel {
 }
 
 @Component({
-    selector: 'app-feedback-list',
-    templateUrl: './feedback-list.component.html',
-    styleUrls: ['./feedback-list.component.scss'],
-    providers: [DialogService, DynamicDialogRef],
-    standalone: false
+  selector: 'app-feedback-list',
+  templateUrl: './feedback-list.component.html',
+  styleUrls: ['./feedback-list.component.scss'],
+  providers: [DialogService, DynamicDialogRef],
+  standalone: false,
 })
-export class FeedbackListComponent {
-  ref: DynamicDialogRef | undefined;
+export class FeedbackListComponent implements OnInit, OnDestroy {
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+  tableConfig!: DataTableConfig;
   queryModel: IFeedbackFilter = new IFeedbackFilter(0, 10);
   feedbackList: any[] = [];
-  isLoading = false;
-
-  predicate = 'id';
-  ascending = true;
-
-  itemsPerPage = ITEMS_PER_PAGE;
-  totalItems = 0;
-  page = 1;
-
   totalSize = 0;
+  loading = false;
   userType: any;
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
+
+  // Advanced filter state
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
+  $unsubscribe = new Subject<void>();
+
+  ref: DynamicDialogRef | undefined;
 
   constructor(
     public router: Router,
@@ -63,8 +58,146 @@ export class FeedbackListComponent {
     this.activatedRoute.params.subscribe((params) => {
       this.userType = params['userType'];
       this.queryModel = new IFeedbackFilter(0, 10);
+      this.initializeTableConfig();
       this.getList();
     });
+  }
+
+  ngOnDestroy(): void {
+    this.$unsubscribe.next();
+    this.$unsubscribe.complete();
+  }
+
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'feedback-list-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'userIdentity',
+          header: 'User Identity',
+          minWidth: '150px',
+          filterable: false,
+          truncate: true,
+          truncateLength: 30,
+          copyable: true,
+          tooltipPosition: 'top',
+        },
+        {
+          field: 'improveArea',
+          header: 'Service/Area',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'details',
+          header: 'Comments',
+          minWidth: '200px',
+          filterable: false,
+          truncate: true,
+          truncateLength: 50,
+          tooltipPosition: 'top',
+        },
+        {
+          field: 'submitDate',
+          header: 'Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+        {
+          field: 'rating',
+          header: 'Rating',
+          width: '150px',
+          filterable: false,
+        },
+      ],
+      features: {
+        pagination: true,
+        globalSearch: false,
+        rowSelection: false,
+        clickableRows: false,
+        columnReorder: false,
+        columnResize: false,
+        columnToggle: false,
+        statePersistence: false,
+        export: false,
+        filter: true,
+        create: false,
+        stripedRows: false,
+        gridLines: false,
+        rowHover: true,
+      },
+      pagination: {
+        rows: 10,
+        rowsPerPageOptions: [10, 20, 30, 50, 100],
+        showCurrentPageReport: true,
+        currentPageReportTemplate: 'Showing {first} to {last} of {totalRecords} entries',
+      },
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No feedbacks found.',
+      card: {
+        enabled: true,
+        title: `${this.userType ? this.userType.charAt(0).toUpperCase() + this.userType.slice(1) : ''} Feedback`,
+      },
+    };
+  }
+
+  protected getList() {
+    this.loading = true;
+    this.feedbackService
+      .query(this.userType, this.queryModel)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res: any) => {
+          if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.queryModel.pageNumber = res.body.data.currentPage;
+            this.queryModel.pageSize = res.body.data.pageSize;
+            this.totalSize = res.body.data.totalItems;
+            // Add row index
+            this.feedbackList = res.body.data.data.map((item: any, index: number) => ({
+              ...item,
+              rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+            }));
+          } else {
+            this.alertService.showAlertMessage(res.body.responseCode, res.body.responseMessage);
+          }
+          this.loading = false;
+        },
+        error: (err: any) => {
+          this.alertService.showErrorMessage(err);
+          this.loading = false;
+        },
+      });
+  }
+
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad':
+        const lazyEvent = event.event as DataTableLazyLoadEvent;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.getList();
+        break;
+
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'rowClick':
+        if (event.data?.details) {
+          this.show(event.data.details);
+        }
+        break;
+    }
   }
 
   show(content: string) {
@@ -80,62 +213,50 @@ export class FeedbackListComponent {
     });
   }
 
-  setMinMaxDate() {
-    this.maxFromDate = new Date(this.queryModel.toDate);
-    this.minToDate = new Date(this.queryModel.fromDate);
-    this.minFromDate = new Date(this.queryModel.fromDate);
+  // Advanced filter toggle
+  toggleAdvancedFilter(event: any) {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        {
+          key: 'rating',
+          label: 'Rating',
+          type: 'select',
+          options: [
+            { label: '1 Star', value: 1 },
+            { label: '2 Stars', value: 2 },
+            { label: '3 Stars', value: 3 },
+            { label: '4 Stars', value: 4 },
+            { label: '5 Stars', value: 5 },
+          ],
+        },
+        { key: 'fromDate', label: 'From Date', type: 'date' },
+        { key: 'toDate', label: 'To Date', type: 'date' },
+      ];
+      this.initialFilterValues = {
+        rating: this.queryModel.rating || null,
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
+        toDate: this.queryModel.toDate ? new Date(this.queryModel.toDate) : null,
+      };
+    }
+    this.advancedFilter?.toggle(event);
   }
 
-  protected getList() {
-    this.feedbackService.query(this.userType, this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage;
-        this.queryModel.pageSize = res.body.data.pageSize;
-        this.totalSize = res.body.data.totalItems;
-        this.feedbackList = [...res.body.data.data];
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(err);
-      },
-    });
-  }
-
-  protected loadData(event: TableLazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent) {
+    const f = event.filters;
+    const current = this.queryModel;
+    this.queryModel = new IFeedbackFilter(current.pageNumber, current.pageSize);
+    this.queryModel.rating = f['rating'] ?? null;
+    this.queryModel.fromDate = f['fromDate'] ?? null;
+    this.queryModel.toDate = f['toDate'] ?? null;
+    this.queryModel.pageNumber = 0;
     this.getList();
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
-    }
-
-    if (
-      (this.queryModel.fromDate && this.queryModel.toDate) ||
-      this.queryModel.rating
-    ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.getList();
-      op.hide();
-    }
-  }
-
-  protected onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
+  onAdvancedFilterReset() {
     this.queryModel = new IFeedbackFilter(0, 10);
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
-    op.hide();
   }
 }

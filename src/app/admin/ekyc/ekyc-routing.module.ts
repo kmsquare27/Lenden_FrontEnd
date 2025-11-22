@@ -4,6 +4,7 @@ import { AllEkycComponent } from './all-ekyc/all-ekyc.component';
 import { ScoreConfigComponent } from './score-config/score-config.component';
 import { ScoreListComponent } from './score-list/score-list.component';
 
+
 const routes: Routes = [
   {
     path: 'all-ekyc',

@@ -37,6 +37,8 @@ export interface DataTableConfig {
     create?: boolean;
     /** Show Filter button in toolbar (default: false) */
     filter?: boolean;
+    /** Show applied filter chips below toolbar (default: true when filter is enabled) */
+    showFilterChips?: boolean;
     /** Enable striped rows (default: true) */
     stripedRows?: boolean;
     /** Show grid lines (default: false) */
@@ -167,8 +169,8 @@ export interface DataTableColumn {
   /** Body cell CSS classes (Tailwind supported) */
   bodyClass?: string;
 
-  /** Data type for formatting: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom' */
-  dataType?: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'custom';
+  /** Data type for formatting: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'status' | 'custom' */
+  dataType?: 'text' | 'long-text' | 'number' | 'currency' | 'date' | 'boolean' | 'badge' | 'status' | 'custom';
 
   /** Currency code for currency type (default: 'BDT') */
   currencyCode?: string;
@@ -229,6 +231,24 @@ export interface DataTableColumn {
   remarksPanelClass?: string;
   remarksEmptyText?: string;
   remarksPopoverTitle?: string;
+
+  /** Optional config for status renderer (dataType === 'status'). For boolean values, use 'true'/'false' string keys in map. */
+  statusConfig?: {
+    trueLabel?: string;
+    falseLabel?: string;
+    map?: Record<
+      string | number,
+      {
+        label?: string;
+        severity?: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' | 'primary' | 'help';
+        icon?: string;
+      }
+    >;
+    caseSensitive?: boolean;
+    defaultSeverity?: 'success' | 'info' | 'warn' | 'danger' | 'secondary' | 'contrast' | 'primary' | 'help';
+    defaultIcon?: string;
+    defaultLabel?: string;
+  };
 }
 
 export interface DataTableAction {

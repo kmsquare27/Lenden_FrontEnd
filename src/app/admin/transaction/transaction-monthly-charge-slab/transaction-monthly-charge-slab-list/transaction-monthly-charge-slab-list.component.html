@@ -1,84 +1,19 @@
-<div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>Transaction Monthly Charge Slab List</h3>
-    </div>
-    <div class="user-list-header__action col-6 text-right">
-      <button class="btn btn-outline-primary mx-2" type="button" (click)="op.toggle($event)">
-        <i class="pi pi-filter"></i> Filter
-      </button>
-      <button class="btn btn-primary" [routerLink]="['create']">
-        <i class="uil-plus"></i>
-        Create
-      </button>
-    </div>
-  </section>
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="transactionMonthlyChargeSlabs"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
 
-  <p-table [value]="transactionMonthlyChargeSlabs" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-    [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th>Selector</th>
-        <th class='text-center'>Min Count</th>
-        <th class='text-center'>Max Count</th>
-        <th class='text-center'>Min Amount</th>
-        <th class='text-center'>Max Amount</th>
-        <th class='text-center'>Percentage</th>
-        <th class='text-center'>Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-monthlyChargeSlab>
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td>
-          {{ monthlyChargeSlab?.selectorName || monthlyChargeSlab?.selectorId }}
-        </td>
-        <td class='text-right'>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMinCount) }}
-        </td>
-        <td class='text-right'>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMaxCount) }}
-        </td>
-        <td class='text-right'>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMinAmount) }}
-        </td>
-        <td class='text-right'>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.monthlyTotalTransactionMaxAmount) }}
-        </td>
-        <td class='text-right'>{{ formatNumberWithFourDecimals(monthlyChargeSlab?.chargeValueInPercent) }} %</td>
-        <td>
-          <div class="btn-wrapper">
-            <p-button icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised" pTooltip="Edit"
-              tooltipPosition="top" [routerLink]="['./', 'edit', monthlyChargeSlab.id]"></p-button>
-            <!-- <button pButton pRipple type="button" icon="pi pi-trash"
-                            class="p-button-rounded p-button-text p-button-danger"
-                            (click)="delete(transactionCategory.id)"></button> -->
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="paginatorleft"> </ng-template>
-    <ng-template pTemplate="paginatorright"> </ng-template>
-  </p-table>
-</div>
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label for="transactionFeatureCode">Selector Name</label>
-          <p-dropdown [options]="configSelectors" placeholder="Select Config Selector" optionLabel="selectorName"
-            optionValue="selectorCode" [(ngModel)]="queryModel.selectorCode" [filter]="true"></p-dropdown>
-        </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-            Reset
-          </button>
-          <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
-        </div>
-      </div>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Monthly Charge Slabs'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+>
+</app-advanced-filter>
