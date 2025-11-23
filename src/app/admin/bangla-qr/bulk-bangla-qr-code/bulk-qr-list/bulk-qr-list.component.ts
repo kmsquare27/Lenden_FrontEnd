@@ -1,30 +1,26 @@
-import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, OnDestroy } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import saveAs from 'file-saver';
 import JSZip from 'jszip';
+import { Subject, takeUntil } from 'rxjs';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
+
 import { BulkUploadResponse, QrData } from '../../../merchant/merchant.model';
 import { BulkBanglaQrCodeService } from '../bulk-bangla-qr-code.service';
 
 @Component({
-    selector: 'app-bulk-qr-list',
-    templateUrl: './bulk-qr-list.component.html',
-    styleUrls: ['./bulk-qr-list.component.scss'],
-    providers: [ReactiveFormsModule],
-    standalone: false
+  selector: 'app-bulk-qr-list',
+  templateUrl: './bulk-qr-list.component.html',
+  styleUrls: ['./bulk-qr-list.component.scss'],
+  standalone: false,
 })
-export class BulkQrListComponent implements OnInit {
+export class BulkQrListComponent implements OnDestroy {
   qrDataList: QrData[] = [];
-  singleQRData = {
-    merchantNumber: '',
-    amount: null as number | null,
-  };
   qrForm!: FormGroup;
+  loading = false;
+
+  private $unsubscribe = new Subject<void>();
 
   constructor(
     private merchantService: BulkBanglaQrCodeService,
@@ -34,11 +30,16 @@ export class BulkQrListComponent implements OnInit {
     this.createForm();
   }
 
-  ngOnInit() {
-    // Other initialization code...
+  ngOnDestroy(): void {
+    this.$unsubscribe.next();
+    this.$unsubscribe.complete();
   }
 
-  private createForm() {
+  trackByIndex(index: number): number {
+    return index;
+  }
+
+  private createForm(): void {
     this.qrForm = this.fb.group({
       merchantNumber: [
         '',
@@ -51,32 +52,40 @@ export class BulkQrListComponent implements OnInit {
     });
   }
 
+  private initializeTableConfig(): void {
+    // Table config not needed for this simple table
+    // Using p-table directly in template
+  }
+
   isFieldInvalid(fieldName: string): boolean {
     const field = this.qrForm.get(fieldName);
     return field ? field.invalid && (field.dirty || field.touched) : false;
   }
 
-  exportBulkBanglaQRCode() {
-    this.merchantService.exportBulkBanglaQRCode().subscribe({
-      next: (res: any) => {
-        this.downloadFile(res);
-        if (res.body.responseCode !== 'S100000') {
+  exportBulkBanglaQRCode(): void {
+    this.loading = true;
+    this.merchantService
+      .exportBulkBanglaQRCode()
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res: any) => {
+          this.loading = false;
+          this.downloadFile(res);
+          if (res.body?.responseCode && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          }
+        },
+        error: (err: any) => {
+          this.loading = false;
           this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
+            err.error?.responseMessage || 'Error downloading template',
+            err.error?.responseCode
           );
-        }
-      },
-      error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
-      },
-    });
+        },
+      });
   }
 
-  downloadFile(res: any) {
+  downloadFile(res: any): void {
     const fileName = 'Merchant-Bulk-Bangla-QR-Code';
     const blob = new Blob([res], { type: 'application/vnd.ms.excel' });
     const file = new File([blob], fileName + '.xlsx', {
@@ -86,15 +95,12 @@ export class BulkQrListComponent implements OnInit {
   }
 
   onBulkUpload(event: any): void {
-    const file = event.target.files[0]; // Get the selected file
-    if (!file) return; // If no file is selected, return
+    const file = event.target.files[0];
+    if (!file) return;
 
     // Validate file type
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-      this.alertService.showWarningMessage(
-        'Please upload only Excel files (.xlsx or .xls)',
-        'ERROR'
-      );
+      this.alertService.showWarningMessage('Please upload only Excel files (.xlsx or .xls)', 'ERROR');
       return;
     }
 
@@ -103,27 +109,33 @@ export class BulkQrListComponent implements OnInit {
     formData.append('file', file);
 
     // Call the API with the FormData object
-    this.merchantService.bulkUpload(formData).subscribe({
-      next: async (response: BulkUploadResponse) => {
-        if (response.responseCode === 'S100000') {
-          this.qrDataList = response.data; // Store the data for the table
-
-          // Clear the file input
-          event.target.value = '';
-        } else {
+    this.loading = true;
+    this.merchantService
+      .bulkUpload(formData)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: async (response: BulkUploadResponse) => {
+          this.loading = false;
+          if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.qrDataList = response.data || [];
+            // Clear the file input
+            event.target.value = '';
+            this.alertService.showSuccessMessage(
+              response.responseMessage || 'QR codes generated successfully',
+              response.responseCode
+            );
+          } else {
+            this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
+          }
+        },
+        error: (error) => {
+          this.loading = false;
           this.alertService.showCommonAlertMessage(
-            response.responseMessage,
-            response.responseCode
+            error.error?.responseMessage || 'An error occurred while processing the file.',
+            error.error?.responseCode || 'ERROR'
           );
-        }
-      },
-      error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          'An error occurred while processing the file.',
-          'ERROR'
-        );
-      },
-    });
+        },
+      });
   }
 
   downloadQRCode(qrData: QrData): void {
@@ -131,11 +143,8 @@ export class BulkQrListComponent implements OnInit {
       return;
     }
 
-    const base64Data = qrData.qrImageBase64.replace(
-      /^data:image\/png;base64,/,
-      ''
-    ); // Remove prefix
-    const byteCharacters = atob(base64Data); // Decode base64
+    const base64Data = qrData.qrImageBase64.replace(/^data:image\/png;base64,/, '');
+    const byteCharacters = atob(base64Data);
     const byteNumbers = new Array(byteCharacters.length);
     for (let i = 0; i < byteCharacters.length; i++) {
       byteNumbers[i] = byteCharacters.charCodeAt(i);
@@ -147,18 +156,11 @@ export class BulkQrListComponent implements OnInit {
     saveAs(blob, `qr_code_${qrData.wallet || 'unknown'}.png`);
   }
 
-  // Function to download all QR codes as a ZIP file
   async downloadBulkQRCode(): Promise<void> {
-    // Filter out entries with valid QR images
-    const validQrDataList = this.qrDataList.filter(
-      (qrData) => qrData?.qrImageBase64
-    );
+    const validQrDataList = this.qrDataList.filter((qrData) => qrData?.qrImageBase64);
 
     if (validQrDataList.length === 0) {
-      this.alertService.showWarningMessage(
-        'No valid QR codes available to download.',
-        'WARNING'
-      );
+      this.alertService.showWarningMessage('No valid QR codes available to download.', 'WARNING');
       return;
     }
 
@@ -166,10 +168,7 @@ export class BulkQrListComponent implements OnInit {
 
     // Add each valid QR code image to the ZIP file
     validQrDataList.forEach((qrData: QrData, index: number) => {
-      const base64Data = qrData.qrImageBase64!.replace(
-        /^data:image\/png;base64,/,
-        ''
-      );
+      const base64Data = qrData.qrImageBase64!.replace(/^data:image\/png;base64,/, '');
 
       const byteCharacters = atob(base64Data);
       const byteNumbers = new Array(byteCharacters.length);
@@ -186,54 +185,56 @@ export class BulkQrListComponent implements OnInit {
     saveAs(content, 'qr_codes.zip');
   }
 
-  onSingleQRSubmit() {
+  onSingleQRSubmit(): void {
     if (this.qrForm.valid) {
       const formData = this.qrForm.value;
-      this.merchantService.singleQRCode(formData).subscribe({
-        next: (res: any) => {
-          if (res.responseCode !== 'S100000') {
+      this.loading = true;
+      this.merchantService
+        .singleQRCode(formData)
+        .pipe(takeUntil(this.$unsubscribe))
+        .subscribe({
+          next: (res: any) => {
+            this.loading = false;
+            if (res.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+              this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+              return;
+            }
+
+            const downloadPromises: Promise<void>[] = [];
+
+            // Download qrImage if available
+            if (res.data?.qrImage) {
+              const base64Data = res.data.qrImage.replace(/^data:image\/png;base64,/, '');
+              downloadPromises.push(
+                this.downloadBase64ImageAsync(base64Data, `qr_photocard_${formData.merchantNumber}.png`)
+              );
+            }
+
+            // Download qrImageBase64 if available
+            if (res.data?.qrImageBase64) {
+              const base64Data = res.data.qrImageBase64.replace(/^data:image\/png;base64,/, '');
+              downloadPromises.push(
+                this.downloadBase64ImageAsync(base64Data, `qr_image_${formData.merchantNumber}.png`)
+              );
+            }
+
+            // Reset form after all downloads are complete
+            Promise.all(downloadPromises).then(() => {
+              this.resetForm();
+              this.alertService.showSuccessMessage(
+                res.responseMessage || 'QR code generated successfully',
+                res.responseCode
+              );
+            });
+          },
+          error: (err: any) => {
+            this.loading = false;
             this.alertService.showCommonAlertMessage(
-              res.responseMessage,
-              res.responseCode
+              err.error?.responseMessage || 'Error generating QR code',
+              err.error?.responseCode || 'ERROR'
             );
-          }
-
-          const downloadPromises: Promise<void>[] = [];
-
-          // Download qrImage if available
-          if (res.data?.qrImage) {
-            const base64Data = res.data.qrImage.replace(
-              /^data:image\/png;base64,/,
-              ''
-            );
-            downloadPromises.push(
-              this.downloadBase64ImageAsync(
-                base64Data,
-                `qr_photocard_${formData.merchantNumber}.png`
-              )
-            );
-          }
-
-          // Download qrImageBase64 if available
-          if (res.data?.qrImageBase64) {
-            const base64Data = res.data.qrImageBase64.replace(
-              /^data:image\/png;base64,/,
-              ''
-            );
-            downloadPromises.push(
-              this.downloadBase64ImageAsync(
-                base64Data,
-                `qr_image_${formData.merchantNumber}.png`
-              )
-            );
-          }
-
-          // Reset form after all downloads are complete
-          Promise.all(downloadPromises).then(() => {
-            this.resetForm();
-          });
-        },
-      });
+          },
+        });
     } else {
       // Mark all fields as touched to trigger validation display
       Object.keys(this.qrForm.controls).forEach((key) => {
@@ -243,11 +244,7 @@ export class BulkQrListComponent implements OnInit {
     }
   }
 
-  // Modified helper method to return a Promise
-  private downloadBase64ImageAsync(
-    base64Data: string,
-    fileName: string
-  ): Promise<void> {
+  private downloadBase64ImageAsync(base64Data: string, fileName: string): Promise<void> {
     return new Promise((resolve) => {
       const byteCharacters = atob(base64Data);
       const byteNumbers = new Array(byteCharacters.length);
@@ -260,18 +257,16 @@ export class BulkQrListComponent implements OnInit {
       setTimeout(resolve, 100);
     });
   }
-  resetForm() {
+
+  resetForm(): void {
     this.qrForm.reset();
   }
-  async downloadPaymentCards() {
-    // Filter out entries with valid QR images
+
+  async downloadPaymentCards(): Promise<void> {
     const validQrDataList = this.qrDataList.filter((qrData) => qrData?.qrImage);
 
     if (validQrDataList.length === 0) {
-      this.alertService.showWarningMessage(
-        'No valid QR codes available to download.',
-        'WARNING'
-      );
+      this.alertService.showWarningMessage('No valid QR codes available to download.', 'WARNING');
       return;
     }
 
@@ -294,12 +289,13 @@ export class BulkQrListComponent implements OnInit {
     const content = await zip.generateAsync({ type: 'blob' });
     saveAs(content, 'qr_photocard.zip');
   }
-  downloadPaymentCard(qrData: QrData) {
+
+  downloadPaymentCard(qrData: QrData): void {
     if (!qrData?.qrImage) {
-      return; // Exit if qrImage is null/undefined
+      return;
     }
     const base64Data = qrData.qrImage.replace(/^data:image\/png;base64,/, '');
-    const byteCharacters = atob(base64Data); // Decode base64
+    const byteCharacters = atob(base64Data);
     const byteNumbers = new Array(byteCharacters.length);
     for (let i = 0; i < byteCharacters.length; i++) {
       byteNumbers[i] = byteCharacters.charCodeAt(i);
@@ -308,6 +304,6 @@ export class BulkQrListComponent implements OnInit {
     const blob = new Blob([byteArray], { type: 'image/png' });
 
     // Trigger download
-    saveAs(blob, `qr_code_${qrData.wallet || 'unknown'}.png`);
+    saveAs(blob, `qr_photocard_${qrData.wallet || 'unknown'}.png`);
   }
 }
