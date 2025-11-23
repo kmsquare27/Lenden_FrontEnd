@@ -1,17 +1,6 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
-import {
-  Component,
-  OnDestroy,
-  OnInit,
-  QueryList,
-  ViewChildren,
-} from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { Component, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import saveAs from 'file-saver';
 import moment from 'moment';
@@ -19,19 +8,9 @@ import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
 import { lastValueFrom, merge, Subject } from 'rxjs';
-import {
-  debounceTime,
-  distinctUntilChanged,
-  filter,
-  take,
-  takeUntil,
-  tap,
-} from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, filter, take, takeUntil, tap } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
-import {
-  removeNullAndUndefined,
-  UserType,
-} from 'src/app/shared/common/common.constant';
+import { removeNullAndUndefined, UserType } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -40,6 +19,7 @@ import { DropDownServiceService } from 'src/app/shared/services/drop-down-servic
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+
 import { MerchantDetailsService } from '../merchant-details/merchant-details.service';
 import { MerchantService } from '../merchant.service';
 
@@ -49,19 +29,10 @@ interface DropdownOption {
 }
 
 @Component({
-    selector: 'app-merchant-registration',
-    imports: [
-        ReactiveFormsModule,
-        NgIf,
-        NgClass,
-        NgFor,
-        UIComponentModule,
-        FileUploadModule,
-        ImageModule,
-        DialogModule,
-    ],
-    templateUrl: './merchant-registration.component.html',
-    styleUrls: ['./merchant-registration.component.scss']
+  selector: 'app-merchant-registration',
+  imports: [ReactiveFormsModule, NgIf, NgClass, NgFor, UIComponentModule, FileUploadModule, ImageModule, DialogModule],
+  templateUrl: './merchant-registration.component.html',
+  styleUrls: ['./merchant-registration.component.scss'],
 })
 export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   basicInfoForm!: FormGroup;
@@ -181,14 +152,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       fullName: ['', Validators.required],
       occupation: ['', Validators.required],
       gender: ['', Validators.required],
-      nid: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern('^[0-9]+$'),
-          this.nidlengthValidator.nidLengthValidator(),
-        ],
-      ],
+      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$'), this.nidlengthValidator.nidLengthValidator()]],
       email: ['', [Validators.email]],
       dob: ['', [Validators.required, AgeValidatorService.validate()]],
       presentaddress: ['', Validators.required],
@@ -211,11 +175,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.bankInfoForm = this.fb.group({
-      accountNumber: ['',],
-      accountName: ['',],
-      bankName: ['',],
-      branchName: ['',],
-      routingNumber: ['',],
+      accountNumber: [''],
+      accountName: [''],
+      bankName: [''],
+      branchName: [''],
+      routingNumber: [''],
 
       // accountNumber: ['', Validators.required],
       // accountName: ['', Validators.required],
@@ -225,39 +189,20 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
 
     this.introducerInfoForm = this.fb.group({
-      introducerWallet: [
-        '',
-        [Validators.required, Validators.pattern('^[0-9]{11}$')],
-      ],
+      introducerWallet: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       introducerName: ['', Validators.required],
       introducerNID: [
         '',
-        [
-          Validators.required,
-          Validators.pattern('^[0-9]+$'),
-          this.nidlengthValidator.nidLengthValidator(),
-        ],
+        [Validators.required, Validators.pattern('^[0-9]+$'), this.nidlengthValidator.nidLengthValidator()],
       ],
-      introducerPhone: [
-        '',
-        [Validators.required, Validators.pattern('^[0-9]{11}$')],
-      ],
+      introducerPhone: ['', [Validators.required, Validators.pattern('^[0-9]{11}$')]],
       introducerRelation: ['', Validators.required],
     });
 
     this.nomineeInfoForm = this.fb.group({
       nomineeName: [''],
-      nomineeNID: [
-        '',
-        [
-          Validators.pattern('^[0-9]+$'),
-          this.nidlengthValidator.nidLengthValidator(),
-        ],
-      ],
-      nomineePhone: [
-        '',
-        [Validators.pattern('^[0-9]{11}$')],
-      ],
+      nomineeNID: ['', [Validators.pattern('^[0-9]+$'), this.nidlengthValidator.nidLengthValidator()]],
+      nomineePhone: ['', [Validators.pattern('^[0-9]{11}$')]],
       nomineeRelation: [''],
 
       // nomineeName: ['', Validators.required],
@@ -309,16 +254,9 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       const divisionPromise = this.loadDivisions();
       const bankListPromise = this.loadBankList();
       const dropdownTypes = Object.keys(this.dropdownOptions);
-      const dropdownPromises = dropdownTypes.map((type) =>
-        this.fetchDropdownOptions(type)
-      );
+      const dropdownPromises = dropdownTypes.map((type) => this.fetchDropdownOptions(type));
 
-      await Promise.all([
-        districtPromise,
-        divisionPromise,
-        bankListPromise,
-        ...dropdownPromises,
-      ]);
+      await Promise.all([districtPromise, divisionPromise, bankListPromise, ...dropdownPromises]);
     } catch (error) {
       this.alertService.showErrorMessage('Failed to load initial data');
     }
@@ -328,12 +266,10 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     this.dropdownservice.getDropdownData(dropdownType).subscribe(
       (response: any) => {
         if (response?.data) {
-          this.dropdownOptions[dropdownType] = response.data.map(
-            (item: any) => ({
-              label: item.value,
-              value: item.key,
-            })
-          );
+          this.dropdownOptions[dropdownType] = response.data.map((item: any) => ({
+            label: item.value,
+            value: item.key,
+          }));
         }
       },
       (error) => {
@@ -364,10 +300,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -404,23 +337,19 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     const genderLower = genderValue?.toLowerCase();
     if (genderLower === 'male' || genderLower === 'm') {
       const maleOption = this.dropdownOptions.GENDER.find(
-        (opt: DropdownOption) =>
-          opt.label?.toLowerCase().includes('male') ||
-          opt.value?.toLowerCase().includes('male')
+        (opt: DropdownOption) => opt.label?.toLowerCase().includes('male') || opt.value?.toLowerCase().includes('male')
       );
       if (maleOption) return maleOption.value;
     } else if (genderLower === 'female' || genderLower === 'f') {
       const femaleOption = this.dropdownOptions.GENDER.find(
         (opt: DropdownOption) =>
-          opt.label?.toLowerCase().includes('female') ||
-          opt.value?.toLowerCase().includes('female')
+          opt.label?.toLowerCase().includes('female') || opt.value?.toLowerCase().includes('female')
       );
       if (femaleOption) return femaleOption.value;
     } else if (genderLower === 'other' || genderLower === 'o') {
       const otherOption = this.dropdownOptions.GENDER.find(
         (opt: DropdownOption) =>
-          opt.label?.toLowerCase().includes('other') ||
-          opt.value?.toLowerCase().includes('other')
+          opt.label?.toLowerCase().includes('other') || opt.value?.toLowerCase().includes('other')
       );
       if (otherOption) return otherOption.value;
     }
@@ -430,20 +359,16 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
-      // Disable phone, NID, and DOB fields in edit mode if not reverted
+      // Disable phone and NID fields in edit mode if not reverted (only DOB is editable)
       if (!this.isReverted) {
         this.basicInfoForm.get('phone')?.disable();
         this.basicInfoForm.get('nid')?.disable();
-        this.basicInfoForm.get('dob')?.disable();
-      }
-      else {
-        this.basicInfoForm.get('phone')?.enable({emitEvent: false});
-        this.basicInfoForm.get('nid')?.enable({emitEvent: false});
-        this.basicInfoForm.get('dob')?.enable({emitEvent: false});
+      } else {
+        this.basicInfoForm.get('phone')?.enable({ emitEvent: false });
+        this.basicInfoForm.get('nid')?.enable({ emitEvent: false });
         this.basicInfoForm
           .get('phone')
-          ?.valueChanges
-          .pipe(takeUntil(this.$unsubscribe))
+          ?.valueChanges.pipe(takeUntil(this.$unsubscribe))
           .subscribe((phoneValue) => {
             if (phoneValue) {
               this.walletNo = phoneValue;
@@ -482,8 +407,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     );
     const businessTypeOption = this.dropdownOptions.BUSINESS_TYPE.find(
       (opt: DropdownOption) =>
-        opt.label === merchantData.userDetails?.typeOfBusiness ||
-        opt.value === merchantData.userDetails?.typeOfBusiness
+        opt.label === merchantData.userDetails?.typeOfBusiness || opt.value === merchantData.userDetails?.typeOfBusiness
     );
 
     this.basicInfoForm.patchValue({
@@ -495,9 +419,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       gender: genderOption || null,
       nid: merchantData.ekycData?.nid || '',
       email: merchantData.basicInformation?.email || '',
-      dob: merchantData.ekycData?.dob
-        ? new Date(merchantData.ekycData.dob)
-        : null,
+      dob: merchantData.ekycData?.dob ? new Date(merchantData.ekycData.dob) : null,
       presentaddress: merchantData.ekycData?.presentAddress || '',
       permanentaddress: merchantData.ekycData?.permanentAddress || '',
     });
@@ -515,10 +437,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         this.basicInfoForm.patchValue({
           presentThana: merchantData.ekycData.presentThana,
         });
-        await this.loadPostOffices(
-          'present',
-          merchantData.ekycData.presentThana
-        );
+        await this.loadPostOffices('present', merchantData.ekycData.presentThana);
         if (merchantData.ekycData?.presentPostalCode) {
           const matchingPostalOption = this.presentPostOfficeOptions.find(
             (option) => option.value === merchantData.ekycData.presentPostalCode
@@ -545,14 +464,10 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         this.basicInfoForm.patchValue({
           permanentThana: merchantData.ekycData.permanentThana,
         });
-        await this.loadPostOffices(
-          'permanent',
-          merchantData.ekycData.permanentThana
-        );
+        await this.loadPostOffices('permanent', merchantData.ekycData.permanentThana);
         if (merchantData.ekycData?.permanentPostalCode) {
           const matchingPostalOption = this.permanentPostOfficeOptions.find(
-            (option) =>
-              option.value === merchantData.ekycData.permanentPostalCode
+            (option) => option.value === merchantData.ekycData.permanentPostalCode
           );
           this.basicInfoForm.patchValue({
             permanentPostalcode: matchingPostalOption || {
@@ -616,8 +531,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     this.licenseInfoForm.patchValue({
       tradeLicenseNumber: merchantData.userDetails?.tradeLicenseNumber || '',
-      tradeLicenseAuthority:
-        merchantData.userDetails?.tradeLicenseAuthority || '',
+      tradeLicenseAuthority: merchantData.userDetails?.tradeLicenseAuthority || '',
       taxIdNumber: merchantData.userDetails?.taxIdNumber || '',
       tradeLicenseExpiryDate: merchantData.userDetails?.tradeLicenseExpiryDate
         ? new Date(merchantData.userDetails.tradeLicenseExpiryDate)
@@ -633,29 +547,19 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     });
 
     if (merchantData.ekycData?.nidFrontImageData) {
-      this.imagePreview['nidFront'] = this.getImageUrl(
-        merchantData.ekycData.nidFrontImageData
-      );
+      this.imagePreview['nidFront'] = this.getImageUrl(merchantData.ekycData.nidFrontImageData);
     }
     if (merchantData.ekycData?.nidBackImageData) {
-      this.imagePreview['nidBack'] = this.getImageUrl(
-        merchantData.ekycData.nidBackImageData
-      );
+      this.imagePreview['nidBack'] = this.getImageUrl(merchantData.ekycData.nidBackImageData);
     }
     if (merchantData.userDetails?.tradeLicenseAttachment) {
-      this.imagePreview['tradeLicense'] = this.getImageUrl(
-        merchantData.userDetails.tradeLicenseAttachment
-      );
+      this.imagePreview['tradeLicense'] = this.getImageUrl(merchantData.userDetails.tradeLicenseAttachment);
     }
     if (merchantData.ekycData?.liveSelfieImageData) {
-      this.imagePreview['picture'] = this.getImageUrl(
-        merchantData.ekycData.liveSelfieImageData
-      );
+      this.imagePreview['picture'] = this.getImageUrl(merchantData.ekycData.liveSelfieImageData);
     }
     if (merchantData.ekycData?.signatureImageData) {
-      this.imagePreview['signature'] = this.getImageUrl(
-        merchantData.ekycData.signatureImageData
-      );
+      this.imagePreview['signature'] = this.getImageUrl(merchantData.ekycData.signatureImageData);
     }
 
     this.initialFormValues = {
@@ -776,9 +680,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
               routingNumber: this.bankInfo.routingNumber,
             });
 
-            const bankName = this.bankList.find(
-              (bank) => bank.label === this.bankInfo.bankName
-            );
+            const bankName = this.bankList.find((bank) => bank.label === this.bankInfo.bankName);
 
             if (bankName) {
               this.bankInfoForm.patchValue({
@@ -787,25 +689,19 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
               this.dropdownservice.getBranches(bankName.value).subscribe({
                 next: (branchResponse: any) => {
-                  if (
-                    branchResponse.responseCode === 'S100000' &&
-                    Array.isArray(branchResponse.data)
-                  ) {
+                  if (branchResponse.responseCode === 'S100000' && Array.isArray(branchResponse.data)) {
                     this.branchList = branchResponse.data.map((b: any) => ({
                       label: b.branchName,
                       value: b.branchName,
                       routingNumber: b.routingNumber,
                     }));
 
-                    const branch = this.branchList.find(
-                      (b) => b.label === this.bankInfo.bankBranchName
-                    );
+                    const branch = this.branchList.find((b) => b.label === this.bankInfo.bankBranchName);
 
                     if (branch) {
                       this.bankInfoForm.patchValue({
                         branchName: branch.value,
-                        routingNumber:
-                          this.bankInfo.routingNumber || branch.routingNumber,
+                        routingNumber: this.bankInfo.routingNumber || branch.routingNumber,
                       });
                     } else {
                       this.bankInfoForm.patchValue({
@@ -813,8 +709,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
                       });
                     }
 
-                    this.initialFormValues.bankInfo =
-                      this.bankInfoForm.getRawValue();
+                    this.initialFormValues.bankInfo = this.bankInfoForm.getRawValue();
                     this.bankInfoForm.markAsPristine();
                   }
                 },
@@ -823,8 +718,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
                     routingNumber: this.bankInfo.routingNumber,
                   });
 
-                  this.initialFormValues.bankInfo =
-                    this.bankInfoForm.getRawValue();
+                  this.initialFormValues.bankInfo = this.bankInfoForm.getRawValue();
                   this.bankInfoForm.markAsPristine();
                 },
               });
@@ -838,17 +732,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
             }
           }
         } else {
-          this.alertService.showAlertMessage(
-            res.responseCode,
-            res.responseMessage
-          );
+          this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
         }
       },
       error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showErrorMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -891,13 +779,9 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   private logInvalidFields(form: FormGroup): void {
     const invalidFields = Object.keys(form.controls)
       .filter((key) => form.get(key)?.invalid)
-      .map((key) =>
-        key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase())
-      );
+      .map((key) => key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase()));
     if (invalidFields.length > 0) {
-      const message = `Please fill in the following required fields: ${invalidFields.join(
-        ', '
-      )}`;
+      const message = `Please fill in the following required fields: ${invalidFields.join(', ')}`;
       this.alertService.showAlertMessage(message, 'ERROR');
     }
   }
@@ -940,16 +824,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   loadDivisions(): void {
     this.addressService.getDivisions().subscribe(
       (response: any) => {
-        if (
-          response.responseCode === 'S100000' &&
-          Array.isArray(response.data)
-        ) {
-          this.divisionOptions = response.data.map(
-            (divisionObj: { division: string }) => ({
-              label: divisionObj.division,
-              value: divisionObj.division,
-            })
-          );
+        if (response.responseCode === 'S100000' && Array.isArray(response.data)) {
+          this.divisionOptions = response.data.map((divisionObj: { division: string }) => ({
+            label: divisionObj.division,
+            value: divisionObj.division,
+          }));
         }
       },
       (error) => {
@@ -984,27 +863,18 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     this.dropdownservice.getBranches(bank).subscribe({
       next: (response: any) => {
-        if (
-          response.responseCode === 'S100000' &&
-          Array.isArray(response.data)
-        ) {
+        if (response.responseCode === 'S100000' && Array.isArray(response.data)) {
           this.branchList = response.data.map((b: any) => ({
             label: b.branchName,
             value: b.branchName,
             routingNumber: b.routingNumber,
           }));
         } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load branches',
-            'ERROR'
-          );
+          this.alertService.showCommonAlertMessage('Failed to load branches', 'ERROR');
         }
       },
       error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          'Failed to load branches',
-          'ERROR'
-        );
+        this.alertService.showCommonAlertMessage('Failed to load branches', 'ERROR');
       },
     });
   }
@@ -1016,12 +886,10 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         (response: any) => {
           const postOffices = response.data?.data;
           if (Array.isArray(postOffices)) {
-            this.presentPostOfficeOptions = postOffices.map(
-              (postOffice: any) => ({
-                label: postOffice.postOffice,
-                value: postOffice.postCode,
-              })
-            );
+            this.presentPostOfficeOptions = postOffices.map((postOffice: any) => ({
+              label: postOffice.postOffice,
+              value: postOffice.postCode,
+            }));
           }
         },
         (error) => {
@@ -1058,12 +926,10 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         (response: any) => {
           const postOffices = response.data?.data;
           if (Array.isArray(postOffices)) {
-            this.permanentPostOfficeOptions = postOffices.map(
-              (postOffice: any) => ({
-                label: postOffice.postOffice,
-                value: postOffice.postCode,
-              })
-            );
+            this.permanentPostOfficeOptions = postOffices.map((postOffice: any) => ({
+              label: postOffice.postOffice,
+              value: postOffice.postCode,
+            }));
           }
         },
         (error) => {
@@ -1102,17 +968,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
             value: bank.bankName,
           }));
         } else {
-          this.alertService.showCommonAlertMessage(
-            'Failed to load banks',
-            'ERROR'
-          );
+          this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
         }
       },
       error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          'Failed to load banks',
-          'ERROR'
-        );
+        this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
       },
     });
   }
@@ -1147,10 +1007,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     }
 
     const currentData = this.prepareRequestPayload();
-    const changedProperties = this.getChangedFields(
-      this.originalData,
-      currentData
-    );
+    const changedProperties = this.getChangedFields(this.originalData, currentData);
     this.hasChanges = Object.keys(changedProperties).length > 0;
   }
   private getChangedFields(originalData: any, currentData: any): any {
@@ -1209,15 +1066,13 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Check Basic Info (exclude read-only fields in edit mode)
     for (const key of Object.keys(currentFormValues.basicInfo)) {
-      // Skip read-only fields in edit mode
+      // Skip read-only fields in edit mode (phone and NID are read-only, DOB is editable)
 
-      if (this.isEditMode && !this.isReverted && ['phone', 'nid', 'dob'].includes(key)) {
+      if (this.isEditMode && !this.isReverted && ['phone', 'nid'].includes(key)) {
         continue;
       }
 
-      const initialValue = normalizeValue(
-        this.initialFormValues.basicInfo?.[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.basicInfo?.[key]);
       const currentValue = normalizeValue(currentFormValues.basicInfo[key]);
       if (key === 'dob') {
         if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
@@ -1230,9 +1085,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Check Business Info
     for (const key of Object.keys(currentFormValues.businessInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.businessInfo?.[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.businessInfo?.[key]);
       const currentValue = normalizeValue(currentFormValues.businessInfo[key]);
       if (initialValue !== currentValue) {
         formChanges.businessInfo[key] = currentValue;
@@ -1241,9 +1094,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Check Bank Info
     for (const key of Object.keys(currentFormValues.bankInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.bankInfo?.[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.bankInfo?.[key]);
       const currentValue = normalizeValue(currentFormValues.bankInfo[key]);
       if (initialValue !== currentValue) {
         formChanges.bankInfo[key] = currentValue;
@@ -1252,12 +1103,8 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Introducer Info Changes
     for (const key of Object.keys(currentFormValues.introducerInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.introducerInfo?.[key]
-      );
-      const currentValue = normalizeValue(
-        currentFormValues.introducerInfo[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.introducerInfo?.[key]);
+      const currentValue = normalizeValue(currentFormValues.introducerInfo[key]);
       if (initialValue !== currentValue) {
         formChanges.introducerInfo[key] = currentValue;
       }
@@ -1265,9 +1112,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Check Nominee Info
     for (const key of Object.keys(currentFormValues.nomineeInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.nomineeInfo?.[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.nomineeInfo?.[key]);
       const currentValue = normalizeValue(currentFormValues.nomineeInfo[key]);
       if (initialValue !== currentValue) {
         formChanges.nomineeInfo[key] = currentValue;
@@ -1276,16 +1121,12 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Check License Info
     for (const key of Object.keys(currentFormValues.licenseInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.licenseInfo?.[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.licenseInfo?.[key]);
       const currentValue = normalizeValue(currentFormValues.licenseInfo[key]);
       if (key === 'tradeLicenseExpiryDate') {
         if (normalizeDate(initialValue) !== normalizeDate(currentValue)) {
           formChanges.licenseInfo[key] = {
-            change: currentValue
-              ? `${currentValue} (Previous: ${initialValue})`
-              : `${currentValue}`,
+            change: currentValue ? `${currentValue} (Previous: ${initialValue})` : `${currentValue}`,
           };
         }
       } else if (initialValue !== currentValue) {
@@ -1295,12 +1136,8 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     // Check Attachment Info
     for (const key of Object.keys(currentFormValues.attachmentInfo)) {
-      const initialValue = normalizeValue(
-        this.initialFormValues.attachmentInfo?.[key]
-      );
-      const currentValue = normalizeValue(
-        currentFormValues.attachmentInfo[key]
-      );
+      const initialValue = normalizeValue(this.initialFormValues.attachmentInfo?.[key]);
+      const currentValue = normalizeValue(currentFormValues.attachmentInfo[key]);
       if (initialValue !== currentValue) {
         formChanges.attachmentInfo[key] = currentValue;
       }
@@ -1355,92 +1192,74 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         ekycDataChanges.presentThana = currentData.ekycData.presentThana;
       }
       if (formChanges.basicInfo.presentPostalcode) {
-        ekycDataChanges.presentPostalCode =
-          currentData.ekycData.presentPostalCode;
+        ekycDataChanges.presentPostalCode = currentData.ekycData.presentPostalCode;
       }
       if (formChanges.basicInfo.permanentaddress) {
-        ekycDataChanges.permanentAddress =
-          currentData.ekycData.permanentAddress;
+        ekycDataChanges.permanentAddress = currentData.ekycData.permanentAddress;
       }
       if (formChanges.basicInfo.permanentDistrict) {
-        ekycDataChanges.permanentDistrict =
-          currentData.ekycData.permanentDistrict;
+        ekycDataChanges.permanentDistrict = currentData.ekycData.permanentDistrict;
       }
       if (formChanges.basicInfo.permanentThana) {
         ekycDataChanges.permanentThana = currentData.ekycData.permanentThana;
       }
       if (formChanges.basicInfo.permanentPostalcode) {
-        ekycDataChanges.permanentPostalCode =
-          currentData.ekycData.permanentPostalCode;
+        ekycDataChanges.permanentPostalCode = currentData.ekycData.permanentPostalCode;
       }
 
       // Business Info Changes
       if (formChanges.businessInfo.businessName) {
         userDetailsChanges.businessName = currentData.userDetails.businessName;
-        userDetailsChanges.organizationName =
-          currentData.userDetails.businessName;
+        userDetailsChanges.organizationName = currentData.userDetails.businessName;
       }
       if (formChanges.businessInfo.businessType) {
-        userDetailsChanges.typeOfBusiness =
-          currentData.userDetails.typeOfBusiness;
+        userDetailsChanges.typeOfBusiness = currentData.userDetails.typeOfBusiness;
       }
       if (formChanges.businessInfo.businessAddress) {
-        userDetailsChanges.businessAddress =
-          currentData.userDetails.businessAddress;
+        userDetailsChanges.businessAddress = currentData.userDetails.businessAddress;
       }
       if (formChanges.businessInfo.businessDivision) {
-        userDetailsChanges.businessDivision =
-          currentData.userDetails.businessDivision;
+        userDetailsChanges.businessDivision = currentData.userDetails.businessDivision;
       }
       if (formChanges.businessInfo.businessDistrict) {
-        userDetailsChanges.businessDistrict =
-          currentData.userDetails.businessDistrict;
+        userDetailsChanges.businessDistrict = currentData.userDetails.businessDistrict;
       }
       if (formChanges.businessInfo.businessThana) {
-        userDetailsChanges.businessThana =
-          currentData.userDetails.businessThana;
+        userDetailsChanges.businessThana = currentData.userDetails.businessThana;
       }
 
       // Bank Info Changes
       if (formChanges.bankInfo.accountNumber) {
-        bankInfoChanges.bankAccountNo =
-          currentData.bankInformation.bankAccountNo;
+        bankInfoChanges.bankAccountNo = currentData.bankInformation.bankAccountNo;
       }
       if (formChanges.bankInfo.accountName) {
-        bankInfoChanges.bankAccountName =
-          currentData.bankInformation.bankAccountName;
+        bankInfoChanges.bankAccountName = currentData.bankInformation.bankAccountName;
       }
       if (formChanges.bankInfo.bankName) {
         bankInfoChanges.bankName = currentData.bankInformation.bankName;
       }
       if (formChanges.bankInfo.branchName) {
-        bankInfoChanges.bankBranchName =
-          currentData.bankInformation.bankBranchName;
+        bankInfoChanges.bankBranchName = currentData.bankInformation.bankBranchName;
       }
       if (formChanges.bankInfo.routingNumber) {
-        bankInfoChanges.routingNumber =
-          currentData.bankInformation.routingNumber;
+        bankInfoChanges.routingNumber = currentData.bankInformation.routingNumber;
       }
 
       // Introducer Info Changes
       if (formChanges.introducerInfo.introducerWallet) {
-        userDetailsChanges.introducerWallet =
-          currentData.userDetails.introducerWallet;
+        userDetailsChanges.introducerWallet = currentData.userDetails.introducerWallet;
       }
       if (formChanges.introducerInfo.introducerName) {
-        userDetailsChanges.introducerName =
-          currentData.userDetails.introducerName;
+        userDetailsChanges.introducerName = currentData.userDetails.introducerName;
       }
       if (formChanges.introducerInfo.introducerNID) {
         userDetailsChanges.introducerId = currentData.userDetails.introducerId;
       }
       if (formChanges.introducerInfo.introducerPhone) {
-        userDetailsChanges.introducerPhone =
-          currentData.userDetails.introducerPhone;
+        userDetailsChanges.introducerPhone = currentData.userDetails.introducerPhone;
       }
       if (formChanges.introducerInfo.introducerRelation) {
-        userDetailsChanges.introducerRelation =
-          currentData.userDetails.introducerRelation;
+        userDetailsChanges.introducerRelation = currentData.userDetails.introducerRelation;
       }
 
       // Nominee Info Changes
@@ -1448,65 +1267,51 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         basicInfoChanges.nomineeName = currentData.basicInformation.nomineeName;
       }
       if (formChanges.nomineeInfo.nomineeNID) {
-        basicInfoChanges.nomineeNidNumber =
-          currentData.basicInformation.nomineeNidNumber;
+        basicInfoChanges.nomineeNidNumber = currentData.basicInformation.nomineeNidNumber;
       }
       if (formChanges.nomineeInfo.nomineePhone) {
-        basicInfoChanges.nomineePhoneNo =
-          currentData.basicInformation.nomineePhoneNo;
+        basicInfoChanges.nomineePhoneNo = currentData.basicInformation.nomineePhoneNo;
       }
       if (formChanges.nomineeInfo.nomineeRelation) {
-        basicInfoChanges.nomineeRelation =
-          currentData.basicInformation.nomineeRelation;
+        basicInfoChanges.nomineeRelation = currentData.basicInformation.nomineeRelation;
       }
 
       // License Info Changes
       if (formChanges.licenseInfo.tradeLicenseNumber) {
-        userDetailsChanges.tradeLicenseNumber =
-          currentData.userDetails.tradeLicenseNumber;
+        userDetailsChanges.tradeLicenseNumber = currentData.userDetails.tradeLicenseNumber;
       }
       if (formChanges.licenseInfo.tradeLicenseAuthority) {
-        userDetailsChanges.tradeLicenseAuthority =
-          currentData.userDetails.tradeLicenseAuthority;
+        userDetailsChanges.tradeLicenseAuthority = currentData.userDetails.tradeLicenseAuthority;
       }
       if (formChanges.licenseInfo.taxIdNumber) {
         userDetailsChanges.taxIdNumber = currentData.userDetails.taxIdNumber;
       }
       if (formChanges.licenseInfo.tradeLicenseExpiryDate) {
-        userDetailsChanges.tradeLicenseExpiryDate =
-          currentData.userDetails.tradeLicenseExpiryDate;
+        userDetailsChanges.tradeLicenseExpiryDate = currentData.userDetails.tradeLicenseExpiryDate;
       }
 
       // Attachment Changes
       const attachmentChanges: any = {};
-      ['nidFront', 'nidBack', 'picture', 'signature', 'tradeLicense'].forEach(
-        (field) => {
-          const formField =
-            field === 'picture'
-              ? 'liveSelfieImageData'
-              : field === 'signature'
+      ['nidFront', 'nidBack', 'picture', 'signature', 'tradeLicense'].forEach((field) => {
+        const formField =
+          field === 'picture'
+            ? 'liveSelfieImageData'
+            : field === 'signature'
               ? 'signatureImageData'
               : field === 'tradeLicense'
-              ? 'tradeLicenseAttachment'
-              : `${field}ImageData`;
+                ? 'tradeLicenseAttachment'
+                : `${field}ImageData`;
 
-          const originalValue = normalizeValue(
-            originalData.ekycData?.[formField] ||
-              originalData.userDetails?.[formField]
-          );
-          const currentValue = normalizeValue(
-            currentData.ekycData?.[formField] ||
-              currentData.userDetails?.[formField]
-          );
+        const originalValue = normalizeValue(
+          originalData.ekycData?.[formField] || originalData.userDetails?.[formField]
+        );
+        const currentValue = normalizeValue(currentData.ekycData?.[formField] || currentData.userDetails?.[formField]);
 
-          if (originalValue !== currentValue) {
-            attachmentChanges[formField] =
-              field === 'tradeLicense'
-                ? currentData.userDetails[formField]
-                : currentData.ekycData[formField];
-          }
+        if (originalValue !== currentValue) {
+          attachmentChanges[formField] =
+            field === 'tradeLicense' ? currentData.userDetails[formField] : currentData.ekycData[formField];
         }
-      );
+      });
 
       // Separate attachment changes by their target location
       const ekycAttachmentChanges: any = {};
@@ -1524,19 +1329,13 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       if (Object.keys(basicInfoChanges).length > 0) {
         changes.basicInformation = basicInfoChanges;
       }
-      if (
-        Object.keys(userDetailsChanges).length > 0 ||
-        Object.keys(userDetailsAttachmentChanges).length > 0
-      ) {
+      if (Object.keys(userDetailsChanges).length > 0 || Object.keys(userDetailsAttachmentChanges).length > 0) {
         changes.userDetails = {
           ...userDetailsChanges,
           ...userDetailsAttachmentChanges,
         };
       }
-      if (
-        Object.keys(ekycDataChanges).length > 0 ||
-        Object.keys(ekycAttachmentChanges).length > 0
-      ) {
+      if (Object.keys(ekycDataChanges).length > 0 || Object.keys(ekycAttachmentChanges).length > 0) {
         changes.ekycData = { ...ekycDataChanges, ...ekycAttachmentChanges };
       }
       if (Object.keys(bankInfoChanges).length > 0) {
@@ -1559,9 +1358,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       walletNo: formValue.basicInfo.walletNo || null,
     };
     const licenseExpiryDate = formValue.licenseInfo.tradeLicenseExpiryDate;
-    const formattedExpiryDate = licenseExpiryDate
-      ? moment(licenseExpiryDate).format('YYYY-MM-DD')
-      : null;
+    const formattedExpiryDate = licenseExpiryDate ? moment(licenseExpiryDate).format('YYYY-MM-DD') : null;
 
     const userDetails = {
       organizationName: formValue.businessInfo.businessName || null,
@@ -1577,8 +1374,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       introducerPhone: formValue.introducerInfo.introducerPhone || null,
       introducerRelation: formValue.introducerInfo.introducerRelation || null,
       tradeLicenseNumber: formValue.licenseInfo.tradeLicenseNumber || null,
-      tradeLicenseAuthority:
-        formValue.licenseInfo.tradeLicenseAuthority || null,
+      tradeLicenseAuthority: formValue.licenseInfo.tradeLicenseAuthority || null,
       tradeLicenseAttachment: formValue.attachmentInfo.tradeLicense || null,
       taxIdNumber: formValue.licenseInfo.taxIdNumber || null,
       tradeLicenseExpiryDate: formattedExpiryDate || null,
@@ -1587,9 +1383,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
     const ekycData = {
       fullName: formValue.basicInfo.fullName || null,
-      dob: formValue.basicInfo.dob
-        ? moment(formValue.basicInfo.dob).format('YYYY-MM-DD')
-        : null,
+      dob: formValue.basicInfo.dob ? moment(formValue.basicInfo.dob).format('YYYY-MM-DD') : null,
       nid: formValue.basicInfo.nid || null,
       presentAddress: formValue.basicInfo.presentaddress || null,
       permanentAddress: formValue.basicInfo.permanentaddress || null,
@@ -1598,8 +1392,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       presentPostalCode: formValue.basicInfo.presentPostalcode?.value || null,
       permanentDistrict: formValue.basicInfo.permanentDistrict?.value || null,
       permanentThana: formValue.basicInfo.permanentThana || null,
-      permanentPostalCode:
-        formValue.basicInfo.permanentPostalcode?.value || null,
+      permanentPostalCode: formValue.basicInfo.permanentPostalcode?.value || null,
       gender: formValue.basicInfo.gender || null,
       nidFrontImageData: formValue.attachmentInfo.nidFront || null,
       nidBackImageData: formValue.attachmentInfo.nidBack || null,
@@ -1626,11 +1419,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   }
 
   cleanObject(obj: any): any {
-    return Object.fromEntries(
-      Object.entries(obj).filter(
-        ([_, value]) => value !== undefined && value !== null
-      )
-    );
+    return Object.fromEntries(Object.entries(obj).filter(([_, value]) => value !== undefined && value !== null));
   }
 
   onAttachmentFileChange(event: any, fieldName: string): void {
@@ -1641,10 +1430,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     const allowedTypes = ['image/jpeg', 'image/png'];
 
     if (file.size > maxSize || !allowedTypes.includes(file.type)) {
-      this.alertService.showCommonAlertMessage(
-        'Invalid file type or size',
-        'ERROR'
-      );
+      this.alertService.showCommonAlertMessage('Invalid file type or size', 'ERROR');
       return;
     }
     this.imagePreview[fieldName] = '';
@@ -1678,17 +1464,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
           // Trigger change detection after successful upload
           this.triggerChangeDetection();
 
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -1718,10 +1498,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     if (!this.isFormValid(this.registrationForm)) {
       this.markFormGroupTouched(this.registrationForm);
       this.logInvalidFields(this.registrationForm);
-      this.alertService.showWarningMessage(
-        'Please fill all required fields',
-        'ERROR'
-      );
+      this.alertService.showWarningMessage('Please fill all required fields', 'ERROR');
       return;
     }
 
@@ -1736,33 +1513,23 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         return;
       }
 
-      const changedFields = removeNullAndUndefined(
-        this.getChangedFields(this.originalData, formData)
-      );
+      const changedFields = removeNullAndUndefined(this.getChangedFields(this.originalData, formData));
 
-      this.merchantService
-        .updateMerchant(changedFields, this.originalData)
-        .subscribe({
-          next: (res: any) => {
-            this.handleSubmitResponse(res);
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+      this.merchantService.updateMerchant(changedFields, this.originalData).subscribe({
+        next: (res: any) => {
+          this.handleSubmitResponse(res);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        },
+      });
     } else {
       this.merchantService.onSubmit(formData).subscribe({
         next: (res: any) => {
           this.handleSubmitResponse(res);
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
     }
@@ -1771,16 +1538,10 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   private handleSubmitResponse(res: any): void {
     const responseBody = res.body ? res.body : res;
     if (responseBody.responseCode.startsWith('S')) {
-      this.alertService.showCommonAlertMessage(
-        responseBody.responseMessage,
-        responseBody.responseCode
-      );
+      this.alertService.showCommonAlertMessage(responseBody.responseMessage, responseBody.responseCode);
       this.router.navigate(['/admin/merchant/all']);
     } else {
-      this.alertService.showCommonAlertMessage(
-        responseBody.responseMessage,
-        responseBody.responseCode
-      );
+      this.alertService.showCommonAlertMessage(responseBody.responseMessage, responseBody.responseCode);
     }
   }
 
@@ -1818,9 +1579,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
   onBranchChange(event: any): void {
     if (event.value) {
-      const selectedBranch = this.branchList.find(
-        (b) => b.value === event.value
-      );
+      const selectedBranch = this.branchList.find((b) => b.value === event.value);
       if (selectedBranch) {
         this.bankInfoForm.patchValue({
           routingNumber: selectedBranch.routingNumber,
@@ -1857,8 +1616,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
             )
             .subscribe(() => {
               this.basicInfoForm.patchValue({
-                permanentPostalcode:
-                  this.basicInfoForm.get('presentPostalcode')?.value,
+                permanentPostalcode: this.basicInfoForm.get('presentPostalcode')?.value,
               });
             });
         });
@@ -1875,12 +1633,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
   }
 
   isPresentAddressComplete(): boolean {
-    const presentControls = [
-      'presentaddress',
-      'presentDistrict',
-      'presentThana',
-      'presentPostalcode',
-    ];
+    const presentControls = ['presentaddress', 'presentDistrict', 'presentThana', 'presentPostalcode'];
     return presentControls.every((controlName) => {
       const control = this.basicInfoForm.get(controlName);
       return control?.value && !control.errors;
@@ -1954,23 +1707,21 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
 
   onBusinessDivisionChange(selectedDivision: string) {
     if (selectedDivision) {
-      this.addressService
-        .getDistrictListunderDivision(selectedDivision)
-        .subscribe(
-          (response: any) => {
-            if (response?.data) {
-              this.BusinessDistrict = response.data.map((item: any) => ({
-                label: item.district,
-                value: item.district,
-              }));
-            } else {
-              this.BusinessDistrict = [];
-            }
-          },
-          (error) => {
-            this.alertService.showErrorMessage(error);
+      this.addressService.getDistrictListunderDivision(selectedDivision).subscribe(
+        (response: any) => {
+          if (response?.data) {
+            this.BusinessDistrict = response.data.map((item: any) => ({
+              label: item.district,
+              value: item.district,
+            }));
+          } else {
+            this.BusinessDistrict = [];
           }
-        );
+        },
+        (error) => {
+          this.alertService.showErrorMessage(error);
+        }
+      );
     } else {
       this.BusinessDistrict = [];
     }
@@ -1981,17 +1732,11 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.downloadFile(res);
         if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -2018,10 +1763,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
     const file = event.target.files[0];
     if (!file) return;
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-      this.alertService.showWarningMessage(
-        'Please upload only Excel files (.xlsx or .xls)',
-        'ERROR'
-      );
+      this.alertService.showWarningMessage('Please upload only Excel files (.xlsx or .xls)', 'ERROR');
       return;
     }
 
@@ -2033,10 +1775,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         this.showBulkUploadResult = true;
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -2058,10 +1797,7 @@ export class MerchantRegistrationComponent implements OnInit, OnDestroy {
         this.downloadBulk(res);
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }

@@ -43,7 +43,6 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
     public router: Router,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService,
     private emoneyService: EmoneyService
   ) {}
 
@@ -225,9 +224,11 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
         this.downloadFile(res);
         if (res.body.responseCode !== 'S100000') {
           this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
         }
       },
       error: (err: any) => {
+        this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
         this.alertService.showCommonAlertMessage(err.responseMessage, err.responseCode);
       },
     });

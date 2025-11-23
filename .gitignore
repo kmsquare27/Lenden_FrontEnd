@@ -47,3 +47,7 @@ Thumbs.db
 .cursor/
 .github/
 .angular/
+
+# Project specific
+change.md
+yarn.lock

@@ -5,9 +5,9 @@
         {{ isEditMode ? "Details of " : "Create Merchant" }} Cashout Request
       </h3>
     </div>
-    <div class="w-full border-red-500">
-      <form [formGroup]="merchantPayoutForm" class="w-full">
-        <div class="flex flex-col w-full lg:w-1/2 gap-4">
+    <div class="w-full flex justify-center mt-4">
+      <form [formGroup]="merchantPayoutForm" class="w-full max-w-3xl mx-auto">
+        <div class="flex flex-col w-full gap-4">
           <!-- Merchant Identity Dropdown (Create Mode) -->
           <div
             *ngIf="!isEditMode"

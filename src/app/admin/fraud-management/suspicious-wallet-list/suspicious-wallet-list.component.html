@@ -1,149 +1,20 @@
-<div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>Suspicious Wallet List</h3>
-    </div>
-    <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
-        <i class="pi pi-filter"></i> Filter
-      </button>
-      <!-- <button class="btn btn-primary" [routerLink]="['create']">
-          <i class="uil-plus"></i>
-          Create
-        </button> -->
-    </div>
-  </section>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="suspiciousWallets"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  [appliedFilters]="appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
 
-  <p-table
-    [value]="suspiciousWallets"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize || 10"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize || 0"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-
-        <th>Rule Name</th>
-        <th>Wallet No.</th>
-        <th>Date</th>
-        <th>Service</th>
-        <th>Status</th>
-        <th class="text-center">Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-wallet>
-      <tr>
-        <td>{{ i + 1 }}</td>
-
-        <td>{{ wallet.ruleName }}</td>
-        <td>{{ wallet.userIdentity }}</td>
-        <td>
-          {{ wallet.createdAt | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">
-            {{ wallet.createdAt | date : "h:mm a" : "Asia/Dhaka" }}
-          </small>
-        </td>
-        <td>{{ wallet.transactionFeatureName }}</td>
-        <td>
-          <span
-            class="badge"
-            [ngClass]="
-              wallet.status === 2
-                ? 'badge-success-light'
-                : 'badge-warning-light'
-            "
-          >
-            {{ wallet.status === 2 ? "Action Taken" : "Pending" }}
-          </span>
-        </td>
-        <td>
-          <div class="btn-wrapper">
-            <p-button
-              icon="pi pi-eye"
-              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised mr-2"
-              pTooltip="View Details"
-              tooltipPosition="top"
-              (click)="showDetailsDialog(wallet)"
-            >
-            </p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="paginatorleft"> </ng-template>
-    <ng-template pTemplate="paginatorright"> </ng-template>
-  </p-table>
-</div>
-
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label htmlFor="walletNo">Wallet No.</label>
-          <input
-            pInputText
-            placeholder="Wallet No."
-            id="walletNo"
-            type="text"
-            [(ngModel)]="queryModel.userIdentity"
-            (ngModelChange)="queryModel.userIdentity = $event.trim()"
-          />
-        </div>
-
-        <!-- <div class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-          <label for="ruleId">Fraud Rule Id</label>
-          <input
-            pInputText
-            placeholder="Enter Rule Id"
-            id="ruleId"
-            type="text"
-            [(ngModel)]="queryModel.ruleId"
-            (ngModelChange)="queryModel.ruleId = $event.trim()"
-          />
-        </div> -->
-
-        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-          <div class="row">
-            <div class="col">
-              <label htmlFor="fromDate">From Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="from"
-              ></app-custom-calendar>
-            </div>
-            <div class="col">
-              <label htmlFor="toDate">To Date</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="to"
-              ></app-custom-calendar>
-            </div>
-          </div>
-        </div>
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
-        </div>
-      </div>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+<!-- Advanced Filter Popover -->
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Suspicious Wallets'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  (apply)="onAdvancedFilterApply($event)"
+  (reset)="onAdvancedFilterReset()"
+></app-advanced-filter>

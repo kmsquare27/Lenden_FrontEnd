@@ -1,28 +1,22 @@
-import {
-  Component,
-  ViewChild,
-  ElementRef,
-  ChangeDetectorRef,
-} from '@angular/core';
-import {
-  FormGroup,
-  FormBuilder,
-  Validators,
-  ReactiveFormsModule,
-} from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef, AfterViewInit, OnInit } from '@angular/core';
+import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
+import { MessageService } from 'primeng/api';
 import { FileService } from 'src/app/core/services/file.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { environment } from 'src/environments/environment';
+import { v4 as uuidv4 } from 'uuid';
+
 import { EmoneyService } from '../../emoney/emoney.service';
-import { MessageService } from 'primeng/api';
-import { IMerchantRegisteredFilter } from '../payout.model';
+import {
+  INewMerchantRegistered,
+  IMerchantApiResponse,
+} from '../../merchant/merchant-registered/merchant-registered.model';
 import { MerchantService } from '../../merchant/merchant.service';
+import { IMerchantRegisteredFilter } from '../payout.model';
 import { PayoutService } from '../payout.service';
-import { INewMerchantRegistered } from '../../merchant/merchant-registered/merchant-registered.model';
-import { IMerchantApiResponse } from '../../merchant/merchant-registered/merchant-registered.model';
-import { HttpErrorResponse } from '@angular/common/http';
-const { v4: uuidv4 } = require('uuid');
+
 // First, define an interface for the branch structure
 interface Branch {
   branchName: string;
@@ -30,12 +24,12 @@ interface Branch {
 }
 
 @Component({
-    selector: 'app-create-payout-request',
-    templateUrl: './create-payout-request.component.html',
-    styleUrls: ['./create-payout-request.component.scss'],
-    standalone: false
+  selector: 'app-create-payout-request',
+  templateUrl: './create-payout-request.component.html',
+  styleUrls: ['./create-payout-request.component.scss'],
+  standalone: false,
 })
-export class CreatePayoutRequestComponent {
+export class CreatePayoutRequestComponent implements AfterViewInit, OnInit {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;
   ngAfterViewInit() {
     if (this.fileInput) {
@@ -145,12 +139,10 @@ export class CreatePayoutRequestComponent {
     this.merchantService.merchantRegQuery(merchantQueryModel).subscribe({
       next: (res: IMerchantApiResponse) => {
         if (res?.data?.data) {
-          this.merchantList = res.data.data.map(
-            (item: INewMerchantRegistered) => ({
-              ...item,
-              displayName: `${item.phoneNumber} (${item.fullName})`, // Example transformation
-            })
-          );
+          this.merchantList = res.data.data.map((item: INewMerchantRegistered) => ({
+            ...item,
+            displayName: `${item.phoneNumber} (${item.fullName})`, // Example transformation
+          }));
 
           console.log('Merchant List:', this.merchantList);
         } else {
@@ -172,10 +164,7 @@ export class CreatePayoutRequestComponent {
         this.purposeDefaultValue = this.emoneyDetails.purposeList;
       },
       error: (err: any) => {
-        this.alertService.showAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -228,9 +217,7 @@ export class CreatePayoutRequestComponent {
     this.logInvalidFields(this.merchantPayoutForm);
   }
   setMerchantName(userIdentity: any) {
-    const merchant = this.merchantList.find(
-      (el: any) => el.phoneNumber === userIdentity
-    );
+    const merchant = this.merchantList.find((el: any) => el.phoneNumber === userIdentity);
     this.merchantPayoutForm.patchValue({
       distributorName: merchant?.fullName || '',
       fromAccountNumber: merchant?.phoneNumber || '',
@@ -248,14 +235,8 @@ export class CreatePayoutRequestComponent {
 
           if (response?.data) {
             // Directly assign the data array
-            if (
-              response.data.bankInfo.bankName == null ||
-              response.data.bankInfo.bankName == ''
-            ) {
-              this.alertService.showAlertMessage(
-                'E000122R',
-                'No bank info found'
-              );
+            if (response.data.bankInfo.bankName == null || response.data.bankInfo.bankName == '') {
+              this.alertService.showAlertMessage('E000122R', 'No bank info found');
             } else {
               this.setBankData(response.data.bankInfo);
               console.log('Mapped branches for dropdown:', this.branchList);
@@ -312,7 +293,7 @@ export class CreatePayoutRequestComponent {
 
   onFiledSourceChange(event: any) {
     let flag = true;
-    for (let value of this.uploadedFiles) {
+    for (const value of this.uploadedFiles) {
       if (value.type === event.target.files[0].name) {
         flag = false;
         break;
@@ -340,16 +321,10 @@ export class CreatePayoutRequestComponent {
             path: res.body.data,
             type: file.name,
           });
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
       event.target.value = '';
@@ -360,59 +335,37 @@ export class CreatePayoutRequestComponent {
     this.logInvalidFields(this.merchantPayoutForm);
     if (this.merchantPayoutForm.valid) {
       if (this.isEditMode) {
-        this.eMoneyService
-          .updateRequest(this.merchantPayoutForm.value)
-          .subscribe(
-            (res) => {
-              if (res?.responseCode.startsWith('S')) {
-                this.router.navigate(['/admin', 'emoney']);
-                this.alertService.showSuccessMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
-              } else {
-                this.router.navigate(['/admin', 'emoney']);
-                this.alertService.showAlertMessage(
-                  res?.responseMessage,
-                  res.responseCode
-                );
-              }
-            },
-            (err) => {
-              this.alertService.showAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
+        this.eMoneyService.updateRequest(this.merchantPayoutForm.value).subscribe(
+          (res) => {
+            if (res?.responseCode.startsWith('S')) {
+              this.router.navigate(['/admin', 'emoney']);
+              this.alertService.showSuccessMessage(res.responseMessage, res.responseCode);
+            } else {
+              this.router.navigate(['/admin', 'emoney']);
+              this.alertService.showAlertMessage(res?.responseMessage, res.responseCode);
             }
-          );
+          },
+          (err) => {
+            this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode);
+          }
+        );
       } else {
         this.merchantPayoutForm.patchValue({
           uploadedDocumentList: this.payloadDocuments,
         });
-        this.eMoneyService
-          .createDistributorPayoutRequest(this.merchantPayoutForm.value)
-          .subscribe(
-            (res) => {
-              if (res.responseCode.startsWith('S')) {
-                this.router.navigate([
-                  '/admin/payout',
-                  'merchant-all-payout-request',
-                ]);
-                this.alertService.showSuccessMessage(res.responseMessage);
-              } else {
-                this.alertService.showAlertMessage(
-                  res.responseMessage,
-                  res.responseCode
-                );
-              }
-            },
-            (err) => {
-              this.alertService.showAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
+        this.eMoneyService.createDistributorPayoutRequest(this.merchantPayoutForm.value).subscribe(
+          (res) => {
+            if (res.responseCode.startsWith('S')) {
+              this.router.navigate(['/admin/payout', 'merchant-all-payout-request']);
+              this.alertService.showSuccessMessage(res.responseMessage);
+            } else {
+              this.alertService.showAlertMessage(res.responseMessage, res.responseCode);
             }
-          );
+          },
+          (err) => {
+            this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode);
+          }
+        );
       }
     }
   }
@@ -424,18 +377,13 @@ export class CreatePayoutRequestComponent {
       ext += document[i];
     }
     ext = ext.split('').reverse().join('');
-    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg')
-      return true;
+    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg') return true;
     else return false;
   }
 
   downloadFile(index: any): void {
     if (this.payloadDocuments[index].path) {
-      window.open(
-        (this.baseUrl =
-          environment.baseUrl + this.payloadDocuments[index].path),
-        '_blank'
-      );
+      window.open((this.baseUrl = environment.baseUrl + this.payloadDocuments[index].path), '_blank');
     }
   }
 
@@ -466,10 +414,7 @@ export class CreatePayoutRequestComponent {
     Object.keys(form.controls).forEach((controlName) => {
       const control = form.get(controlName);
       if (control?.invalid) {
-        console.log(
-          'Field' + controlName + 'is invalid. Errors:',
-          control.errors
-        );
+        console.log('Field' + controlName + 'is invalid. Errors:', control.errors);
       }
     });
   }
