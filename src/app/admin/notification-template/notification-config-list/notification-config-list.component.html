@@ -1,15 +1,21 @@
-<!-- notification-config-list.component.html (Updated) -->
-<app-dynamic-table
+<app-reusable-data-table
   [config]="tableConfig"
   [data]="tableData"
   [totalRecords]="totalRecords"
   [loading]="loading"
-  [filterModel]="filterModel"
-  tableTitle="Notification Configurations List"
-  (onLazyLoad)="loadData($event)"
-  (onFilter)="handleFilter($event)"
-  (onExport)="handleExport()"
-  (onRowSelect)="handleRowSelect($event)"
-  (onActionClick)="handleActionClick($event)"
-  (onHeaderButtonClick)="handleHeaderButtonClick($event)"
-></app-dynamic-table>
+  [appliedFilters]="appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
+
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Notification Configurations'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+  (appliedFiltersChange)="appliedFilters = $event"
+>
+</app-advanced-filter>

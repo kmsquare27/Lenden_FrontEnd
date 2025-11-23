@@ -1,112 +1,22 @@
-<div class="card">
-    <section class="limit-list-header col-12 d-flex justify-content-space mb-2">
-        <div class="limit-list-header__title col-6 text-left">
-            <h3>Push Notification Configuration List</h3>
-        </div>
-        <div class="limit-list-header__action col-6 text-right btn-wrapper">
-            <button class="btn btn-outline-primary mr-2" type="button" (click)="op.toggle($event)">
-                <i class="pi pi-filter"></i> Filter
-            </button>
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="pushNotificationConfigList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  [filterFields]="advancedFilterFields"
+  [appliedFilters]="appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
 
-            <button class="btn btn-primary" [routerLink]="['./create']">
-                <i class="uil-plus"></i> Create
-            </button>
-        </div>
-    </section>
-    <div class="card-body">
-        <p-table [value]="pushNotificationConfigList" [lazy]="true" (onLazyLoad)="loadData($event)" [paginator]="true"
-            [rows]="queryModel.pageSize" [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize"
-            [showCurrentPageReport]="true" [tableStyle]="{ 'min-width': '50rem' }"
-            currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
-            <ng-template pTemplate="header">
-                <tr>
-                    <th>SL</th>
-                    <th>User Type</th>
-                    <th>Topic Name</th>
-                    <th>Description</th>
-                    <th>Status</th>
-                    <th>Created Date</th>
-                    <th class="text-center">Action</th>
-                </tr>
-            </ng-template>
-            <ng-template pTemplate="body" let-i="rowIndex" let-config>
-                <tr>
-                    <td>{{i+1}}</td>
-                    <td>{{config.userType}}</td>
-                    <td>{{config.topicName}}</td>
-                    <td>{{config.description}}</td>
-                    <td>
-                        <span [ngClass]="{
-                            'bg-green-100 text-green-800': config.isActive,
-                            'bg-red-100 text-red-800': !config.isActive
-                          }" class="px-3 py-1 text-xs font-medium rounded-full inline-block">
-                            {{ config.isActive ? 'Active' : 'Inactive' }}
-                        </span>
-                    </td>
-                    <td>{{config.createdDate | date : "MMM d, y" : "Asia/Dhaka"}}
-                        <small class="text-muted d-block">
-                            {{config.createdDate | date : "h:mm a" : "Asia/Dhaka"}}
-                        </small>
-                    </td>
-                    <td>
-                        <div class="btn-wrapper">
-                            <p-button icon="fa-regular fa-pen-to-square"
-                                styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-                                pTooltip="Edit" tooltipPosition="top" [routerLink]="['./edit', config?.id]"></p-button>
-                        </div>
-                    </td>
-                </tr>
-            </ng-template>
-            <ng-template pTemplate="emptymessage">
-                <tr>
-                    <td colspan="7" class="text-center p-4">
-                        {{ pushNotificationConfigList.length === 0 ? "No configurations found" : "No matching records
-                        found" }}
-                    </td>
-                </tr>
-            </ng-template>
-        </p-table>
-    </div>
-</div>
-
-
-
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-    <ng-template pTemplate>
-        <div class="col-12 form-container">
-            <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                    <label htmlFor="topicName">Topic Name</label>
-                    <input pInputText placeholder="Filter by Topic Name" id="topicName" type="text"
-                        [(ngModel)]="queryModel.topicName" (ngModelChange)="queryModel.topicName = $event.trim()" />
-                </div>
-                <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                    <label htmlFor="status">Status</label>
-                    <p-dropdown [options]="[
-                        {label: 'Active', value: true},
-                        {label: 'Inactive', value: false}]" [(ngModel)]="queryModel.isActive" optionLabel="label"
-                        optionValue="value" placeholder="Select Status" [showClear]="true"></p-dropdown>
-                </div>
-                <div class="p-fluid p-formgrid grid d-flex flex-wrap">
-                    <div class="field col-6 md:col-12 p-2">
-                        <label htmlFor="fromDate">From Date</label>
-                        <app-custom-calendar [queryModel]="this.queryModel" calendarType="from"></app-custom-calendar>
-                    </div>
-
-                    <div class="field col-6 md:col-12 p-2">
-                        <label htmlFor="toDate">To Date</label>
-                        <app-custom-calendar [queryModel]="this.queryModel" calendarType="to"></app-custom-calendar>
-                    </div>
-                </div>
-                <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-                    <button class="btn btn-outline-secondary m-1" (click)="onReset(op, $event)">
-                        Reset
-                    </button>
-                    <button class="btn btn-outline-primary m-1" (click)="onFilter(op, $event)">
-                        Apply
-                    </button>
-                </div>
-            </div>
-        </div>
-    </ng-template>
-</p-overlayPanel>
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Push Notification Configurations'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+  (appliedFiltersChange)="appliedFilters = $event"
+>
+</app-advanced-filter>

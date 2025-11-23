@@ -1,15 +1,17 @@
-import { Component, OnInit } from '@angular/core';
-import {
-  TableConfig,
-  TableFilter,
-  TableColumn,
-  TableAction,
-  HeaderButton,
-} from 'src/app/shared/components/resuable-table/table-config.interface';
-import { DyanmicTableService } from 'src/app/shared/components/resuable-table/dyanmic-table.service';
-import { LazyLoadEvent } from 'primeng/api';
-import { TableLazyLoadEvent } from 'primeng/table';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { TableLazyLoadEvent } from 'primeng/table';
+import { DyanmicTableService } from 'src/app/shared/components/resuable-table/dyanmic-table.service';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterApplyEvent,
+  AdvancedFilterField,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import {
+  DataTableConfig,
+  DataTableEvent,
+  DataTableLazyLoadEvent,
+} from 'src/app/shared/models/data-table-config.model';
 import { NotificationTemplateService } from '../notification-template.service';
 import { QueryModel } from 'src/app/shared/common/query.model';
 
@@ -20,225 +22,121 @@ import { QueryModel } from 'src/app/shared/common/query.model';
   standalone: false,
 })
 export class NotificationConfigListComponent implements OnInit {
-  tableConfig: TableConfig = {
-    columns: [],
-    actions: [],
-    pagination: {
-      rows: 10,
-      rowsPerPageOptions: [10, 20, 30, 50],
-    },
-    lazy: true,
-    exportable: true,
-    selectable: false,
-    scrollable: true,
-    scrollHeight: 'flex',
-    showCurrentPageReport: true,
-    filters: [],
-    tableStyle: { 'min-width': '50rem' },
-    headerButtons: [],
-  };
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
 
+  tableConfig!: DataTableConfig;
   tableData: any[] = [];
   totalRecords: number = 0;
   loading: boolean = false;
-  filterModel: TableFilter = {
+  // Applied filters for data table chips (legacy-compatible pattern like journal-list)
+  appliedFilters: { key: string; label: string; value: any }[] = [];
+  // reuse existing filter model as query/filter state
+  filterModel: any = {
     pageNumber: 0,
     pageSize: 10,
   };
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
   notificationTypeList: any[] = [];
   userTypeList: any[] = [];
 
   private initialLoad: boolean = true;
 
+ 
   constructor(
     private tableService: DyanmicTableService,
     private router: Router,
     private notificationService: NotificationTemplateService
-  ) {}
+  ) {
+    // Initialize table config in constructor to prevent undefined errors
+    this.initializeTableConfig();
+  }
 
   async ngOnInit(): Promise<void> {
     await Promise.all([
       this.loadNotificationTypes(),
       this.loadUserTypes()
     ]);
-    this.initializeTableConfig();
+    // Initial load for reusable data table (lazyLoadOnInit is false by default)
+    this.loadData({ first: 0, rows: this.filterModel.pageSize || 10 } as TableLazyLoadEvent);
   }
 
   private initializeTableConfig(): void {
-    this.tableConfig.columns = [
-      {
-        field: 'typeStr',
-        header: 'Type',
-        type: 'text',
-        sortable: true,
-        filterable: true,
-        filterType: 'text',
-        width: '12%',
+    this.tableConfig = {
+      tableId: 'notification-config-list',
+      columns: [
+        {
+          field: 'typeStr',
+          header: 'Type',
+          minWidth: '12%',
+        },
+        {
+          field: 'typeIdStr',
+          header: 'Type Description',
+          minWidth: '15%',
+        },
+        {
+          field: 'configurationTypeStr',
+          header: 'Configuration Type',
+          minWidth: '20%',
+        },
+        {
+          field: 'notificationTypeStr',
+          header: 'Notification Type',
+          minWidth: '20%',
+        },
+        {
+          field: 'updatedDateStr',
+          header: 'Last Configured',
+          dataType: 'date',
+          dateFormat: 'MMM d, y',
+          minWidth: '20%',
+        },
+        {
+          field: 'isActive',
+          header: 'Status',
+          dataType: 'badge',
+          badgeSeverityMap: {
+            1: 'success',
+            2: 'secondary',
+          },
+          minWidth: '10%',
+        },
+      ],
+      features: {
+        filter: true,
+        showFilterChips: true,
+        create: true,
+        rowHover: true,
       },
-      {
-        field: 'typeIdStr',
-        header: 'Type Description',
-        type: 'text',
-        sortable: true,
-        filterable: true,
-        filterType: 'text',
-        width: '15%',
+      actions: [
+        {
+          id: 'view',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'info',
+          variant: 'text',
+          showLabel: false,
+        },
+        {
+          id: 'edit',
+          label: 'Edit Configuration',
+          icon: 'pi pi-pencil',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      lazy: true,
+      dataKey: 'id',
+      styling: {
+        responsiveLayout: 'scroll',
       },
-      {
-        field: 'configurationTypeStr',
-        header: 'Configuration Type',
-        type: 'text',
-        sortable: true,
-        filterable: true,
-        filterType: 'dropdown',
-        filterOptions: [
-          { label: 'TRANSACTIONAL', value: 'TRANSACTIONAL' },
-          { label: 'PROMOTIONAL', value: 'PROMOTIONAL' },
-          { label: 'SYSTEM', value: 'SYSTEM' },
-        ],
-        width: '20%',
+      card: {
+        enabled: true,
+        title: 'Notification Configurations',
       },
-      {
-        field: 'notificationTypeStr',
-        header: 'Notification Type',
-        type: 'text',
-        sortable: false,
-        filterable: true,
-        filterType: 'dropdown',
-        filterOptions: this.getNotificationTypeFilterOptions(),
-        width: '20%',
-        pipe: 'join',
-        pipeArgs: [', '],
-      },
-      {
-        field: 'updatedDateStr',
-        header: 'Last Configured',
-        type: 'date',
-        sortable: true,
-        filterable: true,
-        filterType: 'dateRange',
-        width: '20%',
-      },
-      {
-        field: 'isActive',
-        header: 'Status',
-        type: 'status',
-        sortable: true,
-        filterable: true,
-        filterType: 'dropdown',
-        filterOptions: [
-          { label: 'Active', value: 1 },
-          { label: 'Inactive', value: 2 },
-        ],
-        width: '10%',
-        statusType: 'general',
-      },
-    ];
-
-    this.tableConfig.actions = [
-      {
-        icon: 'pi pi-eye',
-        tooltip: 'View Details',
-        styleClass: 'p-button-rounded p-button-info p-button-text',
-        routerLink: (rowData: any) => [
-          '/admin/notification-template/push-notification/notification-config',
-          rowData.id,
-          'view',
-        ],
-        visible: (rowData: any) => true,
-        disabled: (rowData: any) => false,
-      },
-      {
-        icon: 'pi pi-pencil',
-        tooltip: 'Edit Configuration',
-        styleClass: 'p-button-rounded p-button-warning p-button-text',
-        routerLink: (rowData: any) => [
-          '/admin/notification-template/push-notification/config/edit',
-          rowData.id,
-        ],
-        visible: (rowData: any) => true,
-        disabled: (rowData: any) => false,
-      },
-    ];
-
-    this.tableConfig.filters = [
-      {
-        field: 'typeStr',
-        type: 'text',
-        label: 'Type',
-        placeholder: 'Enter Type',
-        gridClass: 'col-6',
-      },
-      {
-        field: 'typeId',
-        type: 'dropdown',
-        label: 'User Type',
-        placeholder: 'Select User Type',
-        options: this.getUserTypeFilterOptions(),
-        gridClass: 'col-6',
-      },
-      {
-        field: 'configurationTypeStr',
-        type: 'dropdown',
-        label: 'Configuration Type',
-        placeholder: 'Select Configuration Type',
-        options: [
-          { label: 'TRANSACTIONAL', value: 'TRANSACTIONAL' },
-          { label: 'PROMOTIONAL', value: 'PROMOTIONAL' },
-          { label: 'SYSTEM', value: 'SYSTEM' },
-        ],
-        gridClass: 'col-6',
-      },
-      {
-        field: 'notificationType',
-        type: 'dropdown',
-        label: 'Notification Type',
-        placeholder: 'Select Notification Type',
-        options: this.getNotificationTypeFilterOptions(),
-        gridClass: 'col-6',
-      },
-      {
-        field: 'isActive',
-        type: 'dropdown',
-        label: 'Status',
-        placeholder: 'Select Status',
-        options: [
-          { label: 'Active', value: 1 },
-          { label: 'Inactive', value: 2 },
-        ],
-        gridClass: 'col-6',
-      },
-      {
-        field: 'updatedDateStr',
-        type: 'dateRange',
-        label: 'Last Configured Date',
-        gridClass: 'col-12',
-      },
-    ];
-
-    this.tableConfig.headerButtons = [
-      {
-        type: 'create',
-        label: 'New Configuration',
-        icon: 'pi pi-plus-circle',
-        visible: true,
-        backgroundColor: '#475DC4',
-        borderColor: '#475DC4',
-        textColor: '#ffffff',
-        routerLink: [
-          '/admin/notification-template/push-notification/config/create',
-        ],
-      },
-      {
-        type: 'filter',
-        label: 'Filter',
-        icon: 'pi pi-filter',
-        visible: true,
-        backgroundColor: 'transparent',
-        borderColor: '#007bff',
-        textColor: '#007bff',
-      },
-    ];
+    };
   }
 
   async loadNotificationTypes(): Promise<void> {
@@ -343,18 +241,6 @@ export class NotificationConfigListComponent implements OnInit {
     }));
   }
 
-  handleHeaderButtonClick(event: {
-    buttonType: string;
-    button: HeaderButton;
-  }): void {
-    switch (event.buttonType) {
-      case 'create':
-        break;
-      case 'filter':
-        break;
-    }
-  }
-
   loadData(event: TableLazyLoadEvent): void {
     this.loading = true;
 
@@ -399,8 +285,8 @@ export class NotificationConfigListComponent implements OnInit {
   private transformApiData(apiData: any[]): any[] {
     return apiData.map((item) => {
       const notificationTypeStr = Array.isArray(item.notificationTypeStr)
-        ? item.notificationTypeStr
-        : [];
+        ? item.notificationTypeStr.join(', ')
+        : '';
 
       return {
         id: item.id,
@@ -415,8 +301,8 @@ export class NotificationConfigListComponent implements OnInit {
           this.getConfigurationTypeString(item.configurationType),
         notificationTypeStr: notificationTypeStr,
         isActive: item.isActive ? 1 : 2, // 1 = Active (green), 2 = Inactive (gray)
-        updatedDateStr: item.updatedDateStr || item.updatedDate,
-        lastConfigure: item.updatedDateStr || item.updatedDate,
+        updatedDateStr: item.updatedDateStr || item.updatedDate || '',
+        lastConfigure: item.updatedDateStr || item.updatedDate || '',
         action: { edit: true, view: true },
       };
     });
@@ -448,19 +334,161 @@ export class NotificationConfigListComponent implements OnInit {
     }
   }
 
-  handleFilter(filters: TableFilter): void {
-    this.filterModel = { ...filters };
-    this.filterModel.pageNumber = 0;
-    this.filterModel.pageSize = this.filterModel.pageSize || 10;
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event as DataTableLazyLoadEvent;
+        const tableEvent: TableLazyLoadEvent = {
+          first: lazyEvent.first,
+          rows: lazyEvent.rows,
+          sortField: lazyEvent.sortField,
+          sortOrder: lazyEvent.sortOrder,
+        } as any;
+        this.loadData(tableEvent);
+        break;
+      }
 
-    this.loadData({ first: 0, rows: this.filterModel.pageSize });
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey === 'fromDate') {
+          this.filterModel.fromDate = undefined;
+          this.filterModel.toDate = undefined;
+        } else if (event.filterKey) {
+          this.filterModel[event.filterKey] = undefined;
+        }
+        this.advancedFilter?.removeFilter(event.filterKey!);
+        this.filterModel.pageNumber = 0;
+        this.loadData({ first: 0, rows: this.filterModel.pageSize || 10 } as any);
+        break;
+
+      case 'clearFilters':
+        this.filterModel = {
+          pageNumber: 0,
+          pageSize: this.filterModel.pageSize || 10,
+        };
+        this.advancedFilter?.resetFilters();
+        this.appliedFilters = [];
+        this.loadData({ first: 0, rows: this.filterModel.pageSize || 10 } as any);
+        break;
+
+      case 'create':
+        this.router.navigate(['/admin/notification-template/push-notification/config/create']);
+        break;
+
+      case 'action':
+        if (event.action === 'view' && event.data) {
+          this.router.navigate([
+            '/admin/notification-template/push-notification/notification-config',
+            event.data.id,
+            'view',
+          ]);
+        } else if (event.action === 'edit' && event.data) {
+          this.router.navigate([
+            '/admin/notification-template/push-notification/config/edit',
+            event.data.id,
+          ]);
+        }
+        break;
+    }
   }
 
-  handleExport(): void {}
+  toggleAdvancedFilter(event: any): void {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        {
+          key: 'typeStr',
+          label: 'Type',
+          type: 'text',
+          placeholder: 'Enter Type',
+        },
+        {
+          key: 'typeId',
+          label: 'User Type',
+          type: 'select',
+          options: this.getUserTypeFilterOptions(),
+        },
+        {
+          key: 'configurationTypeStr',
+          label: 'Configuration Type',
+          type: 'select',
+          options: [
+            { label: 'TRANSACTIONAL', value: 'TRANSACTIONAL' },
+            { label: 'PROMOTIONAL', value: 'PROMOTIONAL' },
+            { label: 'SYSTEM', value: 'SYSTEM' },
+          ],
+        },
+        {
+          key: 'notificationType',
+          label: 'Notification Type',
+          type: 'select',
+          options: this.getNotificationTypeFilterOptions(),
+        },
+        {
+          key: 'isActive',
+          label: 'Status',
+          type: 'select',
+          options: [
+            { label: 'Active', value: 1 },
+            { label: 'Inactive', value: 2 },
+          ],
+        },
+        {
+          key: 'dateRange',
+          label: 'Last Configured Date',
+          type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+        },
+      ];
 
-  handleRowSelect(rowData: any): void {}
+      this.initialFilterValues = {
+        typeStr: this.filterModel.typeStr || null,
+        typeId: this.filterModel.typeId ?? null,
+        configurationTypeStr: this.filterModel.configurationTypeStr || null,
+        notificationType: this.filterModel.notificationType ?? null,
+        isActive: this.filterModel.isActive ?? null,
+        dateRange:
+          this.filterModel.fromDate && this.filterModel.toDate
+            ? [
+                new Date(this.filterModel.fromDate as any),
+                new Date(this.filterModel.toDate as any),
+              ]
+            : null,
+      };
+    }
 
-  handleActionClick(event: { action: any; rowData: any }): void {}
+    this.advancedFilter?.toggle(event);
+  }
+
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+    const f = event.filters;
+
+    this.filterModel = {
+      ...this.filterModel,
+      typeStr: f['typeStr'],
+      typeId: f['typeId'],
+      configurationTypeStr: f['configurationTypeStr'],
+      notificationType: f['notificationType'],
+      isActive: f['isActive'],
+      fromDate: f['fromDate'],
+      toDate: f['toDate'],
+      pageNumber: 0,
+      pageSize: this.filterModel.pageSize || 10,
+    };
+
+    this.loadData({ first: 0, rows: this.filterModel.pageSize } as any);
+  }
+
+  onAdvancedFilterReset(): void {
+    this.filterModel = {
+      pageNumber: 0,
+      pageSize: this.filterModel.pageSize || 10,
+    };
+    this.advancedFilter?.resetFilters();
+    this.loadData({ first: 0, rows: this.filterModel.pageSize } as any);
+  }
 
   private applyFiltersToApiCall(queryParams: any): any {
     const base = new QueryModel(

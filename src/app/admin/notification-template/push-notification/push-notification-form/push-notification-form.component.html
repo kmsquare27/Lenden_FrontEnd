@@ -1,17 +1,15 @@
-<div class="col-12">
-  <div class="card" *ngIf="pushNotificationForm">
-    <div class="card-title">
-      <h3>Create Push Notification</h3>
+<div class="w-full">
+  <div class="bg-white rounded-lg  p-6" *ngIf="pushNotificationForm">
+    <div class="mb-6">
+      <h3 class="text-2xl font-semibold text-gray-800">Create Push Notification</h3>
     </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="pushNotificationForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userType"
-              >Send Notification To <span class="required">*</span></label
-            >
+    <div class="w-full">
+      <form [formGroup]="pushNotificationForm" class="flex flex-col items-center">
+        <div class="flex flex-col items-center w-full lg:w-1/2 md:w-full sm:w-full">
+          <div class="flex flex-col gap-2 mb-4 w-full">
+            <label htmlFor="userType">
+              Send Notification To <span class="text-red-500">*</span>
+            </label>
             <p-dropdown
               [options]="userTypeList"
               [filter]="true"
@@ -22,10 +20,10 @@
             ></p-dropdown>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <div class="flex flex-col gap-2 mb-4 w-full">
             <label htmlFor="topicName">
-              User Group <span class="required">*</span></label
-            >
+              User Group <span class="text-red-500">*</span>
+            </label>
             <p-dropdown
               [options]="topicDropdown"
               [filter]="true"
@@ -36,38 +34,38 @@
             ></p-dropdown>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="title">Title <span class="required">*</span></label>
+          <div class="flex flex-col gap-2 mb-4 w-full">
+            <label htmlFor="title">Title <span class="text-red-500">*</span></label>
             <input pInputText id="title" type="text" formControlName="title" />
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="content"
-              >Content <span class="required">*</span></label
-            >
+
+          <div class="flex flex-col gap-2 mb-4 w-full">
+            <label htmlFor="content">
+              Content <span class="text-red-500">*</span>
+            </label>
             <textarea
               pTextarea
               id="editorContent"
               rows="10"
               formControlName="content"
-              class="w-100"
+              class="w-full"
             ></textarea>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+
+          <div class="flex flex-col gap-2 mb-4 w-full">
             <label htmlFor="imageUrl">
-              Image <span class="required">*</span>
-              <span style="font-size: 0.8em; color: #6c757d; margin-left: 5px"
-                >(Size max 2MB)</span
-              >
+              Image <span class="text-red-500">*</span>
+              <span class="text-sm text-gray-500 ml-1">(Size max 2MB)</span>
             </label>
             <div class="p-inputgroup">
               <input
                 id="imageUrl"
                 type="file"
-                class="form-control"
+                class="w-full"
                 (change)="onFiledSourceChange($event)"
               />
             </div>
-            <div *ngIf="pushNotificationForm.value.imageUrl">
+            <div *ngIf="pushNotificationForm.value.imageUrl" class="mt-2">
               <p-image
                 [src]="getImageUrl(pushNotificationForm.value.imageUrl)"
                 alt="Banner Image"
@@ -78,7 +76,7 @@
             </div>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <div class="flex flex-col gap-2 mb-4 w-full">
             <label htmlFor="bannerTitle">Banner Title</label>
             <input
               pInputText
@@ -88,17 +86,18 @@
             />
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          <div class="flex flex-col gap-2 mb-4 w-full">
             <label htmlFor="bannerContent">Banner Content</label>
             <textarea
               pTextarea
               id="editor"
               rows="10"
               formControlName="bannerContent"
-              class="w-100"
+              class="w-full"
             ></textarea>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+
+          <div class="flex flex-col gap-2 mb-4 w-full">
             <label htmlFor="linkedFeatureCode">Linked Feature Code</label>
             <input
               pInputText
@@ -107,7 +106,8 @@
               formControlName="linkedFeatureCode"
             />
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+
+          <div class="flex flex-col gap-2 mb-4 w-full">
             <label htmlFor="linkedUrl">Linked Url</label>
             <input
               pInputText
@@ -116,30 +116,32 @@
               formControlName="linkedUrl"
             />
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+
+          <div class="flex flex-col gap-2 mb-4 w-full">
             <label htmlFor="type">Notification Type</label>
             <input pInputText id="type" type="text" formControlName="type" />
           </div>
         </div>
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button
-            class="btn btn-outline-danger m-1"
+
+        <div class="flex justify-center gap-3 mt-6 pt-4 border-t border-surface-200 w-full lg:w-1/2 md:w-full sm:w-full">
+          <p-button
+            label="Cancel"
+            icon="pi pi-times"
+            severity="secondary"
+            [outlined]="true"
             [routerLink]="['/admin/notification-template/push-notification']"
-          >
-            Cancel
-          </button>
-          <button
+          ></p-button>
+          <p-button
+            label="Submit"
+            icon="pi pi-check"
+            severity="primary"
             [disabled]="
               pushNotificationForm.invalid ||
               isLimitExceeded ||
               isLimitExceededBanner
             "
-            class="btn btn-primary m-1"
-            type="button"
-            (click)="onSubmit()"
-          >
-            Submit
-          </button>
+            (onClick)="onSubmit()"
+          ></p-button>
         </div>
       </form>
     </div>

@@ -1,161 +1,171 @@
 <!-- notification-config.component.html -->
-<div class="card min-h-screen">
-  <div class="flex justify-center items-center">
-    <div class="notification-card">
-      <!-- Card Header -->
-      <div class="card-header">
-        <h2 class="card-title">
-          {{
-            isEditMode
-              ? "Edit Notification Configuration"
-              : "Create Notification Configuration"
-          }}
-        </h2>
-      </div>
-
-      <!-- Card Body -->
-      <div class="card-body">
-        <form [formGroup]="notificationForm" class="notification-form">
-          <!-- Type -->
-          <div class="form-group">
-            <label class="form-label">
-              Type <span class="required">*</span>
-            </label>
-            <p-dropdown
-              [options]="typeList"
-              formControlName="type"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Select type"
-              styleClass="w-full custom-dropdown"
-              (onChange)="onTypeChange()"
-            ></p-dropdown>
-            <div *ngIf="hasError('type')" class="error-message">
-              Type is required
-            </div>
+<div class="min-h-screen bg-surface-50 p-4 md:p-6">
+  <div class="flex justify-center items-start">
+    <div class="w-full max-w-3xl">
+      <!-- Card -->
+      <p-card>
+        <!-- Card Header -->
+        <ng-template pTemplate="header">
+          <div class="px-6 py-4 border-b border-surface-200">
+            <h2 class="text-xl font-semibold text-surface-900">
+              {{
+                isEditMode
+                  ? "Edit Notification Configuration"
+                  : "Create Notification Configuration"
+              }}
+            </h2>
           </div>
+        </ng-template>
 
-          <!-- Select User -->
-          <div class="form-group">
-            <label class="form-label">
-              Select User <span class="required">*</span>
-            </label>
-            <p-dropdown
-              [options]="userList"
-              formControlName="selectUser"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Select user"
-              styleClass="w-full custom-dropdown"
-              (onChange)="onUserSelectionChange()"
-            ></p-dropdown>
-            <div *ngIf="hasError('selectUser')" class="error-message">
-              User selection is required
+        <!-- Card Content -->
+        <div class="p-6">
+          <form [formGroup]="notificationForm" class="space-y-6">
+            <!-- Type -->
+            <div class="flex flex-col gap-2">
+              <label class="text-sm font-medium text-surface-700">
+                Type <span class="text-red-500">*</span>
+              </label>
+              <p-select
+                [options]="typeList"
+                formControlName="type"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select type"
+                styleClass="w-full"
+                (onChange)="onTypeChange()"
+              />
+              <small *ngIf="hasError('type')" class="text-red-500">
+                Type is required
+              </small>
             </div>
-          </div>
 
-          <!-- Configuration Type -->
-          <div class="form-group">
-            <label class="form-label">
-              Configuration Type <span class="required">*</span>
-            </label>
-            <p-dropdown
-              [options]="configurationTypeList"
-              formControlName="configurationType"
-              optionLabel="label"
-              optionValue="value"
-              placeholder="Select configuration type"
-              styleClass="w-full custom-dropdown"
-            ></p-dropdown>
-            <div *ngIf="hasError('configurationType')" class="error-message">
-              Configuration type is required
+            <!-- Select User -->
+            <div class="flex flex-col gap-2">
+              <label class="text-sm font-medium text-surface-700">
+                Select User <span class="text-red-500">*</span>
+              </label>
+              <p-select
+                [options]="userList"
+                formControlName="selectUser"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select user"
+                styleClass="w-full"
+                (onChange)="onUserSelectionChange()"
+              />
+              <small *ngIf="hasError('selectUser')" class="text-red-500">
+                User selection is required
+              </small>
             </div>
-          </div>
 
-          <!-- Features (Only show for Transactional configuration) -->
-          <div class="form-group" *ngIf="isTransactionalConfig()">
-            <label class="form-label">
-              Features <span class="required">*</span>
-            </label>
-            <p-multiSelect
-              [options]="featuresList"
-              formControlName="features"
-              optionLabel="name"
-              placeholder="Select features"
-              styleClass="w-full custom-multiselect"
-              (onChange)="onFeaturesChange($event.value)"
-            >
-              <ng-template let-option pTemplate="item">
-                <div>{{ option.name }}</div>
-              </ng-template>
-            </p-multiSelect>
+            <!-- Configuration Type -->
+            <div class="flex flex-col gap-2">
+              <label class="text-sm font-medium text-surface-700">
+                Configuration Type <span class="text-red-500">*</span>
+              </label>
+              <p-select
+                [options]="configurationTypeList"
+                formControlName="configurationType"
+                optionLabel="label"
+                optionValue="value"
+                placeholder="Select configuration type"
+                styleClass="w-full"
+              />
+              <small *ngIf="hasError('configurationType')" class="text-red-500">
+                Configuration type is required
+              </small>
+            </div>
 
-            <!-- Selected Features Tags -->
-            <div class="selected-features" *ngIf="selectedFeatures.length > 0">
-              <span
-                *ngFor="let feature of selectedFeatures"
-                class="feature-tag"
+            <!-- Features (Only show for Transactional configuration) -->
+            <div class="flex flex-col gap-2" *ngIf="isTransactionalConfig()">
+              <label class="text-sm font-medium text-surface-700">
+                Features <span class="text-red-500">*</span>
+              </label>
+              <p-multiselect
+                [options]="featuresList"
+                formControlName="features"
+                optionLabel="name"
+                placeholder="Select features"
+                styleClass="w-full"
+                (onChange)="onFeaturesChange($event.value)"
               >
-                {{ feature.name }}
-                <i
-                  class="pi pi-times remove-btn"
-                  (click)="removeFeature(feature)"
-                ></i>
-              </span>
+                <ng-template let-option pTemplate="item">
+                  <div>{{ option.name }}</div>
+                </ng-template>
+              </p-multiselect>
+
+              <!-- Selected Features Tags -->
+              <div class="flex flex-wrap gap-2 mt-2" *ngIf="selectedFeatures.length > 0">
+                <p-chip
+                  *ngFor="let feature of selectedFeatures"
+                  [label]="feature.name"
+                  [removable]="true"
+                  (onRemove)="removeFeature(feature)"
+                  styleClass="bg-primary text-primary-contrast"
+                />
+              </div>
+
+              <small *ngIf="hasError('features')" class="text-red-500">
+                At least one feature must be selected
+              </small>
             </div>
 
-            <div *ngIf="hasError('features')" class="error-message">
-              At least one feature must be selected
+            <!-- Notification Type (MultiSelect) -->
+            <div class="flex flex-col gap-2">
+              <label class="text-sm font-medium text-surface-700">
+                Notification Type <span class="text-red-500">*</span>
+              </label>
+              <p-multiselect
+                [options]="notificationTypeList"
+                formControlName="notificationType"
+                optionLabel="name"
+                optionValue="code"
+                placeholder="Select notification types"
+                [showClear]="true"
+                [filter]="false"
+                styleClass="w-full"
+                (onChange)="onNotificationTypeChange($event.value)"
+              >
+                <ng-template let-option pTemplate="item">
+                  <div>{{ option.name }}</div>
+                </ng-template>
+              </p-multiselect>
+              <small *ngIf="hasError('notificationType')" class="text-red-500">
+                Notification type is required
+              </small>
             </div>
-          </div>
 
-          <!-- Notification Type (MultiSelect) -->
-          <div class="form-group">
-            <label class="form-label">
-              Notification Type <span class="required">*</span>
-            </label>
-            <p-multiSelect
-              [options]="notificationTypeList"
-              formControlName="notificationType"
-              optionLabel="name"
-              optionValue="code"
-              placeholder="Select notification types"
-              [showClear]="true"
-              [filter]="false"
-              [showToggleAll]="false"
-              styleClass="w-full custom-multiselect"
-              (onChange)="onNotificationTypeChange($event.value)"
-            >
-              <ng-template let-option pTemplate="item">
-                <div>{{ option.name }}</div>
-              </ng-template>
-            </p-multiSelect>
-            <div *ngIf="hasError('notificationType')" class="error-message">
-              Notification type is required
+            <!-- Enable (isActive) -->
+            <div class="flex items-center gap-3">
+              <p-checkbox 
+                formControlName="isActive" 
+                [binary]="true"
+                inputId="isActive"
+              />
+              <label for="isActive" class="text-sm font-medium text-surface-700 cursor-pointer">
+                Enable Configuration
+              </label>
             </div>
-          </div>
 
-          <!-- Enable (isActive) -->
-          <div class="form-group">
-            <label class="form-label">Enable</label>
-            <p-checkbox formControlName="isActive" [binary]="true"></p-checkbox>
-          </div>
-
-          <!-- Form Actions -->
-          <div class="form-actions">
-            <button
-              type="button"
-              class="btn btn-secondary"
-              (click)="onCancel()"
-            >
-              Cancel
-            </button>
-            <button type="button" class="btn btn-primary" (click)="onSave()">
-              {{ isEditMode ? "Update" : "Submit" }}
-            </button>
-          </div>
-        </form>
-      </div>
+            <!-- Form Actions -->
+            <div class="flex justify-center gap-3 pt-4 border-t border-surface-200">
+              <p-button
+                type="button"
+                label="Cancel"
+                severity="secondary"
+                [outlined]="true"
+                (onClick)="onCancel()"
+              />
+              <p-button
+                type="button"
+                [label]="isEditMode ? 'Update' : 'Submit'"
+                severity="primary"
+                (onClick)="onSave()"
+              />
+            </div>
+          </form>
+        </div>
+      </p-card>
     </div>
   </div>
 </div>
