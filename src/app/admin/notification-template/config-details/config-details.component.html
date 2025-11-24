@@ -1,96 +1,100 @@
 <!-- notification-config-details.component.html -->
-<div class="container-fluid">
+<div class="w-full px-4 py-6">
   <!-- Header -->
-  <div class="row mb-4">
-    <div class="col-12 d-flex justify-content-between align-items-center">
-      <div>
-        <h2>Notification Configuration Details</h2>
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-              <a
-                href="/admin/notification-template/push-notification/config/list"
-                >Notification Configurations</a
-              >
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">
-              Details #{{ configId }}
-            </li>
-          </ol>
-        </nav>
-      </div>
-      <div class="d-flex gap-2">
-        <button
-          class="btn btn-warning"
-          (click)="editConfig()"
-          *ngIf="configDetails && !loading"
-          type="button"
-        >
-          <i class="pi pi-pencil"></i>
-          Edit Configuration
-        </button>
-      </div>
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">
+        Notification Configuration Details
+      </h2>
+      <nav aria-label="breadcrumb" class="text-sm">
+        <ol class="flex items-center gap-2">
+          <li>
+            <a
+              href="/admin/notification-template/push-notification/config/list"
+              class="text-blue-600 hover:text-blue-800 hover:underline"
+            >
+              Notification Configurations
+            </a>
+          </li>
+          <li class="text-gray-400">/</li>
+          <li class="text-gray-600 font-semibold" aria-current="page">
+            Details #{{ configId }}
+          </li>
+        </ol>
+      </nav>
+    </div>
+    <div class="flex gap-2">
+      <p-button
+        label="Edit Configuration"
+        icon="pi pi-pencil"
+        (onClick)="editConfig()"
+        *ngIf="configDetails && !loading"
+        severity="primary"
+        size="small"
+      ></p-button>
     </div>
   </div>
 
   <!-- Loading State -->
-  <div *ngIf="loading" class="text-center py-5">
-    <div class="spinner-border text-primary" role="status">
-      <span class="sr-only">Loading...</span>
-    </div>
-    <p class="mt-3">Loading configuration details...</p>
+  <div *ngIf="loading" class="flex flex-col items-center justify-center py-12">
+    <i class="pi pi-spinner pi-spin text-4xl text-blue-500"></i>
+    <p class="mt-4 text-gray-600">Loading configuration details...</p>
   </div>
 
   <!-- Error State -->
-  <div *ngIf="error && !loading" class="alert alert-danger" role="alert">
-    <i class="pi pi-exclamation-triangle"></i>
-    {{ error }}
+  <div 
+    *ngIf="error && !loading" 
+    class="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-lg text-red-800"
+    role="alert"
+  >
+    <i class="pi pi-exclamation-triangle text-red-600 text-xl mt-0.5"></i>
+    <span>{{ error }}</span>
   </div>
 
   <!-- Configuration Details -->
-  <div *ngIf="configDetails && !loading && !error" class="row">
+  <div *ngIf="configDetails && !loading && !error" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    
     <!-- Basic Information Card -->
-    <div class="col-lg-6 mb-4">
-      <div class="card h-100">
-        <div class="card-header">
-          <h5 class="card-title mb-0">
-            <i class="pi pi-info-circle text-primary"></i>
-            Basic Information
-          </h5>
-        </div>
-        <div class="card-body">
-          <div class="d-flex">
-            <div style="min-width: 180px; flex-shrink: 0;">
-              <strong>Type:</strong>
+    <div class="col-span-1">
+      <p-card>
+        <ng-template pTemplate="header">
+          <div class="px-6 pt-6 pb-4">
+            <h5 class="text-xl font-semibold flex items-center gap-2">
+              <i class="pi pi-info-circle text-blue-500"></i>
+              Basic Information
+            </h5>
+          </div>
+        </ng-template>
+
+        <div class="space-y-4">
+          <div class="flex">
+            <div class="min-w-[180px] flex-shrink-0 font-semibold text-gray-700">
+              Type:
             </div>
-            <div class="flex-grow-1">
+            <div class="flex-grow text-gray-900">
               {{ configDetails.typeStr || getTypeString(configDetails.type) }}
             </div>
           </div>
-          <hr />
+          <p-divider></p-divider>
 
-          <div class="d-flex">
-            <div style="min-width: 180px; flex-shrink: 0;">
-              <strong>Type Description:</strong>
+          <div class="flex">
+            <div class="min-w-[180px] flex-shrink-0 font-semibold text-gray-700">
+              Type Description:
             </div>
-            <div class="flex-grow-1">
+            <div class="flex-grow text-gray-900">
               {{ configDetails.typeIdStr || "N/A" }}
             </div>
           </div>
-          <hr />
+          <p-divider></p-divider>
 
-          <div class="d-flex">
-            <div style="min-width: 180px; flex-shrink: 0;">
-              <strong>Configuration Type:</strong>
+          <div class="flex">
+            <div class="min-w-[180px] flex-shrink-0 font-semibold text-gray-700">
+              Configuration Type:
             </div>
-            <div class="flex-grow-1">
+            <div class="flex-grow">
               <span
-                class="badge"
-                [ngClass]="
-                  configDetails.configurationType === 1
-                    ? 'badge-info'
-                    : 'badge-success'
-                "
+                class="inline-flex items-center px-3 py-1 rounded text-sm font-medium"
+                [ngClass]="configDetails.configurationType === 1 ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'"
               >
                 {{
                   getConfigurationTypeString(configDetails.configurationType)
@@ -98,34 +102,32 @@
               </span>
             </div>
           </div>
-          <hr />
+          <p-divider></p-divider>
 
-          <div class="d-flex">
-            <div style="min-width: 180px; flex-shrink: 0;">
-              <strong>Status:</strong>
+          <div class="flex">
+            <div class="min-w-[180px] flex-shrink-0 font-semibold text-gray-700">
+              Status:
             </div>
-            <div class="flex-grow-1">
+            <div class="flex-grow">
               <span
-                class="badge"
-                [ngClass]="
-                  configDetails.isActive ? 'badge-success' : 'badge-danger'
-                "
+                class="inline-flex items-center px-3 py-1 rounded text-sm font-medium"
+                [ngClass]="configDetails.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'"
               >
-                <i
-                  class="pi"
+                <i 
+                  class="pi mr-1.5" 
                   [ngClass]="configDetails.isActive ? 'pi-check' : 'pi-times'"
                 ></i>
                 {{ configDetails.isActive ? "Active" : "Inactive" }}
               </span>
             </div>
           </div>
-          <hr />
+          <p-divider></p-divider>
 
-          <div class="d-flex">
-            <div style="min-width: 180px; flex-shrink: 0;">
-              <strong>Last Updated:</strong>
+          <div class="flex">
+            <div class="min-w-[180px] flex-shrink-0 font-semibold text-gray-700">
+              Last Updated:
             </div>
-            <div class="flex-grow-1">
+            <div class="flex-grow text-gray-900">
               {{
                 formatDate(
                   configDetails.updatedDate || configDetails.updatedDateStr
@@ -134,41 +136,42 @@
             </div>
           </div>
         </div>
-      </div>
+      </p-card>
     </div>
 
     <!-- Notification Configuration Card -->
-    <div class="col-lg-6 mb-4">
-      <div class="card h-100">
-        <div class="card-header">
-          <h5 class="card-title mb-0">
-            <i class="pi pi-bell text-warning"></i>
-            Notification Configuration
-          </h5>
-        </div>
-        <div class="card-body">
+    <div class="col-span-1">
+      <p-card>
+        <ng-template pTemplate="header">
+          <div class="px-6 pt-6 pb-4">
+            <h5 class="text-xl font-semibold flex items-center gap-2">
+              <i class="pi pi-bell text-yellow-500"></i>
+              Notification Configuration
+            </h5>
+          </div>
+        </ng-template>
+
+        <div class="space-y-4">
           <!-- Notification Types -->
-          <div class="d-flex mb-3">
-            <div style="min-width: 200px; flex-shrink: 0;">
-              <strong>Notification Types:</strong>
+          <div class="flex">
+            <div class="min-w-[200px] flex-shrink-0 font-semibold text-gray-700">
+              Notification Types:
             </div>
-            <div class="flex-grow-1">
+            <div class="flex-grow">
               <div
                 *ngIf="
                   configDetails.notificationTypeStr &&
                     configDetails.notificationTypeStr.length > 0;
                   else noNotificationTypes
                 "
+                class="flex flex-wrap gap-2"
               >
                 <span
-                  *ngFor="
-                    let type of configDetails.notificationTypeStr;
-                    let last = last
-                  "
-                  class="badge badge-primary mr-1"
+                  *ngFor="let type of configDetails.notificationTypeStr"
+                  class="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-800 rounded text-sm font-medium"
                 >
                   <i
-                    class="pi"
+                    class="pi mr-1.5"
                     [ngClass]="{
                       'pi-envelope': type === 'Email',
                       'pi-mobile': type === 'SMS',
@@ -179,17 +182,19 @@
                 </span>
               </div>
               <ng-template #noNotificationTypes>
-                <span class="text-muted">No notification types configured</span>
+                <span class="text-gray-500">No notification types configured</span>
               </ng-template>
             </div>
           </div>
 
+          <p-divider></p-divider>
+
           <!-- Transaction Features -->
-          <div class="d-flex">
-            <div style="min-width: 200px; flex-shrink: 0;">
-              <strong>Transaction Features:</strong>
+          <div class="flex">
+            <div class="min-w-[200px] flex-shrink-0 font-semibold text-gray-700">
+              Transaction Features:
             </div>
-            <div class="flex-grow-1">
+            <div class="flex-grow">
               <div
                 *ngIf="
                   configDetails.transactionFeature &&
@@ -197,39 +202,38 @@
                   else noFeatures
                 "
               >
-                <div class="feature-tags">
+                <div class="flex flex-wrap gap-2">
                   <span
                     *ngFor="let feature of configDetails.transactionFeature"
-                    class="badge badge-outline-secondary mr-1 mb-1"
+                    class="inline-flex items-center px-3 py-1 border border-gray-300 text-gray-700 rounded text-sm font-medium"
                   >
                     {{ feature }}
                   </span>
                 </div>
               </div>
               <ng-template #noFeatures>
-                <span class="text-muted"
-                  >No transaction features configured</span
-                >
+                <span class="text-gray-500">No transaction features configured</span>
               </ng-template>
             </div>
           </div>
         </div>
-      </div>
+      </p-card>
     </div>
 
     <!-- Raw Configuration Data (for debugging, optional) -->
-    <div class="col-12" *ngIf="false">
-      <div class="card">
-        <div class="card-header">
-          <h5 class="card-title mb-0">
-            <i class="pi pi-code text-secondary"></i>
-            Raw Configuration Data
-          </h5>
-        </div>
-        <div class="card-body">
-          <pre class="bg-light p-3 rounded">{{ configDetails | json }}</pre>
-        </div>
-      </div>
+    <div class="col-span-1 lg:col-span-2" *ngIf="false">
+      <p-card>
+        <ng-template pTemplate="header">
+          <div class="px-6 pt-6 pb-4">
+            <h5 class="text-xl font-semibold flex items-center gap-2">
+              <i class="pi pi-code text-gray-500"></i>
+              Raw Configuration Data
+            </h5>
+          </div>
+        </ng-template>
+
+        <pre class="bg-gray-100 p-4 rounded-lg overflow-x-auto text-sm">{{ configDetails | json }}</pre>
+      </p-card>
     </div>
   </div>
 </div>

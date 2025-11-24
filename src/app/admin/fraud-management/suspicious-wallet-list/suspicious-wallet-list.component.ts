@@ -26,7 +26,6 @@ export class SuspiciousWalletListComponent implements OnInit, OnDestroy {
   tableConfig!: DataTableConfig;
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
-  appliedFilters: { key: string; label: string; value: any }[] = [];
 
   queryModel: SuspiciousFilter = new SuspiciousFilter(0, 10);
   suspiciousWallets: any[] = [];
@@ -175,20 +174,20 @@ export class SuspiciousWalletListComponent implements OnInit, OnDestroy {
         break;
 
       case 'filterRemove':
-        if (event.filterKey) {
-          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
-          if (event.filterKey === 'userIdentity') this.queryModel.userIdentity = undefined;
-          if (event.filterKey === 'fromDate') this.queryModel.fromDate = undefined;
-          if (event.filterKey === 'toDate') this.queryModel.toDate = undefined;
-          this.queryModel.pageNumber = 0;
-          this.getList();
+        if (event.filterKey === 'fromDate') {
+          this.queryModel.fromDate = undefined;
+          this.queryModel.toDate = undefined;
+        } else if (event.filterKey) {
+          (this.queryModel as any)[event.filterKey] = undefined;
         }
+        this.advancedFilter?.removeFilter(event.filterKey!);
+        this.queryModel.pageNumber = 0;
+        this.getList();
         break;
 
       case 'clearFilters':
-        this.appliedFilters = [];
-        this.queryModel = new SuspiciousFilter(0, 10);
-        this.getList();
+        this.queryModel = new SuspiciousFilter(0, this.queryModel.pageSize || 10);
+        this.advancedFilter?.resetFilters();
         break;
     }
   }
@@ -223,36 +222,11 @@ export class SuspiciousWalletListComponent implements OnInit, OnDestroy {
     this.queryModel.toDate = f['toDate'] ?? undefined;
     this.queryModel.pageNumber = 0;
 
-    // Build applied filters for display
-    this.appliedFilters = [];
-    if (f['userIdentity']) {
-      this.appliedFilters.push({
-        key: 'userIdentity',
-        label: 'Wallet No.',
-        value: f['userIdentity'],
-      });
-    }
-    if (f['fromDate']) {
-      this.appliedFilters.push({
-        key: 'fromDate',
-        label: 'From Date',
-        value: f['fromDate'],
-      });
-    }
-    if (f['toDate']) {
-      this.appliedFilters.push({
-        key: 'toDate',
-        label: 'To Date',
-        value: f['toDate'],
-      });
-    }
-
     this.getList();
   }
 
   onAdvancedFilterReset(): void {
-    this.queryModel = new SuspiciousFilter(0, 10);
-    this.appliedFilters = [];
+    this.queryModel = new SuspiciousFilter(0, this.queryModel.pageSize);
     this.getList();
   }
 

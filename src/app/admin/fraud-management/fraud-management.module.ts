@@ -20,6 +20,7 @@ import { DialogModule } from 'primeng/dialog';
 import { RadioButton } from 'primeng/radiobutton';
 import { RadioButtonModule } from 'primeng/radiobutton';
 import { SuspiciouswalletdetailsComponent } from './suspiciouswalletdetails/suspiciouswalletdetails.component';
+import { DialogService } from 'primeng/dynamicdialog';
 
 @NgModule({
   declarations: [
@@ -44,5 +45,6 @@ import { SuspiciouswalletdetailsComponent } from './suspiciouswalletdetails/susp
     DialogModule,
     RadioButtonModule,
   ],
+  providers:[DialogService]
 })
 export class FraudManagementModule {}

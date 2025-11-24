@@ -4,17 +4,17 @@
   [data]="suspiciousWallets"
   [totalRecords]="totalSize"
   [loading]="loading"
-  [appliedFilters]="appliedFilters"
   (tableEvent)="handleTableEvent($event)"
 >
 </app-reusable-data-table>
 
-<!-- Advanced Filter Popover -->
 <app-advanced-filter
   #advancedFilter
   [title]="'Filter Suspicious Wallets'"
   [fields]="advancedFilterFields"
   [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
   (apply)="onAdvancedFilterApply($event)"
-  (reset)="onAdvancedFilterReset()"
-></app-advanced-filter>
+  (filterReset)="onAdvancedFilterReset()"
+>
+</app-advanced-filter>
