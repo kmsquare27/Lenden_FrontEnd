@@ -4,6 +4,7 @@ import { ConfirmationService } from 'primeng/api';
 import { Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { FraudService } from '../fraud.service';
 import { IFraudRuleFilter } from '../fraud.model';
 import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
@@ -120,6 +121,7 @@ export class FraudRuleListComponent implements OnInit, OnDestroy {
         filter: true,
         showFilterChips: true,
         create: true,
+        
       },
       actions: [
         {
@@ -154,29 +156,41 @@ export class FraudRuleListComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.loading = false;
-          if (res.data && res.data.data) {
+
+          // Align response handling with other reusable-table based lists
+          if (res?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL && res.data && res.data.data) {
             this.queryModel.pageNumber = res.data.currentPage;
             this.queryModel.pageSize = res.data.pageSize;
             this.totalSize = res.data.totalItems;
-            this.fraudRules = res.data.data.map((item: any) => ({
+
+            this.fraudRules = res.data.data.map((item: any, index: number) => ({
               ...item,
+              // Optional row index (for SL columns if needed later)
+              rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+              // Map boolean status to badge-friendly string
               isActive: item.isActive ? 'Active' : 'Inactive',
             }));
           } else if (Array.isArray(res)) {
-            this.fraudRules = res.map((item: any) => ({
+            this.fraudRules = res.map((item: any, index: number) => ({
               ...item,
+              rowIndex: index + 1,
               isActive: item.isActive ? 'Active' : 'Inactive',
             }));
             this.totalSize = res.length;
-          } else if (res.data && Array.isArray(res.data)) {
-            this.fraudRules = res.data.map((item: any) => ({
+          } else if (res?.data && Array.isArray(res.data)) {
+            this.fraudRules = res.data.map((item: any, index: number) => ({
               ...item,
+              rowIndex: index + 1,
               isActive: item.isActive ? 'Active' : 'Inactive',
             }));
             this.totalSize = res.data.length;
           } else {
             this.fraudRules = [];
             this.totalSize = 0;
+
+            if (res?.responseCode && res?.responseMessage) {
+              this.alertService.showAlertMessage(res.responseCode, res.responseMessage);
+            }
           }
         },
         error: (err: any) => {
@@ -184,8 +198,8 @@ export class FraudRuleListComponent implements OnInit, OnDestroy {
           this.fraudRules = [];
           this.totalSize = 0;
           this.alertService.showCommonAlertMessage(
-            err.error?.responseMessage || 'Error loading data',
-            err.error?.responseCode
+            err?.error?.responseMessage || 'Error loading data',
+            err?.error?.responseCode
           );
         },
       });
