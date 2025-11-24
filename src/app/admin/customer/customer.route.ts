@@ -64,7 +64,7 @@ export const CUSTOMER_RESET_PIN_ROUTES = [
 
 export const CUSTOMER_ROUTES = [
   {
-    path: 'list',
+    path: '',
     component: CustomerListComponent,
   },
   {
@@ -95,10 +95,10 @@ export const CUSTOMER_ROUTES = [
     path: 'feedback/list',
     component: CustomerFeedbackListComponent,
   },
-  {
-    path: 'activity-log/list',
-    component: CustomerActivityLogComponent,
-  },
+  // {
+  //   path: 'activity-log/list',
+  //   component: CustomerActivityLogComponent,
+  // },
   {
     path: 'details/:mobile',
     component: CustomerDetailsComponent,

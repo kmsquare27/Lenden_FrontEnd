@@ -7,6 +7,7 @@ import { UserFormComponent } from './user-form/user-form.component';
 import { UserManagementComponent } from './user-management.component';
 import { UserRoleFormComponent } from './user-role-form/user-role-form.component';
 import { UserProfileComponent } from '../account/user-profile/user-profile.component';
+import { CustomerActivityLogComponent } from '../customer/customer-activity-log/customer-activity-log.component';
 
 const routes: Routes = [
   {
@@ -39,6 +40,10 @@ const routes: Routes = [
     path: 'profile',
     component: UserProfileComponent,
     data: { breadcrumb: 'Profile' },
+  },
+  {
+    path: 'activity-log/list',
+    component: CustomerActivityLogComponent,
   },
   { path: '**', redirectTo: '' },
 ];

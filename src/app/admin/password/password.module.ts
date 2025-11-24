@@ -10,6 +10,7 @@ import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
 import { DialogModule } from 'primeng/dialog';
 import { PasswordPolicyListComponent } from './password-policy-list/password-policy-list.component';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -25,6 +26,7 @@ import { PasswordPolicyListComponent } from './password-policy-list/password-pol
     ReactiveFormsModule,
     UIComponentModule,
     DialogModule,
+    SharedModule,
   ],
 })
 export class PasswordModule {}

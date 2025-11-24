@@ -1,66 +1,136 @@
-<div class="col-12">
-  <div class="card" *ngIf="editForm">
-    <div class="card-title">
-      <h3>{{ isEditMode ? "Edit" : "Create" }} UN Sanctioned User</h3>
+<div class="w-full min-h-screen">
+  <div class="border border-[#E4EAF1] rounded-md bg-white shadow-sm" *ngIf="editForm">
+    <div class="bg-[#F9FAFB] p-6 border-b border-[#E4EAF1]">
+      <h3 class="m-0 text-gray-700 text-xl font-semibold">
+        {{ isEditMode ? "Edit" : "Create" }} UN Sanctioned User
+      </h3>
     </div>
-    <div class="col-12">
-      <form [formGroup]="editForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="nid">NID Number</label>
-            <input pInputText id="nid" type="text" placeholder="Enter NID Number" formControlName="nid" />
+    
+    <div class="w-full p-6">
+      <form [formGroup]="editForm" class="w-full">
+        <div class="flex flex-col items-center max-w-2xl mx-auto space-y-4">
+          
+          <!-- NID Number -->
+          <div class="w-full">
+            <label htmlFor="nid" class="block text-gray-700 font-medium mb-2">
+              NID Number
+            </label>
+            <input 
+              pInputText 
+              id="nid" 
+              type="text" 
+              placeholder="Enter NID Number" 
+              formControlName="nid"
+              class="w-full"
+            />
             <small
               *ngIf="editForm.hasError('atLeastOneRequired') && (editForm.get('nid')?.touched || editForm.get('phoneNumber')?.touched)"
-              class="p-error">
+              class="text-red-600 text-sm block mt-1">
               Either NID Number or Mobile Number is required
             </small>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="phoneNumber">Mobile Number</label>
-            <input pInputText id="phoneNumber" type="text" placeholder="Enter Phone Number"
-              formControlName="phoneNumber" />
+          <!-- Mobile Number -->
+          <div class="w-full">
+            <label htmlFor="phoneNumber" class="block text-gray-700 font-medium mb-2">
+              Mobile Number
+            </label>
+            <input 
+              pInputText 
+              id="phoneNumber" 
+              type="text" 
+              placeholder="Enter Phone Number"
+              formControlName="phoneNumber"
+              class="w-full"
+            />
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100 d-flex">
-            <div class="w-50 me-2">
-              <label for="unscrStartDate">UNSCR Start Date</label>
-              <p-calendar formControlName="unscrStartDate" [showButtonBar]="true" [hideOnDateTimeSelect]="true"
-                [touchUI]="false" [showIcon]="true" class="custom-calendar"></p-calendar>
+          <!-- Date Range -->
+          <div class="w-full flex gap-4">
+            <div class="flex-1">
+              <label for="unscrStartDate" class="block text-gray-700 font-medium mb-2">
+                UNSCR Start Date
+              </label>
+              <p-calendar 
+                formControlName="unscrStartDate" 
+                [showButtonBar]="true" 
+                [hideOnDateTimeSelect]="true"
+                [touchUI]="false" 
+                [showIcon]="true"
+                styleClass="w-full"
+                inputStyleClass="w-full"
+              ></p-calendar>
             </div>
 
-            <div class="w-50">
-              <label for="unscrEndDate">UNSCR End Date</label>
-              <p-calendar formControlName="unscrEndDate" [showButtonBar]="true" [hideOnDateTimeSelect]="true"
-                [touchUI]="false" [showIcon]="true" class="custom-calendar"></p-calendar>
+            <div class="flex-1">
+              <label for="unscrEndDate" class="block text-gray-700 font-medium mb-2">
+                UNSCR End Date
+              </label>
+              <p-calendar 
+                formControlName="unscrEndDate" 
+                [showButtonBar]="true" 
+                [hideOnDateTimeSelect]="true"
+                [touchUI]="false" 
+                [showIcon]="true"
+                styleClass="w-full"
+                inputStyleClass="w-full"
+              ></p-calendar>
             </div>
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label>Status <span class="text-danger">*</span></label>
-            <div class="d-flex align-items-center">
-              <p-radioButton name="status" [value]="true" formControlName="status"
-                inputId="activeStatus"></p-radioButton>
-              <label for="activeStatus" class="ms-2">Apply Sanction</label>
+          <!-- Status Radio Buttons -->
+          <div class="w-full">
+            <label class="block text-gray-700 font-medium mb-2">
+              Status <span class="text-red-500">*</span>
+            </label>
+            <div class="flex items-center gap-6">
+              <div class="flex items-center">
+                <p-radioButton 
+                  name="status" 
+                  [value]="true" 
+                  formControlName="status"
+                  inputId="activeStatus"
+                ></p-radioButton>
+                <label for="activeStatus" class="ml-2">Apply Sanction</label>
+              </div>
 
-              <p-radioButton name="status" [value]="false" formControlName="status" inputId="inactiveStatus"
-                class="ms-3"></p-radioButton>
-              <label for="inactiveStatus" class="ms-2">Revoke Sanction</label>
+              <div class="flex items-center">
+                <p-radioButton 
+                  name="status" 
+                  [value]="false" 
+                  formControlName="status" 
+                  inputId="inactiveStatus"
+                ></p-radioButton>
+                <label for="inactiveStatus" class="ml-2">Revoke Sanction</label>
+              </div>
             </div>
-            <small *ngIf="editForm.get('status')?.invalid && editForm.get('status')?.touched" class="p-error">
+            <small 
+              *ngIf="editForm.get('status')?.invalid && editForm.get('status')?.touched" 
+              class="text-red-600 text-sm block mt-1">
               Status is required
             </small>
           </div>
 
-          <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-            <button class="btn btn-outline-secondary m-1" (click)="previousState()">
-              Cancel
-            </button>
-            <button [disabled]="!isFormValidForSubmission() || isSaving" class="btn btn-primary m-1" type="button"
-              (click)="saveFormData()">
-              Submit
-            </button>
+          <!-- Form Buttons -->
+          <div class="flex justify-center gap-2 pt-4 w-full">
+            <p-button
+              label="Cancel"
+              icon="pi pi-times"
+              (onClick)="previousState()"
+              [text]="true"
+              severity="secondary"
+              size="small"
+            ></p-button>
+            <p-button
+              label="Submit"
+              icon="pi pi-check"
+              (onClick)="saveFormData()"
+              [disabled]="!isFormValidForSubmission() || isSaving"
+              severity="primary"
+              size="small"
+            ></p-button>
           </div>
+
         </div>
       </form>
     </div>

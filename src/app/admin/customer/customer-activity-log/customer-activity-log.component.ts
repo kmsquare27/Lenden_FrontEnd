@@ -1,77 +1,62 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { TableLazyLoadEvent } from 'primeng/table';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { Subject, takeUntil } from 'rxjs';
+import { format } from 'date-fns';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 import { ICustomerActivityLogFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
+import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
 import {
-  ActivityStatusEnum,
-  ActivityTypeEnum,
-} from 'src/app/shared/Entity/customer-activity.enum';
-import { ActionTypeEnum } from 'src/app/shared/Entity/action-type.enum';
-import { format } from 'date-fns';
-import { LazyLoadEvent } from 'primeng/api';
+  AdvancedFilterField,
+  AdvancedFilterApplyEvent,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 
 @Component({
   selector: 'app-customer-activity-log',
   templateUrl: './customer-activity-log.component.html',
   styleUrls: ['./customer-activity-log.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class CustomerActivityLogComponent {
-  queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(
-    0,
-    10
-  );
+export class CustomerActivityLogComponent implements OnInit, OnDestroy {
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+
+  tableConfig!: DataTableConfig;
+  queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(0, 10);
+
   activityLogs: any[] = [];
-  isLoading = false;
-
-  predicate = 'id';
-  ascending = true;
-
-  itemsPerPage = ITEMS_PER_PAGE;
-  totalItems = 0;
-  page = 1;
-
   totalSize = 0;
-  activityStatusList = [
-    { name: 'Initiate', value: '1' },
-    { name: 'Success', value: '2' },
-    { name: 'Pending', value: '3' },
-    { name: 'Failed', value: '4' },
-  ];
-  activityTypeList = [
-    { value: 'AD101', name: 'Add money from card' },
-    { value: 'AD102', name: 'Add money from bank' },
-    { value: 'LG101', name: 'Login' },
-    { value: 'LG102', name: 'Logout' },
-    { value: 'CP103', name: 'Change Pin' },
-    { value: 'PP104', name: 'Profile Photo Change' },
-    { value: 'DN105', name: 'Display Name Change' },
-    { value: 'BM106', name: 'Biometric Status Change' },
-    { value: 'MP202', name: 'Merchant bill Payment' },
-    { value: 'DESCO203', name: 'DESCO Bill Payment' },
-    { value: 'MXP202', name: 'Merchant External Payment' },
-    { value: 'DPDC203', name: 'DPDC Bill Payment' },
-    { value: 'AKASH203', name: 'Akash Bill Payment' },
-    { value: 'WASA203', name: 'WASA Bill Payment' },
-    { value: 'MBR204', name: 'Mobile Recharge Prepaid' },
-    { value: 'MBR205', name: 'Mobile Recharge Postpaid' },
-    { value: 'NSU205', name: 'North South University' },
-    { value: '500', name: 'Wallet To Wallet Transfer' },
-    { value: '501', name: 'Request Money' },
-    { value: 'SM101', name: 'Send Money From Pocket Wallet To Bank' },
-    { value: 'MSM101', name: 'Merchant Send Money From Pocket Wallet To Bank' },
-  ];
-  maxFromDate: any = new Date();
-  minFromDate: any;
+  loading = false;
+  exportLoading = false;
+  exportDialogVisible = false;
+  exportDateRange: Date[] | null = null;
+  exportFilters: {
+    userIdentity?: string;
+    activityTypeCode?: string;
+    activityStatusCode?: string;
+  } = {};
+
+  activityStatusList: any[] = [];
+  activityTypeList: any[] = [];
+
+  appliedFilters: { key: string; label: string; value: any }[] = [];
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
+
   maxToDate: any = new Date();
-  minToDate: any;
-  //requestVisible: boolean = false;
-  //responseVisible: boolean = false;
+
+  // Dynamic labels
+  userIdentityLabel: string = 'Wallet No.';
+  activityTypeLabel: string = 'Activity Type';
+  activityStatusLabel: string = 'Activity Status';
+  fromDateLabel: string = 'From Date';
+  toDateLabel: string = 'To Date';
+
+  filterRangeInDays: number = 7;
+
+  // Detail view properties
   visible: boolean = false;
   request: any;
   response: any;
@@ -87,17 +72,7 @@ export class CustomerActivityLogComponent {
   stringResponse: boolean = false;
   stringMetadata: boolean = false;
 
-  // Dynamic labels (default fallbacks)
-  userIdentityLabel: string = 'Wallet No.';
-  activityTypeLabel: string = 'Activity Type';
-  activityStatusLabel: string = 'Activity Status';
-  fromDateLabel: string = 'From Date';
-  toDateLabel: string = 'To Date';
-
-  // Download request
-  filterRangeInDays: number = 7;
-  showDownloadConfirmModal: boolean = false;
-  downloadDateRangeText: string = '';
+  $unsubscribe = new Subject<void>();
 
   constructor(
     public router: Router,
@@ -108,57 +83,140 @@ export class CustomerActivityLogComponent {
   ) {}
 
   ngOnInit() {
-    // Load report definition to populate filter dropdowns dynamically
-    this.customerService.getDynamicReportAll('R-USER-ACTIVITY-LOG').subscribe({
-      next: (res) => {
-        const defs = Array.isArray(res?.data) ? res.data : [];
-        const def = defs.find(
-          (d: any) => d.reportCode === 'R-USER-ACTIVITY-LOG'
-        );
-        if (def?.dynamicParameterDtoList) {
-          this.applyDynamicParameters(def.dynamicParameterDtoList);
-        }
-        if (def?.filterRangeInDays) {
-          this.filterRangeInDays = def.filterRangeInDays;
-        }
+    this.initializeTableConfig();
+    this.loadReportDefinition();
+    this.getList();
+  }
+
+  ngOnDestroy(): void {
+    this.$unsubscribe.next();
+    this.$unsubscribe.complete();
+  }
+
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'customer-activity-log-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+          sortable: false,
+        },
+        {
+          field: 'userIdentity',
+          header: 'Wallet No.',
+          minWidth: '150px',
+          filterable: false,
+          copyable: true,
+          truncate: true,
+          truncateLength: 20,
+        },
+        {
+          field: 'activityTypeName',
+          header: 'Activity Name',
+          minWidth: '200px',
+          filterable: false,
+        },
+        {
+          field: 'activityStatus',
+          header: 'Activity Status',
+          minWidth: '150px',
+          filterable: false,
+          dataType: 'status',
+          statusConfig: {
+            map: {
+              Initiate: { label: 'Initiate', severity: 'info', icon: 'pi pi-circle' },
+              Success: { label: 'Success', severity: 'success', icon: 'pi pi-check-circle' },
+              Pending: { label: 'Pending', severity: 'warn', icon: 'pi pi-clock' },
+              Failed: { label: 'Failed', severity: 'danger', icon: 'pi pi-times-circle' },
+            },
+            defaultSeverity: 'secondary',
+          },
+        },
+        {
+          field: 'activityDate',
+          header: 'Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+          timezone: 'Asia/Dhaka',
+        },
+      ],
+      features: {
+        export: true,
+        filter: true,
+        showFilterChips: true,
+        rowHover: true,
+        clickableRows: true,
+        stripedRows: true,
       },
-      error: (err) => {
-        this.alertService.showErrorMessage(err);
+      actions: [
+        {
+          id: 'view',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No activity logs found.',
+      card: {
+        enabled: true,
+        title: "User's Activity Log",
       },
-    });
+      labels: {
+        export: 'Export',
+      },
+    };
+  }
+
+  private loadReportDefinition() {
+    this.customerService
+      .getDynamicReportAll('R-USER-ACTIVITY-LOG')
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res) => {
+          const defs = Array.isArray(res?.data) ? res.data : [];
+          const def = defs.find((d: any) => d.reportCode === 'R-USER-ACTIVITY-LOG');
+          if (def?.dynamicParameterDtoList) {
+            this.applyDynamicParameters(def.dynamicParameterDtoList);
+          }
+          if (def?.filterRangeInDays) {
+            this.filterRangeInDays = def.filterRangeInDays;
+          }
+        },
+        error: (err) => {
+          this.alertService.showErrorMessage(err);
+        },
+      });
   }
 
   private applyDynamicParameters(params: any[]) {
-    const findParam = (key: string) =>
-      params.find((p) => p.parameterKey === key);
+    const findParam = (key: string) => params.find((p) => p.parameterKey === key);
 
     const statusParam = findParam('status');
-    if (
-      statusParam?.hasDropdown &&
-      Array.isArray(statusParam.dropdownOptionDtoList)
-    ) {
-      this.activityStatusList = statusParam.dropdownOptionDtoList.map(
-        (opt: any) => ({
-          name: opt.displayText,
-          value: opt.value,
-        })
-      );
+    if (statusParam?.hasDropdown && Array.isArray(statusParam.dropdownOptionDtoList)) {
+      this.activityStatusList = statusParam.dropdownOptionDtoList.map((opt: any) => ({
+        name: opt.displayText,
+        value: opt.value,
+      }));
     }
     if (statusParam?.parameterDisplayName) {
       this.activityStatusLabel = statusParam.parameterDisplayName;
     }
 
     const typeParam = findParam('activityType');
-    if (
-      typeParam?.hasDropdown &&
-      Array.isArray(typeParam.dropdownOptionDtoList)
-    ) {
-      this.activityTypeList = typeParam.dropdownOptionDtoList.map(
-        (opt: any) => ({
-          name: opt.displayText,
-          value: opt.value,
-        })
-      );
+    if (typeParam?.hasDropdown && Array.isArray(typeParam.dropdownOptionDtoList)) {
+      this.activityTypeList = typeParam.dropdownOptionDtoList.map((opt: any) => ({
+        name: opt.displayText,
+        value: opt.value,
+      }));
     }
     if (typeParam?.parameterDisplayName) {
       this.activityTypeLabel = typeParam.parameterDisplayName;
@@ -178,71 +236,217 @@ export class CustomerActivityLogComponent {
     if (toParam?.parameterDisplayName) {
       this.toDateLabel = toParam.parameterDisplayName;
     }
-    // fromDate/toDate are already bound to custom calendars
-  }
-
-  setMinMaxDate() {
-    this.maxFromDate = new Date(this.queryModel.toDate);
-    this.minToDate = new Date(this.queryModel.fromDate);
-    this.minFromDate = new Date(this.queryModel.fromDate);
   }
 
   protected getList() {
-    this.customerService.activityLog(this.queryModel).subscribe({
-      next: (res: any) => {
-        this.queryModel.pageNumber = res.body.data.currentPage;
-        this.queryModel.pageSize = res.body.data.pageSize;
-        this.totalSize = res.body.data.totalItems;
-        this.activityLogs = [...res.body.data.data];
-      },
-      error: (err: any) => {
-      },
-    });
+    this.loading = true;
+    this.customerService
+      .activityLog(this.queryModel)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res: any) => {
+          this.loading = false;
+          if (res.body?.data) {
+            this.queryModel.pageNumber = res.body.data.currentPage;
+            this.queryModel.pageSize = res.body.data.pageSize;
+            this.totalSize = res.body.data.totalItems;
+            this.activityLogs = res.body.data.data.map((item: any, index: number) => ({
+              ...item,
+              rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+            }));
+          }
+        },
+        error: () => {
+          this.loading = false;
+        },
+      });
   }
 
-  protected loadData(event: TableLazyLoadEvent): void {
-    // Handle null values from TableLazyLoadEvent
-    const rows = event.rows ?? 10;
-    const first = event.first ?? 0;
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event as DataTableLazyLoadEvent;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.getList();
+        break;
+      }
 
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'export':
+        this.openExportDialog();
+        break;
+
+      case 'action':
+        if (event.action === 'view') {
+          this.showRequest(event.data);
+        }
+        break;
+
+      case 'rowClick':
+        this.showRequest(event.data);
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          if (event.filterKey === 'userIdentity') this.queryModel.userIdentity = null;
+          if (event.filterKey === 'activityTypeCode') this.queryModel.activityTypeCode = null;
+          if (event.filterKey === 'activityStatusCode') this.queryModel.activityStatusCode = null;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = null;
+            this.queryModel.toDate = null;
+          }
+          this.advancedFilter.removeFilter(event.filterKey);
+          this.queryModel.pageNumber = 0;
+          this.getList();
+        }
+        break;
+
+      case 'clearFilters':
+        this.queryModel = new ICustomerActivityLogFilter(0, 10);
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        break;
+    }
+  }
+
+  toggleAdvancedFilter(event: any) {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        {
+          key: 'userIdentity',
+          label: this.userIdentityLabel,
+          type: 'text',
+          placeholder: `Enter ${this.userIdentityLabel}`,
+        },
+        {
+          key: 'activityTypeCode',
+          label: this.activityTypeLabel,
+          type: 'select',
+          options: this.activityTypeList,
+          optionLabel: 'name',
+          optionValue: 'value',
+        },
+        {
+          key: 'activityStatusCode',
+          label: this.activityStatusLabel,
+          type: 'select',
+          options: this.activityStatusList,
+          optionLabel: 'name',
+          optionValue: 'value',
+        },
+        {
+          key: 'fromDate',
+          label: 'Date Range',
+          type: 'dateRange',
+          maxDate: new Date(),
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+        },
+      ];
+      this.initialFilterValues = {
+        userIdentity: this.queryModel.userIdentity || null,
+        activityTypeCode: this.queryModel.activityTypeCode || null,
+        activityStatusCode: this.queryModel.activityStatusCode || null,
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate) : null,
+      };
+    }
+    this.advancedFilter?.toggle(event);
+  }
+
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent) {
+    const f = event.filters;
+    const current = this.queryModel;
+    this.queryModel = new ICustomerActivityLogFilter(current.pageNumber, current.pageSize);
+    this.queryModel.userIdentity = f['userIdentity'] ?? null;
+    this.queryModel.activityTypeCode = f['activityTypeCode'] ?? null;
+    this.queryModel.activityStatusCode = f['activityStatusCode'] ?? null;
+    this.queryModel.fromDate = f['fromDate'] ?? null;
+    this.queryModel.toDate = f['toDate'] ?? null;
+    this.queryModel.pageNumber = 0;
     this.getList();
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      // Format dates without timezone conversion
-      const fromDate = new Date(this.queryModel.fromDate);
-      const toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = format(fromDate, 'yyyy-MM-dd');
-      this.queryModel.toDate = format(toDate, 'yyyy-MM-dd');
-    }
-
-    if (
-      this.queryModel.userIdentity ||
-      this.queryModel.activityTypeName ||
-      this.queryModel.activityTypeCode ||
-      this.queryModel.activityStatusCode ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.getList();
-      op.hide();
-    }
-  }
-
-  protected onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
+  onAdvancedFilterReset() {
     this.queryModel = new ICustomerActivityLogFilter(0, 10);
+    this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
     this.getList();
-    op.hide();
   }
 
+  // Export dialog methods
+  openExportDialog() {
+    this.exportDialogVisible = true;
+  }
+
+  resetExportFilters() {
+    this.exportDateRange = null;
+    this.exportFilters = {};
+  }
+
+  confirmExport() {
+    if (!this.exportDateRange || this.exportDateRange.length !== 2) {
+      this.alertService.showCommonAlertMessage('Date range is required', 'VALIDATION');
+      return;
+    }
+
+    const [start, end] = this.exportDateRange;
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+    if (diffDays > this.filterRangeInDays) {
+      this.alertService.showErrorMessage(`Download request date range cannot exceed ${this.filterRangeInDays} days.`);
+      return;
+    }
+
+    const payload: any = {
+      reportCode: 'R-USER-ACTIVITY-LOG',
+      fromDate: format(start, 'yyyy-MM-dd'),
+      toDate: format(end, 'yyyy-MM-dd'),
+    };
+
+    if (this.exportFilters.userIdentity) {
+      payload.userIdentity = this.exportFilters.userIdentity;
+    }
+    if (this.exportFilters.activityTypeCode) {
+      payload.activityType = this.exportFilters.activityTypeCode;
+    }
+    if (this.exportFilters.activityStatusCode) {
+      payload.status = this.exportFilters.activityStatusCode;
+    }
+
+    this.exportLoading = true;
+    this.customerService
+      .generateDynamicReport(payload)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res) => {
+          this.exportLoading = false;
+          if (res?.responseCode === 'S100000' || res?.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showSuccessMessage(res.responseMessage || 'Report generation requested successfully');
+          } else {
+            this.alertService.showCommonAlertMessage(
+              res?.responseMessage || 'Failed to request report generation',
+              res?.responseCode
+            );
+          }
+          this.exportDialogVisible = false;
+          this.resetExportFilters();
+        },
+        error: () => {
+          this.exportLoading = false;
+        },
+      });
+  }
+
+  // Detail view methods
   showRequest(activityLog: any) {
     this.stringRequest = false;
     this.stringResponse = false;
@@ -251,27 +455,25 @@ export class CustomerActivityLogComponent {
     if (!activityLog.request.trim().startsWith('{')) {
       this.stringRequest = true;
       this.request = activityLog.request;
+    } else {
+      this.request = JSON.parse(activityLog.request);
+      this.requestTableData = Object.keys(this.request).map((key) => ({
+        key,
+        value: this.request[key],
+      }));
     }
+
     if (!activityLog.response.trim().startsWith('{')) {
       this.stringResponse = true;
       this.response = activityLog.response;
+    } else {
+      this.response = JSON.parse(activityLog.response);
+      this.responseTableData = Object.keys(this.response).map((key) => ({
+        key,
+        value: this.response[key],
+      }));
     }
 
-    this.visible = true;
-    this.error = activityLog.error;
-    this.request = JSON.parse(activityLog.request);
-    this.requestTableData = Object.keys(this.request).map((key) => ({
-      key,
-      value: this.request[key],
-    }));
-
-    this.response = JSON.parse(activityLog.response);
-    this.responseTableData = Object.keys(this.response).map((key) => ({
-      key,
-      value: this.response[key],
-    }));
-
-    // Handle metadata if it exists
     if (activityLog.metaData) {
       if (!activityLog.metaData.trim().startsWith('{')) {
         this.stringMetadata = true;
@@ -287,13 +489,10 @@ export class CustomerActivityLogComponent {
       this.metadata = null;
       this.metadataTableData = null;
     }
-  }
 
-  // showResponse(activityLog: any) {
-  //   this.responseVisible = true;
-  //   this.response = JSON.parse(activityLog.response);
-  //   this.responseTableData = Object.keys(this.response).map(key => ({ key, value: this.response[key] }));
-  // }
+    this.error = activityLog.error;
+    this.visible = true;
+  }
 
   toggleViewReq() {
     this.isRawDataReq = !this.isRawDataReq;
@@ -322,96 +521,4 @@ export class CustomerActivityLogComponent {
       this.metadataTableData = null;
     }
   }
-
-  // Download request methods
-  onDownloadRequest() {
-    // Validate date range
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      const from = new Date(this.queryModel.fromDate);
-      const to = new Date(this.queryModel.toDate);
-      const diffTime = Math.abs(to.getTime() - from.getTime());
-      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-      if (diffDays > this.filterRangeInDays) {
-        this.alertService.showErrorMessage(
-          `Download request date range cannot exceed ${this.filterRangeInDays} days. Please adjust the date range for download.`
-        );
-        return;
-      }
-
-      this.downloadDateRangeText = `${from.toLocaleDateString()} to ${to.toLocaleDateString()}`;
-    } else if (this.queryModel.fromDate || this.queryModel.toDate) {
-      this.alertService.showErrorMessage(
-        'Please select both From Date and To Date for download request.'
-      );
-      return;
-    } else {
-      // Default to today
-      const today = new Date();
-      this.downloadDateRangeText = today.toLocaleDateString();
-    }
-
-    this.showDownloadConfirmModal = true;
-  }
-
-  confirmDownload() {
-    const payload: any = {
-      reportCode: 'R-USER-ACTIVITY-LOG',
-    };
-
-    // Add parameters if set
-    if (this.queryModel.userIdentity) {
-      payload.userIdentity = this.queryModel.userIdentity;
-    }
-    if (this.queryModel.activityTypeCode) {
-      payload.activityType = this.queryModel.activityTypeCode;
-    }
-    if (this.queryModel.activityStatusCode) {
-      payload.status = this.queryModel.activityStatusCode;
-    }
-
-    // Handle date range - if no dates selected, default to today
-    if (this.queryModel.fromDate && this.queryModel.toDate) {
-      const from = new Date(this.queryModel.fromDate);
-      const to = new Date(this.queryModel.toDate);
-      payload.fromDate = format(from, 'yyyy-MM-dd');
-      payload.toDate = format(to, 'yyyy-MM-dd');
-    } else {
-      // Default to today if no date is selected
-      const today = new Date();
-      payload.fromDate = format(today, 'yyyy-MM-dd');
-      payload.toDate = format(today, 'yyyy-MM-dd');
-    }
-
-    this.customerService.generateDynamicReport(payload).subscribe({
-      next: (res) => {
-        this.showDownloadConfirmModal = false;
-        if (res?.responseCode === 'S100000') {
-          this.alertService.showSuccessMessage(
-            res.responseMessage || 'Report generation requested successfully'
-          );
-        } else {
-          this.alertService.showErrorMessage(
-            res?.responseMessage || 'Failed to request report generation'
-          );
-        }
-      },
-      error: (err) => {
-        this.showDownloadConfirmModal = false;
-        this.alertService.showErrorMessage('Error requesting report generation');
-      },
-    });
-  }
-
-  cancelDownload() {
-    this.showDownloadConfirmModal = false;
-  }
-
-  // toggleRes() {
-  //   if(!this.responseVisible) {
-  //     this.isRawDataRes = false;
-  //     this.responseTableData = null;
-  //     this.response = null;
-  //   }
-  // }
 }
