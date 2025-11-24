@@ -1,140 +1,20 @@
-<div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>Wallet List</h3>
-    </div>
-    <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
-        <i class="pi pi-filter"></i> Filter
-      </button>
-      <button
-        class="btn btn-primary"
-        [routerLink]="['/admin/multi-wallet/wallets/create']"
-      >
-        <i class="uil-plus"></i>
-        Create
-      </button>
-    </div>
-  </section>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="multiWalletList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  [appliedFilters]="appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
 
-  <div class="col-12 md:col-12">
-    <p-table
-      [value]="multiWalletList"
-      [lazy]="true"
-      (onLazyLoad)="loadData($event)"
-      [paginator]="true"
-      [rows]="10"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="totalSize"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    >
-      <ng-template pTemplate="header">
-        <tr>
-          <th>SL</th>
-          <th>Wallet Name</th>
-          <th>User Type</th>
-          <th>Description</th>
-          <th>Status</th>
-          <th>Action</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-i="rowIndex" let-walletInfo>
-        <tr>
-          <td>{{ i + 1 }}</td>
-          <td>{{ walletInfo.value }}</td>
-          <td>{{ walletInfo.userTypeName }}</td>
-          <td>{{ walletInfo.description || "" }}</td>
-          <td>
-            <span
-              [ngClass]="{
-                'bg-green-100 text-green-800': walletInfo.isActive === true,
-                'bg-red-100 text-red-800': walletInfo.isActive === false
-              }"
-              class="px-3 py-1 text-xs font-medium rounded-full inline-block"
-            >
-              {{ walletInfo.isActive ? "ACTIVE" : "INACTIVE" }}
-            </span>
-          </td>
-          <td>
-            <p-button
-              icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-              pTooltip="Edit"
-              tooltipPosition="top"
-              [routerLink]="[
-                '/admin/multi-wallet/wallets/details',
-                walletInfo?.key
-              ]"
-            ></p-button>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
-  </div>
-</div>
-
-<p-overlayPanel #op [showCloseIcon]="false">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <section class="col-12 transaction-filter">
-        <div>
-          <div class="p-fluid p-formgrid grid">
-            <div class="field col-12 md:col-12 p-2">
-              <label htmlFor="search">Wallet Name</label>
-              <input
-                pInputText
-                id="walletName"
-                placeholder="Wallet Name"
-                type="text"
-                [(ngModel)]="queryModel.walletName"
-              />
-            </div>
-            <div class="field col-12 md:col-12 p-2">
-              <label htmlFor="userType">User Type</label>
-              <p-dropdown
-                id="userType"
-                [options]="userTypeOptions"
-                [(ngModel)]="queryModel.userType"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Select User Type"
-                appendTo="body"
-              >
-              </p-dropdown>
-            </div>
-            <div class="field col-12 md:col-12 p-2">
-              <label htmlFor="status">Status</label>
-              <p-dropdown
-                [options]="statusOptions"
-                [(ngModel)]="queryModel.status"
-                optionLabel="label"
-                optionValue="value"
-                placeholder="Select Status"
-                appendTo="body"
-              >
-              </p-dropdown>
-            </div>
-          </div>
-        </div>
-
-        <div class="btn-box col-12 md:col-12 p-2 text-right">
-          <button
-            class="btn btn-md btn-secondary mx-1"
-            type="button"
-            (click)="onReset(op, $event)"
-          >
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
-        </div>
-      </section>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+<!-- Advanced Filter Popover -->
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Wallets'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  (apply)="onAdvancedFilterApply($event)"
+  (reset)="onAdvancedFilterReset()"
+></app-advanced-filter>

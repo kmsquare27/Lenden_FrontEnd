@@ -1,129 +1,20 @@
-<div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>Feature Config List</h3>
-    </div>
-    <div
-      class="user-list-header__action col-10 col-md-6 d-flex flex-column flex-md-row align-items-center justify-content-end gap-2 my-2"
-    >
-      <button
-        class="btn btn-outline-primary"
-        type="button"
-        (click)="op.toggle($event)"
-      >
-        <i class="pi pi-filter"></i> Filter
-      </button>
-      <button
-        class="btn btn-primary"
-        [routerLink]="['/admin/multi-wallet/feature-config/create']"
-      >
-        <i class="uil-plus"></i> Create
-      </button>
-    </div>
-  </section>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="multiWalletFeatureConfigList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  [appliedFilters]="appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+>
+</app-reusable-data-table>
 
-  <div class="col-12 md:col-12">
-    <p-table
-      [value]="multiWalletFeatureConfigList"
-      [lazy]="true"
-      (onLazyLoad)="loadData($event)"
-      [paginator]="true"
-      [rows]="10"
-      [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-      [totalRecords]="10"
-      [showCurrentPageReport]="true"
-      currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    >
-      <ng-template pTemplate="header">
-        <tr>
-          <th>SL</th>
-          <th>Feature Name</th>
-          <th>Feature Code</th>
-          <th>Wallet Name</th>
-          <th>Configure</th>
-        </tr>
-      </ng-template>
-      <ng-template pTemplate="body" let-i="rowIndex" let-featureInfo>
-        <tr>
-          <td>{{ i + 1 }}</td>
-          <td>{{ featureInfo.featureName }}</td>
-          <td>{{ featureInfo.featureCode }}</td>
-          <td>{{ featureInfo.walletName }}</td>
-          <td>
-            <p-button
-              icon="fa-regular fa-pen-to-square"
-              styleClass="p-button-rounded p-button-text p-button-secondary p-button-raised"
-              pTooltip="Edit"
-              tooltipPosition="top"
-              [routerLink]="[
-                '/admin/multi-wallet/feature-config/details',
-                featureInfo?.id
-              ]"
-            ></p-button>
-          </td>
-        </tr>
-      </ng-template>
-    </p-table>
-  </div>
-</div>
-
-<p-overlayPanel #op [showCloseIcon]="false">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <section class="col-12 transaction-filter">
-        <div class="p-fluid p-formgrid grid d-flex flex-wrap">
-          <div class="field col-6 md:col-12 p-2">
-            <label htmlFor="zip">From Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="from"
-            ></app-custom-calendar>
-          </div>
-
-          <div class="field col-6 md:col-12 p-2">
-            <label htmlFor="zip">To Date</label>
-            <app-custom-calendar
-              [queryModel]="this.queryModel"
-              calendarType="to"
-            ></app-custom-calendar>
-          </div>
-        </div>
-
-        <div>
-          <div class="p-fluid p-formgrid grid d-flex flex-wrap">
-            <div class="field col-6 md:col-12 p-2">
-              <label htmlFor="search">Feature Name</label>
-              <input
-                pInputText
-                id="featureName"
-                placeholder="Feature Name"
-                type="text"
-                [(ngModel)]="queryModel.featureName"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div class="btn-box col-12 md:col-12 p-2 text-right">
-          <button
-            class="btn btn-md btn-secondary mx-1"
-            type="button"
-            (click)="onReset(op, $event)"
-          >
-            Reset
-          </button>
-          <button
-            class="btn btn-primary m-1"
-            [disabled]="
-              (!queryModel.toDate && queryModel.fromDate) ||
-              (!queryModel.fromDate && queryModel.toDate)
-            "
-            (click)="onFilter(op, $event)"
-          >
-            Apply
-          </button>
-        </div>
-      </section>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+<!-- Advanced Filter Popover -->
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Feature Config'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  (apply)="onAdvancedFilterApply($event)"
+  (reset)="onAdvancedFilterReset()"
+></app-advanced-filter>

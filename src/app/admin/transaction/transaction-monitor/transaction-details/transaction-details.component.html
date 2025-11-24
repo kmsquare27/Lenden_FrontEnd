@@ -1,130 +1,173 @@
-<div class="card min-h-screen">
-  <div class="flex justify-start items-center gap-6 mb-4 w-2/3 ml-2">
-    <button
-      (click)="goBack()"
-      class="flex items-center px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200"
-    >
-      <i class="pi pi-arrow-left mr-2"></i>
-      Back
-    </button>
-    <h1 class="text-2xl font-bold text-black">Transaction History Details</h1>
-  </div>
-
-  <div
-    class="w-2/3 bg-white border rounded-lg overflow-hidden mt-6 transaction-details mx-auto"
-    *ngIf="transactionDetails"
-  >
-    <div class="bg-[#dadcdf] p-4">
-      <h2 class="text-2xl font-semibold text-gray-800">Transaction Details</h2>
+<p-card *ngIf="transactionDetails">
+  <ng-template pTemplate="header">
+    <div class="flex items-center justify-between p-6 pb-0">
+      <h3 class="font-semibold">Transaction Details</h3>
     </div>
+  </ng-template>
 
-    <div class="p-6">
-      <div class="w-2/3">
-        <p class="text-lg text-[#28364E]">Transaction Reference</p>
-        <div class="px-4 py-2 rounded bg-[#E4EAF1]">
-          {{ transactionDetails.transactionRefNo }}
+  <div>
+    <!-- Transaction Amount Card -->
+    <div class="bg-blue-50 rounded-lg p-6 mb-6">
+      <p class="text-gray-600 mb-2">Transaction Amount</p>
+      <p class="text-2xl font-bold text-blue-600 mb-6">
+        ৳ {{ formatNumberWithCommas(transactionDetails.transactionAmount) }}
+      </p>
+
+      <div class="grid grid-cols-4 gap-6 bg-surface-0 p-4 rounded-lg">
+        <div>
+          <p class="text-gray-600 mb-1">Charge:</p>
+          <p class="text-lg font-semibold">৳ {{ formatNumberWithCommas(transactionDetails.charge) }}</p>
+        </div>
+        <div>
+          <p class="text-gray-600 mb-1">Fee:</p>
+          <p class="text-lg font-semibold">৳ {{ formatNumberWithCommas(transactionDetails.fee) }}</p>
+        </div>
+        <div>
+          <p class="text-gray-600 mb-1">VAT:</p>
+          <p class="text-lg font-semibold">৳ {{ formatNumberWithCommas(transactionDetails.vat) }}</p>
+        </div>
+        <div>
+          <p class="text-gray-600 mb-1">Grand Total:</p>
+          <p class="text-lg font-semibold">৳ {{ formatNumberWithCommas(transactionDetails.grandTotal) }}</p>
         </div>
       </div>
+    </div>
 
-      <div
-        class="grid grid-cols-1 mt-6 md:grid-cols-3 gap-y-6 gap-x-8 text-lg text-gray-600"
+    <!-- Transaction Details Grid -->
+    <div class="grid grid-cols-2 gap-x-16 gap-y-6">
+      <!-- Transaction Reference -->
+      <div>
+        <p class="text-gray-500 mb-1">Transaction Reference:</p>
+        <p class="font-semibold">{{ transactionDetails.transactionRefNo }}</p>
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">Transaction Status:</p>
+        <app-status-badge [value]="transactionDetails.transactionStatus" [rounded]="true" size="normal" />
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">User Identity:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.userIdentity }}</p>
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">Transaction Feature:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.transactionFeatureName }}</p>
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">Charge Bearer:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.chargeBearer || 'Sender' }}</p>
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">Transaction Category:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.transactionCategoryName }}</p>
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">Transaction Date:</p>
+        <p class="text-base font-semibold">
+          {{ transactionDetails.transactionDate | date: 'MMM dd, y | h:mm a' }}
+        </p>
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">From Account:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.fromWalletAccount }}</p>
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">To Account:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.toWalletAccount }}</p>
+      </div>
+
+      <div>
+        <p class="text-gray-500 mb-1">Request ID:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.requestId || 'N/A' }}</p>
+      </div>
+
+      <!-- <div>
+        <p class="text-gray-500 mb-1">Currency:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.currency || 'BDT' }}</p>
+      </div> -->
+
+      <div *ngIf="transactionDetails.reference">
+        <p class="text-gray-500 mb-1">Reference:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.reference }}</p>
+      </div>
+
+      <div *ngIf="transactionDetails.txnTitle">
+        <p class="text-gray-500 mb-1">Transaction Title:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.txnTitle }}</p>
+      </div>
+
+      <div *ngIf="transactionDetails.currentBalance !== null && transactionDetails.currentBalance !== undefined">
+        <p class="text-gray-500 mb-1">Current Balance:</p>
+        <p class="text-base font-semibold">৳ {{ formatNumberWithCommas(transactionDetails.currentBalance) }}</p>
+      </div>
+
+      <div *ngIf="transactionDetails.previousBalance !== null && transactionDetails.previousBalance !== undefined">
+        <p class="text-gray-500 mb-1">Previous Balance:</p>
+        <p class="text-base font-semibold">৳ {{ formatNumberWithCommas(transactionDetails.previousBalance) }}</p>
+      </div>
+
+      <div *ngIf="transactionDetails.transactionType">
+        <p class="text-gray-500 mb-1">Transaction Type:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.transactionType }}</p>
+      </div>
+
+      <div *ngIf="transactionDetails.transactionInOutType">
+        <p class="text-gray-500 mb-1">Transaction In/Out Type:</p>
+        <p class="text-base font-semibold">
+          {{ transactionDetails.transactionInOutType === '1' ? 'In' : 'Out' }}
+        </p>
+      </div>
+
+      <!-- Merchant Counter Details (if available) -->
+      <ng-container *ngIf="transactionDetails.merchantCounterId">
+        <div>
+          <p class="text-gray-500 mb-1">Merchant Counter Name:</p>
+          <p class="text-base font-semibold">{{ transactionDetails.merchantCounterName }}</p>
+        </div>
+
+        <div>
+          <p class="text-gray-500 mb-1">Merchant Counter ID:</p>
+          <p class="text-base font-semibold">{{ transactionDetails.merchantCounterId }}</p>
+        </div>
+
+        <div>
+          <p class="text-gray-500 mb-1">Merchant Counter No:</p>
+          <p class="text-base font-semibold">{{ transactionDetails.merchantCounterNo }}</p>
+        </div>
+      </ng-container>
+
+      <div *ngIf="transactionDetails.transactionStatusRemarks">
+        <p class="text-gray-500 mb-1">Status Remarks:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.transactionStatusRemarks }}</p>
+      </div>
+
+      <div *ngIf="transactionDetails.transactionDescription">
+        <p class="text-gray-500 mb-1">Description:</p>
+        <p class="text-base font-semibold">{{ transactionDetails.transactionDescription }}</p>
+      </div>
+    </div>
+
+    <!-- Request Object Section (Expandable)
+    <div *ngIf="transactionDetails.requestObject" class="mt-8">
+      <button
+        (click)="showRequestObject = !showRequestObject"
+        class="flex items-center gap-2 text-blue-600 hover:text-blue-700 font-medium mb-3"
       >
-        <div>
-          <p class="font-medium text-gray-500">Transaction Category</p>
-          <p class="font-semibold text-gray-800">
-            {{ transactionDetails.transactionCategoryName }}
-          </p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">Transaction Feature</p>
-          <p class="font-semibold text-gray-800">
-            {{ transactionDetails.transactionFeatureName }}
-          </p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">Transaction Status</p>
-          <p class="font-semibold text-gray-800">
-            {{ transactionDetails.transactionStatus }}
-          </p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">Transaction Amount</p>
-          <p class="font-semibold text-gray-800">
-            {{ transactionDetails.transactionAmount }}
-          </p>
-        </div>
-
-        <ng-container *ngIf="transactionDetails.merchantCounterId">
-          <div>
-            <p class="font-medium text-gray-500">Merchant Counter Name</p>
-            <p class="text-gray-800">
-              {{ transactionDetails?.merchantCounterName }}
-            </p>
-          </div>
-          <div>
-            <p class="font-medium text-gray-500">Merchant Counter ID</p>
-            <p class="text-gray-800">
-              {{ transactionDetails?.merchantCounterId }}
-            </p>
-          </div>
-          <div>
-            <p class="font-medium text-gray-500">Merchant Counter No</p>
-            <p class="text-gray-800">
-              {{ transactionDetails?.merchantCounterNo }}
-            </p>
-          </div>
-        </ng-container>
-
-        <div>
-          <p class="font-medium text-gray-500">Charge</p>
-          <p class="text-gray-800">
-            {{ formatNumberWithFourDecimals(transactionDetails.charge) }}
-          </p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">Fee</p>
-          <p class="text-gray-800">
-            {{ formatNumberWithFourDecimals(transactionDetails.fee) }}
-          </p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">Grand Total</p>
-          <p class="text-gray-800">
-            {{ formatNumberWithFourDecimals(transactionDetails.grandTotal) }}
-          </p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">Charge Bearer</p>
-          <p class="text-gray-800">{{ transactionDetails.chargeBearer }}</p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">VAT</p>
-          <p class="text-gray-800">
-            {{ formatNumberWithFourDecimals(transactionDetails.vat) }}
-          </p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">User Identity</p>
-          <p class="font-semibold text-gray-800">
-            {{ transactionDetails.userIdentity }}
-          </p>
-        </div>
-
-        <div>
-          <p class="font-medium text-gray-500">Transaction Date</p>
-          <p class="text-gray-800">
-            {{ transactionDetails.transactionDate | date : "yy-M-d, h:mm a" }}
-          </p>
-        </div>
+        <i class="pi" [ngClass]="showRequestObject ? 'pi-chevron-down' : 'pi-chevron-right'"></i>
+        <span>Request Details</span>
+      </button>
+      <div *ngIf="showRequestObject" class="bg-gray-50 rounded-lg p-4 font-mono overflow-x-auto">
+        <pre class="text-gray-800 whitespace-pre-wrap break-words">{{
+          formatRequestObject(transactionDetails.requestObject)
+        }}</pre>
       </div>
-    </div>
+    </div> -->
   </div>
-</div>
+</p-card>

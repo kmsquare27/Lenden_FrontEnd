@@ -1,9 +1,9 @@
 import { CommonModule, DatePipe } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { ConfirmationService } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
+import { ConfirmationDialogService } from 'src/app/shared/services/confirmation-dialog.service';
 import { DynamicDialogService } from 'src/app/shared/services/dynamic-dialog.service';
 
 import { MakerCheckerApprovedListComponent } from './maker-checker-approved-list/maker-checker-approved-list.component';
@@ -23,6 +23,13 @@ import { SharedModule } from '../../shared/shared.module';
     RemarksDetailsComponent,
   ],
   imports: [CommonModule, ReactiveFormsModule, FormsModule, MakerCheckerRequestRoutingModule, SharedModule],
-  providers: [ConfirmationService, DialogService, DynamicDialogService, DynamicDialogRef, TempRequestService, DatePipe],
+  providers: [
+    ConfirmationDialogService,
+    DatePipe,
+    DialogService,
+    DynamicDialogRef,
+    DynamicDialogService,
+    TempRequestService,
+  ],
 })
 export class MakerCheckerRequestModule {}

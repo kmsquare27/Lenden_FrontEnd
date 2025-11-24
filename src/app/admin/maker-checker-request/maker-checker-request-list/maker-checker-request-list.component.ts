@@ -8,9 +8,11 @@ import {
   AdvancedFilterApplyEvent,
   AdvancedFilterField,
 } from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { DataTableConfig, DataTableEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+import { ConfirmationDialogService } from 'src/app/shared/services/confirmation-dialog.service';
 import { DynamicDialogService } from 'src/app/shared/services/dynamic-dialog.service';
 
 import { IMakerCheckerRequest, IMakerCheckerRequestFilter } from '../maker-checker-request';
@@ -20,7 +22,6 @@ import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-de
   selector: 'app-maker-checker-request-list',
   templateUrl: './maker-checker-request-list.component.html',
   styleUrls: ['./maker-checker-request-list.component.scss'],
-
   standalone: false,
 })
 export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
@@ -134,7 +135,7 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
     private dialogService: DynamicDialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationService,
+    private confirmationService: ConfirmationDialogService,
     private tempRequestService: TempRequestService
   ) {}
 
@@ -150,16 +151,18 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.queryModel.pageNumber = res.data.currentPage;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.totalSize = res.data.totalItems;
-          this.requestList = (res.data.data ?? []).map((item: any, index: number) => ({
-            ...item,
-            rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
-          }));
           this.loading = false;
+          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.queryModel.pageNumber = res.data.currentPage;
+            this.queryModel.pageSize = res.data.pageSize;
+            this.totalSize = res.data.totalItems;
+            this.requestList = (res.data.data ?? []).map((item: any, index: number) => ({
+              ...item,
+              rowIndex: index + 1,
+            }));
+          }
         },
-        error: (err: any) => {
+        error: () => {
           // this.alertService.showErrorMessage(err);
           this.loading = false;
         },
@@ -274,20 +277,22 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
       this.confirmationService.confirm({
         message: `Are you sure that you want to ${actionId === 'approve' ? 'Approve' : 'Reject'}?`,
         header: 'Update Status',
-        icon: 'pi pi-exclamation-triangle',
+        acceptButtonProps: {
+          label: `Yes, ${actionId === 'approve' ? 'Approve' : 'Reject'}`,
+          icon: actionId === 'approve' ? 'pi pi-check' : 'pi pi-times',
+        },
+        rejectButtonProps: { label: 'Cancel', icon: 'pi pi-times', class: 'p-button-text' },
         accept: () => {
           this.tempRequestService.checkRequest(rowData.id, actionId === 'approve' ? 1 : 0).subscribe({
             next: (res) => {
-              this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-              this.getList();
-            },
-            error: (err) => {
-              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+              if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+                this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+                this.getList();
+              } else {
+                this.alertService.showErrorMessage(res.body.responseMessage);
+              }
             },
           });
-        },
-        reject: () => {
-          this.alertService.showWarningMessage();
         },
       });
     } else if (actionId === 'details') {

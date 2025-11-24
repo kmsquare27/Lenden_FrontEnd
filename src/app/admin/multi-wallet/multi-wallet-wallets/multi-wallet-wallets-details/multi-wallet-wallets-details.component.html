@@ -1,87 +1,88 @@
-<div class="col-12">
+<div class="w-full">
   <div class="card" *ngIf="walletForm">
     <div class="card-title">
-      <h3>Wallet Update</h3>
+      <h3 class="text-2xl font-bold">Wallet Update</h3>
     </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="walletForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="walletTitle"
-              >Wallet Name<span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="walletTitle"
-              placeholder="Wallet Title"
-              type="text"
-              formControlName="walletTitle"
-            />
-          </div>
+    <div class="w-full  p-4  flex justify-center">
+      <form [formGroup]="walletForm" class="form-container w-full">
+        <p-fluid>
+          <div class="flex flex-col items-center w-full">
+            <div class="field mb-4 w-full">
+              <label for="walletTitle" class="font-bold mb-2 block">
+                Wallet Name<span class="text-red-500">*</span>
+              </label>
+              <input
+                pInputText
+                id="walletTitle"
+                placeholder="Wallet Title"
+                type="text"
+                formControlName="walletTitle"
+                class="w-full"
+              />
+            </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="description">Description</label>
-            <input
-              pInputText
-              id="walletDescription"
-              placeholder="Wallet Description"
-              type="text"
-              formControlName="description"
-            />
-          </div>
+            <div class="field mb-4 w-full">
+              <label for="description" class="font-bold mb-2 block">Description</label>
+              <input
+                pInputText
+                id="walletDescription"
+                placeholder="Wallet Description"
+                type="text"
+                formControlName="description"
+                class="w-full"
+              />
+            </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="walletCode"
-              >Wallet Code<span class="required">*</span></label
-            >
-            <input
-              pInputText
-              id="walletCode"
-              placeholder="Wallet Code"
-              type="text"
-              formControlName="walletCode"
-              readonly
-            />
-          </div>
+            <div class="field mb-4 w-full">
+              <label for="walletCode" class="font-bold mb-2 block">
+                Wallet Code<span class="text-red-500">*</span>
+              </label>
+              <input
+                pInputText
+                id="walletCode"
+                placeholder="Wallet Code"
+                type="text"
+                formControlName="walletCode"
+                class="w-full"
+                readonly
+              />
+            </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label for="User Type">
-              User Type<span class="required">*</span>
-            </label>
-            <p-dropdown
-              [options]="userTypeOptions"
-              placeholder="Select User Type"
-              formControlName="userType"
-              optionLabel="label"
-              optionValue="value"
-              [disabled]="true"
-            ></p-dropdown>
-          </div>
+            <div class="field mb-4 w-full">
+              <label for="userType" class="font-bold mb-2 block">
+                User Type<span class="text-red-500">*</span>
+              </label>
+              <p-dropdown
+                [options]="userTypeOptions"
+                placeholder="Select User Type"
+                formControlName="userType"
+                optionLabel="label"
+                optionValue="value"
+                [disabled]="true"
+                class="w-full"
+              ></p-dropdown>
+            </div>
 
-          <div
-            *ngIf="walletDetails !== null"
-            class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <p-checkbox
-              inputId="isActive"
-              formControlName="isActive"
-              [binary]="true"
-            ></p-checkbox>
-            <label for="isActive" class="mx-2">Is Active</label>
+            <div *ngIf="walletDetails !== null" class="field mb-4 w-full flex items-center">
+              <p-checkbox
+                inputId="isActive"
+                formControlName="isActive"
+                [binary]="true"
+              ></p-checkbox>
+              <label for="isActive" class="ml-2 font-medium">Is Active</label>
+            </div>
           </div>
-        </div>
+        </p-fluid>
 
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
+        <div class="mt-6 text-center">
           <button
             [disabled]="walletForm.invalid"
-            class="btn btn-primary m-1"
+            pButton
             type="button"
             (click)="submit()"
-          >
-            Update
-          </button>
+            class="p-button-primary"
+            label="Update"
+          ></button>
         </div>
       </form>
     </div>

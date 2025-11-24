@@ -1,6 +1,30 @@
 @use "./variables";
 @use "./mixins";
 
+// Separate blur backdrop layer - decoupled from topbar content
+// This prevents scroll-induced repaints of the blur filter
+.layout-topbar-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3.5rem;
+  z-index: 996;
+  background: rgba(255, 255, 255, 0.4);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(180%);
+  pointer-events: none;
+
+  // Force to its own compositor layer with stable transform
+  transform: translateZ(0);
+  will-change: transform;
+
+  // Dark mode support
+  :global(.app-dark) & {
+    background: rgba(30, 30, 30, 0.7);
+  }
+}
+
 .layout-topbar {
   position: fixed;
   height: 3.5rem;
@@ -9,10 +33,13 @@
   top: 0;
   width: 100%;
   padding: 0 1rem;
-  background-color: var(--surface-card);
-  transition: left variables.$transitionDuration;
   display: flex;
   align-items: center;
+
+  // Fully transparent - blur is handled by separate backdrop
+  background: transparent;
+
+  // Subtle shadow for depth
   box-shadow:
     0px 3px 5px rgba(0, 0, 0, 0.02),
     0px 0px 2px rgba(0, 0, 0, 0.05),
@@ -69,9 +96,7 @@
     }
   }
 
-  .layout-menu-button {
-    // margin-left: 2.5rem;
-  }
+  /* removed empty .layout-menu-button ruleset to satisfy linter */
 
   .layout-topbar-menu-button {
     display: none;
