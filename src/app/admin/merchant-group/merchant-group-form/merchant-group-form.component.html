@@ -1,128 +1,207 @@
-<div class="row">
-  <p-accordion>
-    <p-accordionTab header="Merchant Group" [selected]="true">
-      <div class="card">
-        <div class="col-12">
-          <form [formGroup]="groupForm" class="form-container">
-            <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-              <div *ngIf="isEditMode" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                <label htmlFor="groupCode">Group Code <span class="required">*</span></label>
-                <input pInputText id="groupCode" type="text" formControlName="groupCode" [readOnly]="isEditMode" />
-              </div>
-              <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                <label htmlFor="groupName">Group Name <span class="required">*</span></label>
-                <input pInputText id="groupName" type="text" formControlName="groupName" />
+<div class="w-full">
+  <p-accordion [value]="0">
+    <p-accordion-panel [value]="0">
+      <p-accordion-header>Merchant Group</p-accordion-header>
+      <p-accordion-content>
+        <p-card styleClass="shadow-sm">
+          <form [formGroup]="groupForm" class="p-3">
+            <div class="mb-[3.5rem]">
+              <h4 class="text-base font-semibold text-surface-800 mb-4 flex items-center gap-2">
+                <i class="pi pi-users text-primary-500"></i>
+                Group Information
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-[1.714rem]">
+                <ng-container *ngIf="isEditMode">
+                  <div class="space-y-2">
+                    <label for="groupCode" class="block text-sm font-medium text-surface-700">
+                      Group Code <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      pInputText
+                      id="groupCode"
+                      type="text"
+                      formControlName="groupCode"
+                      placeholder="Enter group code"
+                      class="w-full"
+                      [readonly]="isEditMode"
+                    />
+                    <small
+                      *ngIf="
+                        groupForm.controls['groupCode'].touched && groupForm.controls['groupCode'].hasError('required')
+                      "
+                      class="text-red-500 block"
+                    >
+                      Group Code is required
+                    </small>
+                  </div>
+                </ng-container>
+
+                <div class="space-y-2">
+                  <label for="groupName" class="block text-sm font-medium text-surface-700">
+                    Group Name <span class="text-red-500">*</span>
+                  </label>
+                  <input
+                    pInputText
+                    id="groupName"
+                    type="text"
+                    formControlName="groupName"
+                    placeholder="Enter group name"
+                    class="w-full"
+                  />
+                  <small
+                    *ngIf="
+                      groupForm.controls['groupName'].touched && groupForm.controls['groupName'].hasError('required')
+                    "
+                    class="text-red-500 block"
+                  >
+                    Group Name is required
+                  </small>
+                </div>
               </div>
             </div>
-    
-            <div *ngIf="isEditMode" class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-              <button [disabled]="groupForm.invalid" class="btn btn-primary m-1" type="button" (click)="submit()">
-                Update Group
-              </button>
-            </div>
-            <div *ngIf="!isEditMode"  class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-              <button [disabled]="groupForm.invalid" class="btn btn-primary m-1" type="button" (click)="submit()">
-                Create Group
-              </button>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end gap-3 pt-4 border-t border-surface-200">
+              <p-button
+                *ngIf="isEditMode"
+                label="Update Group"
+                icon="pi pi-check"
+                severity="primary"
+                size="small"
+                [disabled]="groupForm.invalid"
+                (onClick)="submit()"
+              ></p-button>
+              <p-button
+                *ngIf="!isEditMode"
+                label="Create Group"
+                icon="pi pi-plus"
+                severity="primary"
+                size="small"
+                [disabled]="groupForm.invalid"
+                (onClick)="submit()"
+              ></p-button>
             </div>
           </form>
-          </div>
-      </div>
-    </p-accordionTab>
+        </p-card>
+      </p-accordion-content>
+    </p-accordion-panel>
 
-    <p-accordionTab header="Group Features" *ngIf="isEditMode">
-      <div class="card">
-          <div class="form-container" *ngIf="isEditMode">
-            <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-6 col-sm-6">
-              <div *ngIf="this.screenSize > 1200" class="row">
-                <h4 class="text-muted">Update Features</h4>
-            
-            <div class="col-md-6" *ngFor="let feature of featureList; let i = index">
-                <div class="form-group py-2">
-                        <p-checkbox [value]="feature" [(ngModel)]="feature.isActive" [binary]="true"></p-checkbox>
-                        <label for="authorizePermission{{i}}" class="mx-2">{{feature.featureName}}</label>
-                    </div>
-            </div>
-              </div>
-          <div *ngIf="this.screenSize <= 1200" class="row">
-            <h4 class="text-muted">Update Features</h4>
-        
-            <div *ngFor="let feature of featureList; let i = index">
-                <div class="form-group py-2">
-                    <p-checkbox [value]="feature" [(ngModel)]="feature.isActive" [binary]="true"></p-checkbox>
-                    <label for="authorizePermission{{i}}" class="mx-2">{{feature.featureName}}</label>
+    <p-accordion-panel *ngIf="isEditMode" [value]="1">
+      <p-accordion-header>Group Features</p-accordion-header>
+      <p-accordion-content>
+        <p-card styleClass="shadow-sm">
+          <div class="p-3">
+            <div class="mb-[3.5rem]">
+              <h4 class="text-base font-semibold text-surface-800 mb-4 flex items-center gap-2">
+                <i class="pi pi-cog text-primary-500"></i>
+                Update Features
+              </h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div
+                  *ngFor="let feature of featureList; let i = index; trackBy: trackByFeature"
+                  class="space-y-2 flex items-center pt-6"
+                >
+                  <p-checkbox
+                    [value]="feature"
+                    [(ngModel)]="feature.isActive"
+                    [binary]="true"
+                    [inputId]="'feature' + i"
+                  ></p-checkbox>
+                  <label [for]="'feature' + i" class="ml-2 text-sm font-medium text-surface-700">
+                    {{ feature.featureName }}
+                  </label>
                 </div>
-            </div>
-              </div>
-    
-              <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-                <button  class="btn btn-primary m-1" type="button"
-                  (click)="updateFeatures()">
-                  Update Features
-                </button>
               </div>
             </div>
-            <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-              <button backBtn class="btn btn-outline-secondary m-1" [routerLink]="['/admin', 'merchant-group']">
-                Cancel
-              </button>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-end gap-3 pt-4 border-t border-surface-200">
+              <p-button
+                label="Update Features"
+                icon="pi pi-check"
+                severity="primary"
+                size="small"
+                (onClick)="updateFeatures()"
+              ></p-button>
             </div>
           </div>
-        </div>
-    </p-accordionTab>
+        </p-card>
+      </p-accordion-content>
+    </p-accordion-panel>
 
-    <p-accordionTab header="Menus for Group - {{groupDetails.groupName}}" *ngIf="isEditMode">
-      <div class="card">
-      
-        <p-accordion>
-          <p-accordionTab *ngFor="let menu of menuList" [header]="menu.menuTitle">
-            <div *ngIf="menu.menuResponses.length === 0">
-              <span class="row">
-                <span class="col">
-                  {{menu.menuTitle}} <br>
-                  <span class="text-mute">
-                    <small>{{menu.menuLink}}</small>
-                  </span>
-                </span>
-                <span class="col">
-                  <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                    <p-checkbox type="checkbox" trueValue="Y" falseValue="N" [(ngModel)]="menu.hasAccess"
-                      [binary]="true"></p-checkbox>
+    <p-accordion-panel *ngIf="isEditMode" [value]="2">
+      <p-accordion-header>{{ 'Menus for Group - ' + groupDetails?.groupName }}</p-accordion-header>
+      <p-accordion-content>
+        <p-card styleClass="shadow-sm">
+          <div class="p-3">
+            <p-accordion>
+              <p-accordion-panel *ngFor="let menu of menuList; trackBy: trackByMenu; let i = index" [value]="i">
+                <p-accordion-header>{{ menu.menuTitle }}</p-accordion-header>
+                <p-accordion-content>
+                  <div *ngIf="menu.menuResponses.length === 0" class="flex items-center justify-between py-2">
+                    <div>
+                      <span class="text-sm font-medium text-surface-900">{{ menu.menuTitle }}</span>
+                      <br />
+                      <span class="text-xs text-surface-600">{{ menu.menuLink }}</span>
+                    </div>
+                    <div>
+                      <p-checkbox
+                        type="checkbox"
+                        trueValue="Y"
+                        falseValue="N"
+                        [(ngModel)]="menu.hasAccess"
+                        [binary]="true"
+                        [inputId]="'menu' + menu.id"
+                      ></p-checkbox>
+                    </div>
                   </div>
-                </span>
-              </span>
+                  <div *ngIf="menu.menuResponses.length > 0">
+                    <p-table [value]="menu.menuResponses" dataKey="id" styleClass="p-datatable-sm">
+                      <ng-template pTemplate="header">
+                        <tr>
+                          <th>Menu Title</th>
+                          <th>Access</th>
+                        </tr>
+                      </ng-template>
+                      <ng-template pTemplate="body" let-subMenu>
+                        <tr>
+                          <td>
+                            <span class="text-sm font-medium text-surface-900">{{ subMenu.menuTitle }}</span>
+                            <br />
+                            <span class="text-xs text-surface-600">{{ subMenu.menuLink }}</span>
+                          </td>
+                          <td>
+                            <p-checkbox
+                              type="checkbox"
+                              trueValue="Y"
+                              falseValue="N"
+                              [(ngModel)]="subMenu.hasAccess"
+                              [binary]="true"
+                              [inputId]="'submenu' + subMenu.id"
+                            ></p-checkbox>
+                          </td>
+                        </tr>
+                      </ng-template>
+                    </p-table>
+                  </div>
+                </p-accordion-content>
+              </p-accordion-panel>
+            </p-accordion>
+
+            <div *ngIf="menuList.length > 0" class="flex justify-end gap-3 pt-4 border-t border-surface-200">
+              <p-button
+                label="Cancel"
+                icon="pi pi-times"
+                severity="secondary"
+                variant="outlined"
+                size="small"
+                [routerLink]="['/admin', 'merchant-user-management']"
+              ></p-button>
+              <p-button label="Submit" icon="pi pi-check" size="small" (onClick)="submitMenus()"></p-button>
             </div>
-            <div *ngIf="menu.menuResponses.length > 0">
-              <p-table [value]="menu.menuResponses" dataKey="id">
-                <ng-template pTemplate="body" let-i="rowIndex" let-subMenu>
-                  <tr>
-                    <td>{{subMenu.menuTitle}} <br>
-                      <span class="text-mute">
-                        <small>{{subMenu.menuLink}}</small>
-                      </span>
-                    </td>
-                    <td>
-                      <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-                        <p-checkbox type="checkbox" trueValue="Y" falseValue="N" [(ngModel)]="subMenu.hasAccess"
-                          [binary]="true"></p-checkbox>
-                      </div>
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </div>
-          </p-accordionTab>
-        </p-accordion>
-      
-        <div class="text-right py-2" *ngIf="menuList.length > 0">
-          <button class="btn btn-outline-danger m-1" [routerLink]="['/admin', 'merchant-user-management']">
-            Cancel
-          </button>
-          <button class="btn btn-primary m-1" type="button" (click)="submitMenus()">
-            Submit
-          </button>
-        </div>
-      </div>
-    </p-accordionTab>
+          </div>
+        </p-card>
+      </p-accordion-content>
+    </p-accordion-panel>
   </p-accordion>
 </div>

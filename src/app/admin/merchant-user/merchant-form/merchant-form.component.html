@@ -1,157 +1,165 @@
-<div class="col-12">
-  <div class="card" *ngIf="merchantForm">
-    <div class="card-title">
-      <h3>{{ merchantDetails ? "Edit" : "Add" }} Merchant User</h3>
-    </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="merchantForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div
-            *ngIf="!merchantDetails"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <label htmlFor="merchantIdentity"
-              >Merchant Identity <span class="required">*</span></label
-            >
-            <p-dropdown
-              [options]="merchantList"
-              placeholder="Select Merchant"
-              formControlName="merchantIdentity"
-              optionLabel="phoneNumber"
-              optionValue="phoneNumber"
-              [filter]="true"
-            ></p-dropdown>
-          </div>
-          <div
-            *ngIf="!merchantDetails"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <label htmlFor="userName"
-              >User Name <span class="required">*</span></label
-            >
+<div class="w-full">
+  <p-card *ngIf="merchantForm" styleClass="shadow-sm">
+    <ng-template #header>
+      <div class="flex items-center justify-between px-6 py-4 border-b border-surface-200">
+        <div>
+          <h3 class="text-base font-semibold text-surface-900 mb-1">
+            {{ merchantDetails ? 'Edit' : 'Add' }} Merchant User
+          </h3>
+          <p class="text-sm text-surface-600">
+            {{ merchantDetails ? 'Update merchant user information' : 'Enter details to create a new merchant user' }}
+          </p>
+        </div>
+      </div>
+    </ng-template>
+
+    <form [formGroup]="merchantForm" class="p-3">
+      <!-- Basic Information Section -->
+      <div class="mb-[3.5rem]">
+        <h4 class="text-base font-semibold text-surface-800 mb-4 flex items-center gap-2">
+          <i class="pi pi-user text-primary-500"></i>
+          User Information
+        </h4>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-[1.714rem]">
+          <ng-container *ngIf="!merchantDetails">
+            <div class="space-y-2">
+              <label for="merchantIdentity" class="block text-sm font-medium text-surface-700">
+                Merchant Identity <span class="text-red-500">*</span>
+              </label>
+              <p-select
+                [options]="merchantList"
+                placeholder="Select Merchant"
+                formControlName="merchantIdentity"
+                optionLabel="phoneNumber"
+                optionValue="phoneNumber"
+                [filter]="true"
+                [showClear]="true"
+                styleClass="w-full"
+              ></p-select>
+              <small
+                *ngIf="
+                  merchantForm.controls['merchantIdentity'].touched &&
+                  merchantForm.controls['merchantIdentity'].hasError('required')
+                "
+                class="text-red-500 block"
+              >
+                Merchant Identity is required
+              </small>
+            </div>
+          </ng-container>
+
+          <div class="space-y-2">
+            <label for="userName" class="block text-sm font-medium text-surface-700">
+              User Name <span class="text-red-500" *ngIf="!merchantDetails">*</span>
+            </label>
             <input
               pInputText
               id="userName"
               type="text"
               formControlName="userName"
+              placeholder="Enter user name"
+              class="w-full"
+              [readonly]="!!merchantDetails"
             />
-          </div>
-          <div
-            *ngIf="merchantDetails"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <label htmlFor="userName">User Name</label>
-            <input
-              pInputText
-              id="userName"
-              type="text"
-              formControlName="userName"
-              readonly
-            />
-          </div>
-          <div
-            *ngIf="!merchantDetails"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <label htmlFor="mobileNo"
-              >Phone <span class="required">*</span></label
+            <small
+              *ngIf="
+                merchantForm.controls['userName'].touched && merchantForm.controls['userName'].hasError('required')
+              "
+              class="text-red-500 block"
             >
-            <input
-              pInputText
-              id="mobileNo"
-              type="text"
-              formControlName="mobileNo"
-            />
-          </div>
-          <div
-            *ngIf="merchantDetails"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <label htmlFor="mobileNo">Phone</label>
-            <input
-              pInputText
-              id="mobileNo"
-              type="text"
-              formControlName="mobileNo"
-            />
-          </div>
-          <div
-            *ngIf="!merchantDetails"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <label htmlFor="email">Email</label>
-            <input pInputText id="email" type="email" formControlName="email" />
-          </div>
-          <div
-            *ngIf="merchantDetails"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <label htmlFor="email">Email</label>
-            <input pInputText id="email" type="email" formControlName="email" />
+              User Name is required
+            </small>
           </div>
 
-          <!-- <div *ngIf="!merchantDetails" class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="password">Password <span class="required">*</span></label>
-            <p-password class="p-pass" placeholder="Enter New password" strongRegex="^(?=.*?[A-Z])(?=.*?[a-z])(?=.*?[0-9])(?=.*?[#?!@$ %^&*-]).{8,}$" formControlName="password" [toggleMask]="true">
-              <ng-template pTemplate="header">
-                <h6>Pick a password</h6>
-              </ng-template>
-              <ng-template pTemplate="footer">
-                <p class="mt-2">Suggestions</p>
-                <ul class="pl-2 ml-2 mt-0" style="line-height: 1.5">
-                  <li>At least 1 lowercase</li>
-                  <li>At least 1 uppercase</li>
-                  <li>At least 1 numeric</li>
-                  <li>At least 1 Special Character</li>
-                  <li>Minimum 8 characters</li>
-                </ul>
-              </ng-template>
-            </p-password>
-          </div> -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="role">Role</label>
-            <p-dropdown
+          <div class="space-y-2">
+            <label for="mobileNo" class="block text-sm font-medium text-surface-700">
+              Phone <span class="text-red-500" *ngIf="!merchantDetails">*</span>
+            </label>
+            <input
+              pInputText
+              id="mobileNo"
+              type="text"
+              formControlName="mobileNo"
+              placeholder="Enter phone number"
+              class="w-full"
+            />
+            <small
+              *ngIf="
+                merchantForm.controls['mobileNo'].touched && merchantForm.controls['mobileNo'].hasError('required')
+              "
+              class="text-red-500 block"
+            >
+              Phone is required
+            </small>
+            <small
+              *ngIf="merchantForm.controls['mobileNo'].touched && merchantForm.controls['mobileNo'].hasError('pattern')"
+              class="text-red-500 block"
+            >
+              Please enter a valid phone number
+            </small>
+          </div>
+
+          <div class="space-y-2">
+            <label for="email" class="block text-sm font-medium text-surface-700">Email</label>
+            <input
+              pInputText
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="Enter email address"
+              class="w-full"
+            />
+            <small
+              *ngIf="merchantForm.controls['email'].touched && merchantForm.controls['email'].hasError('pattern')"
+              class="text-red-500 block"
+            >
+              Please enter a valid email address
+            </small>
+          </div>
+
+          <div class="space-y-2">
+            <label for="role" class="block text-sm font-medium text-surface-700">Role</label>
+            <p-select
               [options]="roleDropDown"
-              [filter]="false"
               placeholder="Select role"
               optionLabel="name"
               optionValue="code"
               formControlName="role"
-            ></p-dropdown>
+              [showClear]="true"
+              styleClass="w-full"
+            ></p-select>
           </div>
-          <div
-            *ngIf="merchantDetails"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <p-checkbox
-              formControlName="isActive"
-              inputId="isActive"
-              [binary]="true"
-            ></p-checkbox>
-            <label for="isActive" class="mx-2"
-              >Is Active <span class="required">*</span></label
-            >
-          </div>
+
+          <ng-container *ngIf="merchantDetails">
+            <div class="space-y-2 flex items-center pt-6">
+              <p-checkbox formControlName="isActive" inputId="isActive" [binary]="true"></p-checkbox>
+              <label for="isActive" class="ml-2 text-sm font-medium text-surface-700">
+                Is Active <span class="text-red-500">*</span>
+              </label>
+            </div>
+          </ng-container>
         </div>
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button
-            class="btn btn-outline-danger m-1"
-            [routerLink]="['/admin', 'merchant-user-management']"
-          >
-            Cancel
-          </button>
-          <button
-            [disabled]="merchantForm.invalid"
-            class="btn btn-primary m-1"
-            type="button"
-            (click)="merchantDetails ? edit() : validateCreation()"
-          >
-            {{ merchantDetails ? "Update" : "Add" }}
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end gap-3 pt-4 border-t border-surface-200">
+        <p-button
+          label="Cancel"
+          icon="pi pi-times"
+          severity="secondary"
+          [outlined]="true"
+          size="small"
+          [routerLink]="['/admin', 'merchant-user-management']"
+        ></p-button>
+        <p-button
+          [label]="merchantDetails ? 'Update' : 'Add'"
+          [icon]="merchantDetails ? 'pi pi-check' : 'pi pi-user-plus'"
+          severity="primary"
+          size="small"
+          [disabled]="merchantForm.invalid"
+          (onClick)="merchantDetails ? edit() : validateCreation()"
+        ></p-button>
+      </div>
+    </form>
+  </p-card>
 </div>

@@ -1,19 +1,20 @@
-import { TempRequestService } from './../../../core/services/temp-request.service';
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { MerchantGroupService } from '../merchant-group.service';
-import { MerchantUserService } from '../../merchant-user/merchant-user.service';
 import { AuthService } from 'src/app/auth/auth.service';
+import { AlertService } from 'src/app/shared/services/alert.service';
+
+import { MerchantUserService } from '../../merchant-user/merchant-user.service';
+import { MerchantGroupService } from '../merchant-group.service';
+import { TempRequestService } from './../../../core/services/temp-request.service';
 
 @Component({
-    selector: 'app-merchant-group-form',
-    templateUrl: './merchant-group-form.component.html',
-    styleUrls: ['./merchant-group-form.component.scss'],
-    standalone: false
+  selector: 'app-merchant-group-form',
+  templateUrl: './merchant-group-form.component.html',
+  styleUrls: ['./merchant-group-form.component.scss'],
+  standalone: false,
 })
-export class MerchantGroupFormComponent {
+export class MerchantGroupFormComponent implements OnInit {
   groupForm: FormGroup | any;
   groupDetails: any;
   isSaving = false;
@@ -37,6 +38,14 @@ export class MerchantGroupFormComponent {
   @HostListener('window:resize', ['$event'])
   onResize(event: Event): void {
     this.screenSize = window.innerWidth;
+  }
+
+  trackByFeature(index: number, feature: any): any {
+    return feature?.id || feature?.featureName || index;
+  }
+
+  trackByMenu(index: number, menu: any): any {
+    return menu?.id || menu?.menuTitle || index;
   }
 
   constructor(
@@ -91,9 +100,7 @@ export class MerchantGroupFormComponent {
       next: (res: any) => {
         this.featureList = res.body.data.feature;
 
-        const myQrIndex = this.featureList.findIndex(
-          (feature: any) => feature.featureName === 'My QR'
-        );
+        const myQrIndex = this.featureList.findIndex((feature: any) => feature.featureName === 'My QR');
         if (myQrIndex !== -1) {
           this.featureList.splice(myQrIndex, 1);
         }
@@ -126,11 +133,9 @@ export class MerchantGroupFormComponent {
   }
 
   updateFeatures() {
-    let haveChangesBefore = false;
+    const haveChangesBefore = false;
 
-    const myQrIndex = this.featureList.findIndex(
-      (feature: any) => feature.featureName === 'My QR'
-    );
+    const myQrIndex = this.featureList.findIndex((feature: any) => feature.featureName === 'My QR');
     if (myQrIndex !== -1) {
       this.featureList.splice(myQrIndex, 1);
     }
@@ -158,22 +163,14 @@ export class MerchantGroupFormComponent {
     this.displayData = JSON.stringify(this.updatedData);
 
     if (this.remarksDetails.startsWith('F')) {
-      this.merchantGroupService
-        .updateGroupFeatures(payload, this.displayData, this.remarksDetails)
-        .subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+      this.merchantGroupService.updateGroupFeatures(payload, this.displayData, this.remarksDetails).subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        },
+      });
     } else {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
     }
@@ -185,30 +182,19 @@ export class MerchantGroupFormComponent {
         groupName: this.groupForm.value.groupName,
       };
 
-      this.remarksDetails = this.tempRequestService.compareChanges(
-        this.previousData,
-        this.updatedData
-      );
+      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
       this.displayData = JSON.stringify(this.updatedData);
 
       // if(this.remarksDetails.startsWith('F')) {
-      this.merchantGroupService
-        .update(this.groupForm?.value, this.displayData, this.remarksDetails)
-        .subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.router.navigate(['/admin', 'merchant-group']);
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+      this.merchantGroupService.update(this.groupForm?.value, this.displayData, this.remarksDetails).subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.router.navigate(['/admin', 'merchant-group']);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        },
+      });
       // } else {
       //   this.alertService.showCommonAlertMessage("You haven't made any changes");
       // }
@@ -219,23 +205,15 @@ export class MerchantGroupFormComponent {
       };
       this.displayData = JSON.stringify(this.displayData);
 
-      this.merchantGroupService
-        .create(this.groupForm?.value, this.displayData, this.remarksDetails)
-        .subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
-            this.router.navigate(['/admin', 'merchant-group']);
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
-          },
-        });
+      this.merchantGroupService.create(this.groupForm?.value, this.displayData, this.remarksDetails).subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.router.navigate(['/admin', 'merchant-group']);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        },
+      });
     }
   }
 
@@ -263,13 +241,8 @@ export class MerchantGroupFormComponent {
   submitMenus() {
     this.loadData();
 
-    let menuLinkCodeSet = new Set<string>(
-      this.findAllByKey(this.menuList, 'menuLinkCode')
-    );
-    menuLinkCodeSet = new Set([
-      ...menuLinkCodeSet,
-      ...this.findAllByKeySubMenus(),
-    ]);
+    let menuLinkCodeSet = new Set<string>(this.findAllByKey(this.menuList, 'menuLinkCode'));
+    menuLinkCodeSet = new Set([...menuLinkCodeSet, ...this.findAllByKeySubMenus()]);
     const menuLinkCode = Array.from(menuLinkCodeSet);
 
     const payload = {
@@ -277,31 +250,22 @@ export class MerchantGroupFormComponent {
       groupId: this.groupCode,
     };
 
-    this.remarksDetailsMenus =
-      this.tempRequestService.compareChangesInArrayForMenuPermission(
-        '',
-        'menuTitle',
-        this.previousMenus,
-        this.updatedMenus,
-        false
-      );
+    this.remarksDetailsMenus = this.tempRequestService.compareChangesInArrayForMenuPermission(
+      '',
+      'menuTitle',
+      this.previousMenus,
+      this.updatedMenus,
+      false
+    );
 
-    this.merchantGroupService
-      .updateGroupMenus(payload, this.displayMenus, this.remarksDetailsMenus)
-      .subscribe({
-        next: (res: any) => {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
+    this.merchantGroupService.updateGroupMenus(payload, this.displayMenus, this.remarksDetailsMenus).subscribe({
+      next: (res: any) => {
+        this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+      },
+    });
   }
 
   findAllByKey(obj: any, keyToFind: any): any {
@@ -312,8 +276,8 @@ export class MerchantGroupFormComponent {
             key === keyToFind
               ? acc.concat(value)
               : typeof value === 'object'
-              ? acc.concat(this.findAllByKey(value, keyToFind))
-              : acc,
+                ? acc.concat(this.findAllByKey(value, keyToFind))
+                : acc,
           []
         )
         .filter((item) => item);
@@ -321,9 +285,7 @@ export class MerchantGroupFormComponent {
   }
 
   findAllByKeySubMenus(): any {
-    const subMenuLinkCode = this.menuList.map((menu) =>
-      this.findAllByKey(menu.menuResponses, 'menuLinkCode')
-    );
+    const subMenuLinkCode = this.menuList.map((menu) => this.findAllByKey(menu.menuResponses, 'menuLinkCode'));
     return subMenuLinkCode.flat();
   }
 

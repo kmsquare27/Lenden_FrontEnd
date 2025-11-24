@@ -1,19 +1,21 @@
-import { Component, HostListener, OnInit } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { DisputeService } from '../dispute.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { environment } from 'src/environments/environment';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { Location } from '@angular/common';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subject, takeUntil } from 'rxjs';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { environment } from 'src/environments/environment';
+
+import { DisputeService } from '../dispute.service';
 
 @Component({
-    selector: 'app-dispute-details',
-    templateUrl: './dispute-details.component.html',
-    styleUrls: ['./dispute-details.component.scss'],
-    standalone: false
+  selector: 'app-dispute-details',
+  templateUrl: './dispute-details.component.html',
+  styleUrls: ['./dispute-details.component.scss'],
+  standalone: false,
 })
-export class DisputeDetailsComponent implements OnInit {
+export class DisputeDetailsComponent implements OnInit, OnDestroy {
   dispute: any;
   imageUrl: string | null = null;
   showTakeAction = false;
@@ -24,68 +26,56 @@ export class DisputeDetailsComponent implements OnInit {
   userTypeList = USER_TYPE_LIST;
   showPreviewModal = false;
 
+  // Status badge config for dispute status
+  statusConfig = {
+    map: {
+      0: { label: 'Initiated', severity: 'info' as const },
+      1: { label: 'Pending', severity: 'warn' as const },
+      2: { label: 'Resolved', severity: 'success' as const },
+      3: { label: 'Rejected', severity: 'danger' as const },
+    },
+  };
+
+  private $unsubscribe = new Subject<void>();
+
   constructor(
-    private route: ActivatedRoute,
     private complainService: DisputeService,
     private alertService: AlertService,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.dispute = history.state.disputeData;
-    console.log('Dispute Data:', this.dispute);
-    if (this.dispute.uploadedDocumentList) {
-      this.imageUrl =
-        environment.imageBaseUrl + this.dispute.uploadedDocumentList;
+    if (this.dispute?.uploadedDocumentList) {
+      this.imageUrl = environment.imageBaseUrl + this.dispute.uploadedDocumentList;
     }
     this.checkTakeActionVisibility();
   }
 
-  private checkTakeActionVisibility() {
-    this.complainService.fetchAccount().subscribe({
-      next: (response) => {
-        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          const hasCustomerCareRole = response.data.roleList?.some(
-            (role) => role.roleName?.toLowerCase() === 'cutomer-care'
-          );
-
-          this.showTakeAction =
-            this.dispute?.complainStatus === 1 && !hasCustomerCareRole;
-        }
-      },
-      error: (error) => {
-        console.error('Error fetching account:', error);
-      },
-    });
-  }
-  getStatusClass(status: number): string {
-    switch (status) {
-      case 0:
-        return 'bg-yellow-100 text-yellow-800';
-      case 1:
-        return 'bg-blue-100 text-blue-800';
-      case 2:
-        return 'bg-green-100 text-green-800';
-      case 3:
-        return 'bg-red-100 text-red-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
+  ngOnDestroy(): void {
+    this.$unsubscribe.next();
+    this.$unsubscribe.complete();
   }
 
-  getStatusText(status: number): string {
-    switch (status) {
-      case 0:
-        return 'Initiated';
-      case 1:
-        return 'Pending';
-      case 2:
-        return 'Resolved';
-      case 3:
-        return 'Rejected';
-      default:
-        return 'Unknown';
-    }
+  private checkTakeActionVisibility(): void {
+    this.complainService
+      .fetchAccount()
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (response) => {
+          if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const hasCustomerCareRole = response.data.roleList?.some(
+              (role) => role.roleName?.toLowerCase() === 'cutomer-care'
+            );
+
+            this.showTakeAction = this.dispute?.complainStatus === 1 && !hasCustomerCareRole;
+          }
+        },
+        error: (_error) => {
+          console.error('Error fetching account:', _error);
+        },
+      });
   }
 
   getElapsedTimeDisplay(createdDate: string): string {
@@ -134,6 +124,7 @@ export class DisputeDetailsComponent implements OnInit {
       minute: '2-digit',
     });
   }
+
   openPreview(): void {
     this.showPreviewModal = true;
     document.body.style.overflow = 'hidden';
@@ -143,8 +134,9 @@ export class DisputeDetailsComponent implements OnInit {
     this.showPreviewModal = false;
     document.body.style.overflow = 'auto';
   }
+
   @HostListener('document:keydown.escape', ['$event'])
-  onKeydownHandler(event: KeyboardEvent) {
+  onKeydownHandler(_event: KeyboardEvent): void {
     if (this.showPreviewModal) {
       this.closePreview();
     }
@@ -159,74 +151,70 @@ export class DisputeDetailsComponent implements OnInit {
   }
 
   private prepareAndSubmitPayload(status: number): void {
-    this.complainService.fetchAccount().subscribe({
-      next: (accountResponse) => {
-        const userData = accountResponse.data;
-        const payload = {
-          complainRefNo: this.dispute.complainRefNo,
+    this.complainService
+      .fetchAccount()
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (_accountResponse) => {
+          const payload = {
+            complainRefNo: this.dispute.complainRefNo,
+            complainStatus: status,
+            complainRemarks: this.remarks,
+          };
 
-          complainStatus: status,
-          complainRemarks: this.remarks,
-        };
-
-        this.complainService.updateComplaint(payload).subscribe({
-          next: (response) => {
-            this.alertService.showCommonAlertMessage(
-              response.responseMessage,
-              response.responseCode
-            );
-            this.router.navigate(['/admin/complain/list']);
-          },
-          error: (error: any) => {
-            this.alertService.showCommonAlertMessage(
-              error.error?.responseMessage || 'Failed to submit complaint'
-            );
-            console.error('Error submitting complaint:', error);
-          },
-        });
-      },
-      error: (error: any) => {
-        this.alertService.showCommonAlertMessage(
-          error.error?.responseMessage || 'Failed to submit complaint'
-        );
-        console.error('Error submitting complaint:', error);
-      },
-    });
+          this.complainService
+            .updateComplaint(payload)
+            .pipe(takeUntil(this.$unsubscribe))
+            .subscribe({
+              next: (response) => {
+                this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
+                this.router.navigate(['/admin/complain/list']);
+              },
+              error: (error: any) => {
+                this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Failed to submit complaint');
+              },
+            });
+        },
+        error: (error: any) => {
+          this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Failed to submit complaint');
+        },
+      });
   }
 
-  toggleForm() {
+  toggleForm(): void {
     this.showForm = !this.showForm;
   }
-  submitAction() {
+
+  submitAction(): void {
     const payload = {
       complainRefNo: this.dispute.complainRefNo,
       complainStatus: 2,
       complainRemarks: this.remarks,
     };
 
-    this.complainService.updateComplaint(payload).subscribe({
-      next: (response) => {
-        if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showCommonAlertMessage(
-            response.responseMessage,
-            response.responseCode
-          );
-          this.showForm = false;
-          this.router.navigate(['/admin/complain/list']);
-        }
-      },
-      error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          error.error?.responseMessage || 'Failed to submit action'
-        );
-      },
-    });
+    this.complainService
+      .updateComplaint(payload)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (response) => {
+          if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
+            this.showForm = false;
+            this.router.navigate(['/admin/complain/list']);
+          }
+        },
+        error: (error) => {
+          this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Failed to submit action');
+        },
+      });
   }
 
   getUserTypeLabel(userType: number): string {
-    const userTypeObj = this.userTypeList.find(
-      (type) => type.value === String(userType)
-    );
+    const userTypeObj = this.userTypeList.find((type) => type.value === String(userType));
     return userTypeObj ? userTypeObj.label : 'Unknown';
+  }
+
+  goBack(): void {
+    this.location.back();
   }
 }
