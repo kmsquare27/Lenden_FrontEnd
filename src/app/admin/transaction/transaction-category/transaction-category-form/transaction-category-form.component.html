@@ -1,140 +1,178 @@
-<div class="col-12">
-  <div class="card" *ngIf="editForm">
-    <div class="card-title">
-      <h3>
-        {{
-          transactionCategory?.transactionCategoryCode !== null
-            ? "Edit"
-            : "Create"
-        }}
-        Category
-      </h3>
-    </div>
-    <div class="col-12">
-      <form [formGroup]="editForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12"
-        >
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionCategoryName">Category Name</label>
+<div class="w-full">
+  <p-card *ngIf="editForm">
+    <ng-template pTemplate="header">
+      <div class="px-6 pt-6 pb-4">
+        <h3 class="text-2xl font-semibold text-surface-900">
+          {{
+            transactionCategory?.transactionCategoryCode !== null
+              ? 'Edit Transaction Category'
+              : 'Create Transaction Category'
+          }}
+        </h3>
+      </div>
+    </ng-template>
+
+    <form [formGroup]="editForm" class="p-6">
+      <!-- Form Fields Grid -->
+      <div class="max-w-4xl mx-auto space-y-6">
+        <!-- Basic Information Section -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Category Name -->
+          <div class="flex flex-col gap-2">
+            <label for="transactionCategoryName" class="font-medium text-surface-900">
+              Category Name <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="transactionCategoryName"
-              type="text"
               formControlName="transactionCategoryName"
+              placeholder="Enter category name"
+              class="w-full"
             />
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionCategoryCode">Category Code</label>
+          <!-- Category Code -->
+          <div class="flex flex-col gap-2">
+            <label for="transactionCategoryCode" class="font-medium text-surface-900">
+              Category Code <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="transactionCategoryCode"
-              type="text"
               formControlName="transactionCategoryCode"
+              placeholder="Enter category code"
               [readonly]="transactionCategory?.transactionCategoryCode !== null"
+              class="w-full"
             />
           </div>
 
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionCategoryDescription"
-              >Category Description</label
-            >
-            <input
-              pInputText
+          <!-- Category Description -->
+          <div class="flex flex-col gap-2 md:col-span-2">
+            <label for="transactionCategoryDescription" class="font-medium text-surface-900">
+              Category Description
+            </label>
+            <textarea
+              pInputTextarea
               id="transactionCategoryDescription"
-              type="text"
               formControlName="transactionCategoryDescription"
-            />
+              placeholder="Enter category description"
+              rows="3"
+              class="w-full"
+            ></textarea>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionCountMonthlyLimit"
-              >Count Monthly Limit</label
-            >
-            <input
-              pInputText
-              id="transactionCountMonthlyLimit"
-              type="number"
-              min="-1"
+        </div>
+
+        <!-- Transaction Limits Section -->
+        <p-divider />
+        <h4 class="text-lg font-semibold text-surface-900 mb-4">Transaction Limits</h4>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- Count Monthly Limit -->
+          <div class="flex flex-col gap-2">
+            <label for="transactionCountMonthlyLimit" class="font-medium text-surface-900"> Count Monthly Limit </label>
+            <p-inputnumber
+              inputId="transactionCountMonthlyLimit"
               formControlName="transactionCountMonthlyLimit"
+              placeholder="0"
+              [min]="-1"
+              [useGrouping]="false"
+              mode="decimal"
+              class="w-full"
             />
+            <small class="text-surface-500">Use -1 for unlimited</small>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionCountDailyLimit"
-              >Count Daily Limit</label
-            >
-            <input
-              pInputText
-              id="transactionCountDailyLimit"
-              type="number"
-              min="-1"
+
+          <!-- Count Daily Limit -->
+          <div class="flex flex-col gap-2">
+            <label for="transactionCountDailyLimit" class="font-medium text-surface-900"> Count Daily Limit </label>
+            <p-inputnumber
+              inputId="transactionCountDailyLimit"
               formControlName="transactionCountDailyLimit"
+              placeholder="0"
+              [min]="-1"
+              [useGrouping]="false"
+              mode="decimal"
+              class="w-full"
             />
+            <small class="text-surface-500">Use -1 for unlimited</small>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionAmountMonthlyMaxLimit"
-              >Amount Monthly Max Limit</label
-            >
-            <input
-              pInputText
-              id="transactionAmountMonthlyMaxLimit"
-              type="number"
-              min="-1"
+
+          <!-- Amount Monthly Max Limit -->
+          <div class="flex flex-col gap-2">
+            <label for="transactionAmountMonthlyMaxLimit" class="font-medium text-surface-900">
+              Amount Monthly Max Limit
+            </label>
+            <p-inputnumber
+              inputId="transactionAmountMonthlyMaxLimit"
               formControlName="transactionAmountMonthlyMaxLimit"
+              placeholder="0.00"
+              [min]="-1"
+              [minFractionDigits]="2"
+              [maxFractionDigits]="2"
+              mode="decimal"
+              class="w-full"
             />
+            <small class="text-surface-500">Use -1 for unlimited</small>
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="transactionAmountDailyMaxLimit"
-              >Amount Daily Max Limit</label
-            >
-            <input
-              pInputText
-              id="transactionAmountDailyMaxLimit"
-              type="number"
-              min="-1"
+
+          <!-- Amount Daily Max Limit -->
+          <div class="flex flex-col gap-2">
+            <label for="transactionAmountDailyMaxLimit" class="font-medium text-surface-900">
+              Amount Daily Max Limit
+            </label>
+            <p-inputnumber
+              inputId="transactionAmountDailyMaxLimit"
               formControlName="transactionAmountDailyMaxLimit"
+              placeholder="0.00"
+              [min]="-1"
+              [minFractionDigits]="2"
+              [maxFractionDigits]="2"
+              mode="decimal"
+              class="w-full"
             />
-          </div>
-
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <p-checkbox
-              formControlName="isVisibleCategory"
-              inputId="isVisibleCategory"
-              [binary]="true"
-            ></p-checkbox>
-            <label for="isVisibleCategory" class="mx-2">Is Visible</label>
-          </div>
-
-          <div
-            *ngIf="isEditMode"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <p-checkbox
-              formControlName="isActive"
-              inputId="isActive"
-              [binary]="true"
-            ></p-checkbox>
-            <label for="isActive" class="mx-2">Is Active</label>
+            <small class="text-surface-500">Use -1 for unlimited</small>
           </div>
         </div>
 
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="previousState()"
-          >
-            Cancel
-          </button>
-          <button
-            [disabled]="editForm.invalid || isSaving"
-            class="btn btn-primary m-1"
-            type="button"
-            (click)="submit()"
-          >
-            Submit
-          </button>
+        <!-- Status Section -->
+        <p-divider />
+        <h4 class="text-lg font-semibold text-surface-900 mb-4">Status Settings</h4>
+
+        <div class="flex flex-col gap-4">
+          <!-- Is Visible Category -->
+          <div class="flex items-center gap-3">
+            <p-checkbox formControlName="isVisibleCategory" inputId="isVisibleCategory" [binary]="true" />
+            <label for="isVisibleCategory" class="font-medium text-surface-900 cursor-pointer">
+              Is Visible Category
+            </label>
+          </div>
+
+          <!-- Is Active (Edit Mode Only) -->
+          <div *ngIf="isEditMode" class="flex items-center gap-3">
+            <p-checkbox formControlName="isActive" inputId="isActive" [binary]="true" />
+            <label for="isActive" class="font-medium text-surface-900 cursor-pointer"> Is Active </label>
+          </div>
         </div>
-      </form>
-    </div>
-  </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-center gap-3 mt-8 pt-6 border-t border-surface-200">
+        <p-button
+          label="Cancel"
+          icon="pi pi-times"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="previousState()"
+        />
+        <p-button
+          label="Submit"
+          icon="pi pi-check"
+          severity="primary"
+          [disabled]="editForm.invalid || isSaving"
+          [loading]="isSaving"
+          (onClick)="submit()"
+        />
+      </div>
+    </form>
+  </p-card>
 </div>
