@@ -1,22 +1,21 @@
-<div class="col-12">
-  <div class="card">
-    <div class="card-title">
-      <h3>
+<div class="w-full">
+  <div class="mb-4 mt-2 p-2">
+      <h3 class="text-2xl font-semibold text-900 m-0">
         {{ isEditMode ? "Details of " : "Create Distributor" }} Cashout Request
       </h3>
-    </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="distributorPayoutForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column col-lg-6 col-md-12 col-sm-12"
-        >
+  </div>
+  <div class="surface-card p-4 shadow-2 border-round w-full max-auto"> 
+    <div class="w-full flex justify-center">
+      <form [formGroup]="distributorPayoutForm" class="w-full max-w-3xl">
+        <div class="flex flex-col w-full gap-4">
+          <!-- Distributor Identity Dropdown (Create Mode) -->
           <div
             *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
           >
-            <label htmlFor="distributorIdentity"
-              >Distributor Identity <span class="required">*</span></label
-            >
+            <label htmlFor="distributorIdentity" class="font-medium text-900">
+              Distributor Identity <span class="text-red-500">*</span>
+            </label>
             <p-dropdown
               [options]="distributorList"
               placeholder="Select Distributor"
@@ -24,6 +23,7 @@
               optionLabel="displayName"
               optionValue="walletNo"
               [filter]="true"
+              styleClass="w-full"
               (onChange)="
                 setDistributorName(distributorPayoutForm?.value.userIdentity);
                 onUserChange()
@@ -31,49 +31,61 @@
             ></p-dropdown>
           </div>
 
+          <!-- Distributor Identity Input (Edit Mode) -->
           <div
             *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
           >
-            <label for="userIdentity"
-              >Distributor Identity <span class="required">*</span></label
-            >
+            <label for="userIdentity" class="font-medium text-900">
+              Distributor Identity <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="userIdentity"
               type="text"
               formControlName="userIdentity"
               readonly
+              class="w-full"
             />
           </div>
 
+          <!-- Amount (Create Mode) -->
           <div
             *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
           >
-            <label for="amount">Amount <span class="required">*</span></label>
+            <label for="amount" class="font-medium text-900">
+              Amount <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="amount"
               type="number"
               formControlName="amount"
+              class="w-full"
             />
           </div>
+
+          <!-- Amount (Edit Mode) -->
           <div
             *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
           >
-            <label for="amount">Amount <span class="required">*</span></label>
+            <label for="amount" class="font-medium text-900">
+              Amount <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="amount"
               type="number"
               formControlName="amount"
               readonly
+              class="w-full"
             />
           </div>
 
-          <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
+          <!-- Payout Other Bank Checkbox -->
+          <div class="flex flex-col gap-2 w-full">
             <p-checkbox
               [binary]="true"
               formControlName="payoutOtherBank"
@@ -82,32 +94,37 @@
             ></p-checkbox>
           </div>
 
+          <!-- Bank Info (Default Bank) -->
           <div
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
             *ngIf="!distributorPayoutForm.get('payoutOtherBank')?.value"
           >
-            <label for="bankInfo"
-              >Bank Info <span class="required">*</span></label
-            >
+            <label for="bankInfo" class="font-medium text-900">
+              Bank Info <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="bankInfo"
               type="text"
               formControlName="bankName"
               readonly
+              class="w-full"
             />
           </div>
+
+          <!-- Other Bank Details -->
           <div
             *ngIf="distributorPayoutForm.get('payoutOtherBank')?.value"
-            class="w-100"
+            class="w-full flex flex-col gap-4"
           >
+            <!-- Choose Bank -->
             <div
               *ngIf="!isEditMode"
-              class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+              class="flex flex-col gap-2 w-full"
             >
-              <label for="bankId"
-                >Choose Bank <span class="required">*</span></label
-              >
+              <label for="bankId" class="font-medium text-900">
+                Choose Bank <span class="text-red-500">*</span>
+              </label>
               <p-dropdown
                 [options]="bankList"
                 optionLabel="label"
@@ -127,10 +144,11 @@
               </p-dropdown>
             </div>
 
-            <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-              <label for="branchName"
-                >Select Bank Branch <span class="required">*</span></label
-              >
+            <!-- Bank Branch -->
+            <div class="flex flex-col gap-2 w-full">
+              <label for="branchName" class="font-medium text-900">
+                Select Bank Branch <span class="text-red-500">*</span>
+              </label>
               <p-dropdown
                 [options]="branchList"
                 optionLabel="branchName"
@@ -148,48 +166,59 @@
               >
               </p-dropdown>
             </div>
-            <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-              <label for="routingNumber"
-                >Routing No. <span class="required">*</span></label
-              >
+
+            <!-- Routing Number -->
+            <div class="flex flex-col gap-2 w-full">
+              <label for="routingNumber" class="font-medium text-900">
+                Routing No. <span class="text-red-500">*</span>
+              </label>
               <input
                 pInputText
                 id="routingNumber"
                 type="text"
                 formControlName="routingNumber"
                 readonly
+                class="w-full"
               />
             </div>
-            <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-              <label for="accountName"
-                >Account Name <span class="required">*</span></label
-              >
+
+            <!-- Account Name -->
+            <div class="flex flex-col gap-2 w-full">
+              <label for="accountName" class="font-medium text-900">
+                Account Name <span class="text-red-500">*</span>
+              </label>
               <input
                 pInputText
                 id="accountName"
                 type="text"
                 formControlName="accountName"
+                class="w-full"
               />
             </div>
-            <div class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100">
-              <label for="accountNumber"
-                >Account No. <span class="required">*</span></label
-              >
+
+            <!-- Account Number -->
+            <div class="flex flex-col gap-2 w-full">
+              <label for="accountNumber" class="font-medium text-900">
+                Account No. <span class="text-red-500">*</span>
+              </label>
               <input
                 pInputText
                 id="toBankAccountNumber"
                 type="text"
                 formControlName="accountNumber"
+                class="w-full"
               />
             </div>
           </div>
+
+          <!-- Payout Date (Create Mode) -->
           <div
             *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
           >
-            <label for="withdrawalDate"
-              >Payout Date <span class="required">*</span></label
-            >
+            <label for="withdrawalDate" class="font-medium text-900">
+              Payout Date <span class="text-red-500">*</span>
+            </label>
             <p-calendar
               appendTo="body"
               dataType="string"
@@ -198,94 +227,85 @@
               inputId="icon"
               dateFormat="yy-mm-dd"
               [maxDate]="maxDate"
+              styleClass="w-full"
             ></p-calendar>
           </div>
+
+          <!-- Payout Date (Edit Mode) -->
           <div
             *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
           >
-            <label for="depositDate"
-              >Payout Date <span class="required">*</span></label
-            >
+            <label for="depositDate" class="font-medium text-900">
+              Payout Date <span class="text-red-500">*</span>
+            </label>
             <input
               pInputText
               id="withdrawalDate"
               type="text"
               formControlName="withdrawalDate"
               readonly
-            />
-          </div>
-          <div
-            *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <input
-              pInputText
-              id="transactionNumber"
-              type="text"
-              formControlName="transactionNumber"
-              readonly
-              hidden="hidden"
-            />
-          </div>
-          <div
-            *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <input
-              pInputText
-              id="transactionNumber"
-              type="text"
-              formControlName="transactionNumber"
-              readonly
-              hidden="hidden"
+              class="w-full"
             />
           </div>
 
+          <!-- Transaction Number (Hidden) -->
+          <div class="hidden">
+            <input
+              pInputText
+              id="transactionNumber"
+              type="text"
+              formControlName="transactionNumber"
+              readonly
+            />
+          </div>
+
+          <!-- Remarks (Create Mode) -->
           <div
             *ngIf="!isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
           >
-            <label for="remarks">Remarks</label>
+            <label for="remarks" class="font-medium text-900">Remarks</label>
             <input
               pInputText
               id="remarks"
               type="text"
               formControlName="remarks"
+              class="w-full"
             />
           </div>
+
+          <!-- Remarks (Edit Mode) -->
           <div
             *ngIf="isEditMode"
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
+            class="flex flex-col gap-2 w-full"
           >
-            <label for="remarks">Remarks</label>
+            <label for="remarks" class="font-medium text-900">Remarks</label>
             <input
               pInputText
               id="remarks"
               type="text"
               formControlName="remarks"
               readonly
+              class="w-full"
             />
           </div>
         </div>
-        <div class="m-3 col-lg-8 col-md-12 col-sm-12 text-center">
-          <!--          <button-->
-          <!--          class="btn btn-primary m-1"-->
-          <!--          (click)="checkSubmit()">-->
-          <!--            check-->
 
-          <!--          </button>-->
+        <!-- Submit Button -->
+        <div class="mt-6 w-full flex justify-center">
           <span *ngIf="!isEditMode">
             <button
-              class="btn btn-primary m-1"
+              pButton
+              type="button"
+              label="Submit"
+              class="p-button-primary"
               [disabled]="distributorPayoutForm.invalid"
               (click)="submit()"
-            >
-              Submit
-            </button>
+            ></button>
           </span>
           <span *ngIf="isEditMode">
-            <!-- <button class="btn btn-primary m-1" [disabled]="emoneyForm.invalid || this.emoneyDetails?.status !== 1" (click)="submit()">Update</button> -->
+            <!-- <button pButton type="button" label="Update" class="p-button-primary" [disabled]="distributorPayoutForm.invalid || this.emoneyDetails?.status !== 1" (click)="submit()"></button> -->
           </span>
         </div>
       </form>

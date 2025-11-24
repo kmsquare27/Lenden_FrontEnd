@@ -1,7 +1,9 @@
+/* eslint-disable no-prototype-builtins */
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { ApplicationConfigService } from '../config/application-config.service';
 
 @Injectable({
@@ -16,34 +18,24 @@ export class TempRequestService {
     protected commonService: CommonService,
     protected applicationConfigService: ApplicationConfigService
   ) {
-    this.resourceUrl =
-      this.applicationConfigService.getEndpointFor('admin/request');
+    this.resourceUrl = this.applicationConfigService.getEndpointFor('admin/request');
   }
 
   query(q: any): Observable<any> {
     const options: any = this.commonService.toQueryString(q);
-    return this.http.get<any>(
-      `${this.applicationConfigService.getEndpointFor(
-        'admin/temp/request'
-      )}?${options}`
-    );
+    return this.http.get<any>(`${this.applicationConfigService.getEndpointFor('admin/temp/request')}?${options}`);
   }
 
   queryRejectList(q: any): Observable<any> {
     const options: any = this.commonService.toQueryString(q);
     return this.http.get<any>(
-      `${this.applicationConfigService.getEndpointFor(
-        'admin/temp/reject/request'
-      )}?${options}`
+      `${this.applicationConfigService.getEndpointFor('admin/temp/reject/request')}?${options}`
     );
   }
   queryApprovedList(q: any): Observable<any> {
-    console.log('call coming upto service function');
     const options: any = this.commonService.toQueryString(q);
     return this.http.get<any>(
-      `${this.applicationConfigService.getEndpointFor(
-        'admin/temp/approved/request'
-      )}?${options}`
+      `${this.applicationConfigService.getEndpointFor('admin/temp/approved/request')}?${options}`
     );
   }
 
@@ -72,23 +64,16 @@ export class TempRequestService {
   }
 
   compareChanges(previousData: any, updatedData: any) {
-    let availableKeys = Object.keys(previousData);
-    let rowKeys = Object.keys(updatedData);
-    let matchingRowKeys = availableKeys.filter((k) => rowKeys.indexOf(k) > -1);
+    const availableKeys = Object.keys(previousData);
+    const rowKeys = Object.keys(updatedData);
+    const matchingRowKeys = availableKeys.filter((k) => rowKeys.indexOf(k) > -1);
     let changes = '';
     let havaChanges = false;
     matchingRowKeys.forEach((rk) => {
       if (updatedData[rk] !== previousData[rk]) {
         havaChanges = true;
         //matching value
-        changes +=
-          ' ' +
-          rk +
-          ' = "' +
-          previousData[rk] +
-          '" to "' +
-          updatedData[rk] +
-          '",';
+        changes += ' ' + rk + ' = "' + previousData[rk] + '" to "' + updatedData[rk] + '",';
       }
     });
     if (havaChanges) changes = 'Following data has been changed:' + changes;
@@ -113,9 +98,7 @@ export class TempRequestService {
       const updatedData = updatedDataArray[i];
 
       // Compare keys present in both objects
-      const commonKeys = Object.keys(previousData).filter((key) =>
-        updatedData?.hasOwnProperty(key)
-      );
+      const commonKeys = Object.keys(previousData).filter((key) => updatedData?.hasOwnProperty(key));
 
       commonKeys.forEach((key) => {
         if (updatedData[key] != previousData[key]) {
@@ -157,9 +140,7 @@ export class TempRequestService {
     const changeDetails: string[] = [];
     let haveChanges = false;
     const compareMenus = (previousMenu: any, updatedMenu: any) => {
-      const commonKeys = Object.keys(previousMenu).filter((key) =>
-        updatedMenu?.hasOwnProperty(key)
-      );
+      const commonKeys = Object.keys(previousMenu).filter((key) => updatedMenu?.hasOwnProperty(key));
 
       commonKeys.forEach((key) => {
         if (Array.isArray(previousMenu[key])) {
@@ -173,9 +154,7 @@ export class TempRequestService {
         } else if (updatedMenu[key] !== previousMenu[key]) {
           haveChanges = true;
           changeDetails.push(
-            `${updatedMenu[keyField]} = ${JSON.stringify(
-              previousMenu[key]
-            )} to ${JSON.stringify(updatedMenu[key])}`
+            `${updatedMenu[keyField]} = ${JSON.stringify(previousMenu[key])} to ${JSON.stringify(updatedMenu[key])}`
           );
         }
       });

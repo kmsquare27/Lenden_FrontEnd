@@ -1,4 +1,6 @@
 <div class="layout-wrapper" [ngClass]="containerClass">
+  <!-- Fixed blur backdrop - separate from topbar to prevent scroll flicker -->
+  <div class="layout-topbar-backdrop"></div>
   <app-topbar></app-topbar>
   <div
     class="layout-sidebar !px-3 pt-4 !top-[calc(var(--topbar-height,50px))] !w-[18.572rem] !mr-2 !right-auto !h-[calc(100vh-var(--topbar-height,50px))]"

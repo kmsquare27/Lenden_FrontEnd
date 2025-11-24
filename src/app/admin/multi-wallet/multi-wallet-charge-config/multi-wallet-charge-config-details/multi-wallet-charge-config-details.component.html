@@ -1,67 +1,99 @@
-<div class="card min-h-screen" *ngIf="
-      multiWalletChargeConfigUpdateForm && multiWalletChargeDetailsInfoList
-    ">
-  <div class="card-title mb-3">
-    <h3>Update Multi Wallet Charge Configuration</h3>
-  </div>
-  <div class="col-12 border-red">
-    <form [formGroup]="multiWalletChargeConfigUpdateForm" class="form-container">
-      <div
-        class="p-fluid p-formgrid grid d-flex flex-column col-lg-10 col-md-10 col-sm-12 border border-gray-300 rounded-md">
-        <div class="container my-2">
-          <label htmlFor="transactionFeatureCode">Feature Name<span class="required">*</span></label>
-          <input pInputText id="transactionFeatureCode" type="text" formControlName="transactionFeatureCode"
-            [(ngModel)]="featureName" readonly />
-        </div>
-        <div formArrayName="multiWalletChargeDetailsInfoList">
-          <div *ngFor="
-                let chargeGroup of multiWalletChargeDetailsInfoList.controls;
-                let i = index
-              " [formGroupName]="i">
-            <div class="container">
-              <div class="row mb-2 border border-gray-300 rounded-md mx-2 my-3 pb-3">
-                <div class="col-12 shadow-sm mb-2 bg-gray-100 py-2">
-                  <h5>Wallet {{i + 1}}</h5>
+<div class="min-h-screen p-4" *ngIf="multiWalletChargeConfigUpdateForm && multiWalletChargeDetailsInfoList">
+  <div class="mx-auto">
+    <div class="mb-6">
+      <h3 class="text-2xl font-semibold text-gray-800">Update Multi Wallet Charge Configuration</h3>
+    </div>
+    
+    <div class="flex justify-center mt-8">
+      <form [formGroup]="multiWalletChargeConfigUpdateForm" class="w-full max-w-6xl">
+        <div class="bg-white rounded-lg border border-gray-300 p-6 shadow-sm">
+          <!-- Feature Name Field -->
+          <div class="mb-6">
+            <label htmlFor="transactionFeatureCode" class="block text-sm font-medium text-gray-700 mb-2">
+              Feature Name <span class="text-red-500">*</span>
+            </label>
+            <input 
+              pInputText 
+              id="transactionFeatureCode" 
+              type="text" 
+              formControlName="transactionFeatureCode"
+              [(ngModel)]="featureName" 
+              readonly 
+              class="w-full" />
+          </div>
+
+          <!-- Wallet Configurations -->
+          <div formArrayName="multiWalletChargeDetailsInfoList" class="space-y-4">
+            <div *ngFor="let chargeGroup of multiWalletChargeDetailsInfoList.controls; let i = index" 
+                 [formGroupName]="i">
+              <div class="border border-gray-300 rounded-lg overflow-hidden">
+                <!-- Wallet Header -->
+                <div class="bg-gray-100 px-4 py-3 border-b border-gray-300">
+                  <h5 class="text-base font-semibold text-gray-800">Wallet {{i + 1}}</h5>
                 </div>
-                <!-- Wallet Field -->
-                <div class="col-12 col-md-4 mb-2">
-                  <label for="walletId" class="block font-medium mb-1">Wallet</label>
-                  <input pInputText id="walletId" type="text" formControlName="walletId" readonly
-                    class="w-full p-2 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400" />
-                </div>
-                <!-- Charge Value Field -->
-                <div class="col-12 col-md-4 mb-2">
-                  <label for="chargeValueInPercent" class="block font-medium mb-1">
-                    Charge Value (Percent)<span class="required">*</span>
-                  </label>
-                  <input pInputText id="chargeValueInPercent" placeholder="Percent %" type="number"
-                    (change)="updateChargeValue($event, i)" formControlName="chargeValueInPercent"
-                    class="w-full p-2 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400" />
-                </div>
-                <!-- Priority Field -->
-                <div class="col-12 col-md-4 mb-2">
-                  <label for="priority" class="block font-medium mb-1">
-                    Priority<span class="required">*</span>
-                  </label>
-                  <p-dropdown [options]="priorityRangeList" [filter]="true" placeholder="Select Priority"
-                    formControlName="priority" class="w-full"></p-dropdown>
+                
+                <!-- Wallet Fields -->
+                <div class="p-4 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <!-- Wallet Field -->
+                  <div>
+                    <label for="walletId-{{i}}" class="block text-sm font-medium text-gray-700 mb-2">
+                      Wallet
+                    </label>
+                    <input 
+                      pInputText 
+                      id="walletId-{{i}}" 
+                      type="text" 
+                      formControlName="walletId" 
+                      readonly
+                      class="w-full" />
+                  </div>
+
+                  <!-- Charge Value Field -->
+                  <div>
+                    <label for="chargeValueInPercent-{{i}}" class="block text-sm font-medium text-gray-700 mb-2">
+                      Charge Value (Percent) <span class="text-red-500">*</span>
+                    </label>
+                    <input 
+                      pInputText 
+                      id="chargeValueInPercent-{{i}}" 
+                      placeholder="Percent %" 
+                      type="number"
+                      (change)="updateChargeValue($event, i)" 
+                      formControlName="chargeValueInPercent"
+                      class="w-full" />
+                  </div>
+
+                  <!-- Priority Field -->
+                  <div>
+                    <label for="priority-{{i}}" class="block text-sm font-medium text-gray-700 mb-2">
+                      Priority <span class="text-red-500">*</span>
+                    </label>
+                    <p-dropdown 
+                      [options]="priorityRangeList" 
+                      [filter]="true" 
+                      placeholder="Select Priority"
+                      formControlName="priority"
+                      appendTo="body"
+                      styleClass="w-full">
+                    </p-dropdown>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="container text-center">
-          <div class="row">
-            <div class="col-12">
-              <button class="btn btn-primary m-1" type="button" (click)="submit()"
-                [disabled]="checkSubmissionValidity()">
-                Submit
-              </button>
-            </div>
+          <!-- Submit Button -->
+          <div class="flex justify-center mt-6">
+            <p-button 
+              label="Submit" 
+              icon="pi pi-check" 
+              (onClick)="submit()"
+              [disabled]="checkSubmissionValidity()"
+              styleClass="p-button-primary">
+            </p-button>
           </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
   </div>
 </div>
