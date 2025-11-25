@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ConfirmationService } from 'primeng/api';
+import { Router } from '@angular/router';
 import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
@@ -16,7 +16,6 @@ import { ConfirmationDialogService } from 'src/app/shared/services/confirmation-
 import { DynamicDialogService } from 'src/app/shared/services/dynamic-dialog.service';
 
 import { IMakerCheckerRequest, IMakerCheckerRequestFilter } from '../maker-checker-request';
-import { MakerCheckerRequestDetailsComponent } from '../maker-checker-request-details/maker-checker-request-details.component';
 
 @Component({
   selector: 'app-maker-checker-request-list',
@@ -89,22 +88,6 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
       },
       actions: [
         {
-          id: 'approve',
-          label: 'Approve',
-          icon: 'pi pi-check',
-          severity: 'success',
-          variant: 'text',
-          showLabel: false,
-        },
-        {
-          id: 'reject',
-          label: 'Reject',
-          icon: 'pi pi-times',
-          severity: 'danger',
-          variant: 'text',
-          showLabel: false,
-        },
-        {
           id: 'details',
           label: 'View Details',
           icon: 'pi pi-eye',
@@ -132,10 +115,10 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
 
   constructor(
+    private router: Router,
     private dialogService: DynamicDialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private confirmationService: ConfirmationDialogService,
     private tempRequestService: TempRequestService
   ) {}
 
@@ -274,27 +257,27 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
 
   handleRowAction(actionId: string, rowData: any): void {
     if (actionId === 'approve' || actionId === 'reject') {
-      this.confirmationService.confirm({
-        message: `Are you sure that you want to ${actionId === 'approve' ? 'Approve' : 'Reject'}?`,
-        header: 'Update Status',
-        acceptButtonProps: {
-          label: `Yes, ${actionId === 'approve' ? 'Approve' : 'Reject'}`,
-          icon: actionId === 'approve' ? 'pi pi-check' : 'pi pi-times',
-        },
-        rejectButtonProps: { label: 'Cancel', icon: 'pi pi-times', class: 'p-button-text' },
-        accept: () => {
-          this.tempRequestService.checkRequest(rowData.id, actionId === 'approve' ? 1 : 0).subscribe({
-            next: (res) => {
-              if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-                this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-                this.getList();
-              } else {
-                this.alertService.showErrorMessage(res.body.responseMessage);
-              }
-            },
-          });
-        },
-      });
+      // this.confirmationService.confirm({
+      //   message: `Are you sure that you want to ${actionId === 'approve' ? 'Approve' : 'Reject'}?`,
+      //   header: 'Update Status',
+      //   acceptButtonProps: {
+      //     label: `Yes, ${actionId === 'approve' ? 'Approve' : 'Reject'}`,
+      //     icon: actionId === 'approve' ? 'pi pi-check' : 'pi pi-times',
+      //   },
+      //   rejectButtonProps: { label: 'Cancel', icon: 'pi pi-times', class: 'p-button-text' },
+      //   accept: () => {
+      //     this.tempRequestService.checkRequest(rowData.id, actionId === 'approve' ? 1 : 0).subscribe({
+      //       next: (res) => {
+      //         if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+      //           this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+      //           this.getList();
+      //         } else {
+      //           this.alertService.showErrorMessage(res.body.responseMessage);
+      //         }
+      //       },
+      //     });
+      //   },
+      // });
     } else if (actionId === 'details') {
       this.showDetails(rowData);
     }
@@ -304,17 +287,8 @@ export class MakerCheckerRequestListComponent implements OnInit, OnDestroy {
   }
 
   showDetails(details: any): void {
-    const isMobile = window.innerWidth <= 768;
-    this.ref = this.dialogService.open(MakerCheckerRequestDetailsComponent, {
-      data: details,
-      header: details.featureCode,
-      width: isMobile ? '70%' : '40%',
-      maximizable: true,
-    });
-    this.ref.onClose.subscribe(() => {
-      if (this.tempRequestService.checkStatusUpdated()) {
-        this.getList();
-      }
+    this.router.navigate(['/admin/requests/pending/details'], {
+      state: { details },
     });
   }
 
