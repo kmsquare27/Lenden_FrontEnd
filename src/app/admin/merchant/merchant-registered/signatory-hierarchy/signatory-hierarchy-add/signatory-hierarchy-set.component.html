@@ -1,54 +1,94 @@
-<div class="col-12">
-  <div class="card">
-    <div class="card-title">
-      <h3>
-        {{ isEditMode ? "Details of " : "Set" }} Signatory Hierarchy
-      </h3>
-    </div>
-    <div class="col-12 border-red">
-      <form [formGroup]="signatoryHierarchySetForm" class="form-container">
-        <div
-          class="p-fluid p-formgrid grid d-flex flex-column col-lg-6 col-md-12 col-sm-12"
+<p-card styleClass="shadow-sm">
+  <ng-template #header>
+    <h3 class="text-lg font-semibold text-surface-800 mb-0 text-center">
+      {{ isEditMode ? 'Details of' : 'Set' }} Signatory Hierarchy
+    </h3>
+  </ng-template>
+
+  <form [formGroup]="signatoryHierarchySetForm" class="p-fluid max-w-2xl mx-auto">
+    <div class="space-y-4">
+      <!-- Merchant Identity -->
+      <div class="space-y-2">
+        <label for="merchantIdentity" class="block text-sm font-medium text-surface-700">
+          Merchant Identity <span class="text-red-500">*</span>
+        </label>
+        <p-select
+          id="merchantIdentity"
+          [options]="merchantList"
+          placeholder="Select Merchant"
+          formControlName="merchantIdentity"
+          optionLabel="displayLabel"
+          optionValue="phoneNumber"
+          [filter]="true"
+          [showClear]="true"
+          class="w-full"
         >
-          <div
-            class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100"
-          >
-            <label htmlFor="merchantIdentity"
-            >Merchant Identity <span class="required">*</span></label
-            >
-            <p-dropdown
-              [options]="merchantList"
-              placeholder="Select Merchant"
-              formControlName="merchantIdentity"
-              optionLabel="phoneNumber"
-              optionValue="phoneNumber"
-              [filter]="true"
-            ></p-dropdown>
-          </div>
+          <ng-template let-merchant pTemplate="item">
+            <div class="flex flex-col">
+              <span class="font-medium">{{ merchant.phoneNumber }} | {{ merchant.fullName }}</span>
+            </div>
+          </ng-template>
+          <ng-template let-merchant pTemplate="selectedItem">
+            <span>{{ merchant.phoneNumber }} | {{ merchant.fullName }}</span>
+          </ng-template>
+        </p-select>
+        <small
+          *ngIf="
+            signatoryHierarchySetForm.controls['merchantIdentity'].touched &&
+            signatoryHierarchySetForm.controls['merchantIdentity'].hasError('required')
+          "
+          class="text-red-500 block"
+        >
+          Merchant Identity is required
+        </small>
+      </div>
 
-          <div
-            class="form-group m-1 col-lg-8 col-md-12 col-sm-12 w-100"
-          >
-            <label for="hierarchyCount">Hierarchy Level <span class="required">*</span></label>
-            <input
-              pInputText
-              id="hierarchyCount"
-              type="number"
-              formControlName="hierarchyCount"
-            />
-          </div>
-
-
-          <button
-            class="btn btn-primary m-1"
-            [disabled]="signatoryHierarchySetForm.invalid"
-            (click)="submit()"
-          >
-            Submit
-          </button>
-
-        </div>
-      </form>
+      <!-- Hierarchy Level -->
+      <div class="space-y-2">
+        <label for="hierarchyCount" class="block text-sm font-medium text-surface-700">
+          Hierarchy Level <span class="text-red-500">*</span>
+        </label>
+        <input
+          pInputText
+          id="hierarchyCount"
+          type="number"
+          formControlName="hierarchyCount"
+          placeholder="Enter hierarchy level (2-10)"
+          [min]="2"
+          [max]="10"
+          class="w-full"
+        />
+        <small
+          *ngIf="
+            signatoryHierarchySetForm.controls['hierarchyCount'].touched &&
+            signatoryHierarchySetForm.controls['hierarchyCount'].hasError('required')
+          "
+          class="text-red-500 block"
+        >
+          Hierarchy Level is required
+        </small>
+        <small
+          *ngIf="
+            signatoryHierarchySetForm.controls['hierarchyCount'].touched &&
+            (signatoryHierarchySetForm.controls['hierarchyCount'].hasError('min') ||
+              signatoryHierarchySetForm.controls['hierarchyCount'].hasError('max'))
+          "
+          class="text-red-500 block"
+        >
+          Hierarchy Level must be between 2 and 10
+        </small>
+      </div>
     </div>
-  </div>
-</div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end gap-3 pt-4 border-t border-surface-200 mt-6">
+      <p-button
+        label="Submit"
+        icon="pi pi-check"
+        size="small"
+        [disabled]="signatoryHierarchySetForm.invalid"
+        (onClick)="submit()"
+      ></p-button>
+    </div>
+  </form>
+</p-card>

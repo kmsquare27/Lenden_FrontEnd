@@ -1,182 +1,374 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { saveAs } from 'file-saver';
-import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { OverlayPanel } from 'primeng/overlaypanel';
-import { TableLazyLoadEvent } from 'primeng/table';
+import saveAs from 'file-saver';
+import { ConfirmationService } from 'primeng/api';
+import { DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import {
+  EMONEY_STATUS,
   EMONEY_STATUS_STYLE,
   formatNumberWithFourDecimals,
   getOnlyStatusList,
 } from 'src/app/shared/common/common.constant';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterApplyEvent,
+  AdvancedFilterField,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { DataTableConfig, DataTableEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 
-import { EmoneyUploadedDocumentDetailsComponent } from '../../emoney/emoney-uploaded-document-details/emoney-uploaded-document-details.component';
 import { IEmoneyRequestFilter } from '../../emoney/emoney.model';
 import { EmoneyService } from '../../emoney/emoney.service';
-import { PayoutService } from '../../payout/payout.service';
-import { UserType } from '../../transaction/settlement-configuration/settlement-configuration.model';
 
 @Component({
-  selector: 'app-emoney-all-request-list',
+  selector: 'app-payout-all-request-list',
   templateUrl: './payout-all-request-list.component.html',
   styleUrls: ['./payout-all-request-list.component.scss'],
-  providers: [DialogService],
   standalone: false,
 })
 export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+
+  tableConfig!: DataTableConfig;
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
+  appliedFilters: { key: string; label: string; value: any }[] = [];
   queryModel: IEmoneyRequestFilter = new IEmoneyRequestFilter(0, 10);
   requestList: any[] = [];
-  isLoading = false;
-  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
-  predicate = 'id';
-  ascending = true;
-
-  itemsPerPage = ITEMS_PER_PAGE;
-  totalItems = 0;
-  // page = 1;
   totalSize = 0;
-  bankList: { label: string; value: string }[] = [];
-  status = [
-    { name: 'Active', value: 'true' },
-    { name: 'Inactive', value: 'false' },
-  ];
-  ref: DynamicDialogRef | any;
-  maxFromDate: any = new Date();
-  minFromDate: any;
-  maxToDate: any = new Date();
-  minToDate: any;
-  emoneyStatus: any = [];
+  loading = false;
+  public formatNumberWithFourDecimals = formatNumberWithFourDecimals;
+  emoneyStatus = EMONEY_STATUS;
+  ref?: DynamicDialogRef;
 
-  unsubscribe$ = new Subject<void>();
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     public router: Router,
-    public dialogService: DialogService,
     private alertService: AlertService,
     private commonService: CommonService,
-    private emoneyService: EmoneyService,
-    private payoutService: PayoutService
+    private emoneyService: EmoneyService
   ) {}
 
   ngOnInit(): void {
-    this.getBankList();
+    this.initializeTableConfig();
     this.getList();
-    this.emoneyStatus = getOnlyStatusList(true);
+    // this.emoneyStatus = getOnlyStatusList(true);
   }
 
   ngOnDestroy(): void {
+    if (this.ref) {
+      this.ref.close();
+    }
     this.unsubscribe$.next();
     this.unsubscribe$.complete();
   }
 
-  setMinMaxDate() {
-    this.maxFromDate = new Date(this.queryModel.toDate);
-    this.minToDate = new Date(this.queryModel.fromDate);
-    this.minFromDate = new Date(this.queryModel.fromDate);
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'distributor-payout-all-requests-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'tnxRefNo',
+          header: 'Trx Ref.',
+          minWidth: '150px',
+          filterable: false,
+          copyable: true,
+        },
+        {
+          field: 'fromAccountNumber',
+          header: 'From A/C',
+          minWidth: '150px',
+          filterable: false,
+          copyable: true,
+        },
+        {
+          field: 'toAccountNumber',
+          header: 'To A/C',
+          minWidth: '150px',
+          filterable: false,
+          copyable: true,
+        },
+        {
+          field: 'userName',
+          header: 'Distributor Name',
+          minWidth: '180px',
+          filterable: false,
+        },
+        {
+          field: 'portalIdentity',
+          header: 'Initiator',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'approvedBy',
+          header: 'Checker',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'approvedBy',
+          header: 'Approver',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'amount',
+          header: 'Amount',
+          width: '150px',
+          dataType: 'number',
+          filterable: false,
+        },
+        {
+          field: 'bankName',
+          header: 'Bank',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'branchName',
+          header: 'Branch',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'accountName',
+          header: 'A/C Name',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'routingNumber',
+          header: 'Routing No.',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'withdrawalDate',
+          header: 'Withdrawal Date',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'transactionNumber',
+          header: 'Transaction No.',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'referenceNo',
+          header: 'Reference No.',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'approvedDate',
+          header: 'Approved Date',
+          minWidth: '150px',
+          dataType: 'date',
+          dateDisplayMode: 'date-only',
+          filterable: false,
+        },
+        {
+          field: 'userIdentity',
+          header: 'User Identity',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'statusLabel',
+          header: 'Status',
+          minWidth: '120px',
+          filterable: false,
+        },
+        {
+          field: 'checkerComments',
+          header: 'Comments (Approver)',
+          minWidth: '200px',
+          dataType: 'long-text',
+          remarksThreshold: 20,
+          remarksShowEllipsis: true,
+          remarksButtonLabel: '',
+          remarksPopoverTitle: 'Comments',
+          remarksButtonConfig: { severity: 'secondary', link: true },
+          filterable: false,
+        },
+        {
+          field: 'remarks',
+          header: 'Remarks',
+          minWidth: '200px',
+          dataType: 'long-text',
+          remarksThreshold: 20,
+          remarksShowEllipsis: true,
+          remarksButtonLabel: '',
+          remarksPopoverTitle: 'Remarks',
+          remarksButtonConfig: { severity: 'secondary', link: true },
+          filterable: false,
+        },
+      ],
+      features: {
+        filter: true,
+        export: true,
+        create: true,
+        rowHover: true,
+        frozenActionColumn: true,
+        alignFrozenActionColumn: 'right',
+      },
+      actions: [
+        {
+          id: 'details',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'info',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No distributor payout requests found.',
+      card: {
+        enabled: true,
+        title: 'Distributor Payout Requests',
+      },
+    };
   }
 
-  setMaxToDate(event?: any) {
-    const value = this.queryModel.fromDate;
-    if (event) {
-      this.queryModel.toDate = null;
-    }
-
-    if (!value) {
-      return;
-    }
-
-    this.maxToDate = new Date();
-    this.minToDate = new Date(value);
-  }
-
-  setDays(days: number) {
-    const to = new Date();
-    const from = new Date();
-    from.setDate(to.getDate() - days);
-    this.queryModel.fromDate = from;
-    this.queryModel.toDate = to;
-    this.setMaxToDate();
-  }
-
-  resetCalenders() {
-    this.queryModel.fromDate = null;
-    this.queryModel.toDate = null;
-    this.maxToDate = new Date();
-    this.minToDate = new Date();
-  }
-
-  protected getList() {
-    this.isLoading = true;
-    this.queryModel.userType = UserType.Distributor;
+  getList(): void {
+    this.loading = true;
+    this.queryModel.userType = 4;
     this.emoneyService
       .queryPayoutAll(this.queryModel)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
-          this.isLoading = false;
-          if (res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            return;
-          }
           this.queryModel.pageNumber = res.body.data.currentPage;
           this.queryModel.pageSize = res.body.data.pageSize;
           this.totalSize = res.body.data.totalItems;
-          this.requestList = [...res.body.data.data];
+          this.requestList = (res.body.data.data ?? []).map((item: any, index: number) => ({
+            ...item,
+            rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+            statusLabel: this.getEmoneyStatus(item.status),
+          }));
+          this.loading = false;
         },
-        error: (err: any) => {
-          this.isLoading = false;
+        error: () => {
+          this.loading = false;
         },
       });
   }
 
-  protected loadData(event: TableLazyLoadEvent) {
-    this.isLoading = true;
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.getList();
+        break;
+      }
+
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'export':
+        this.exportReport();
+        break;
+
+      case 'create':
+        this.router.navigate(['/admin/distributor/payout/request']);
+        break;
+
+      case 'action':
+        if (event.action === 'details') {
+          this.router.navigate(['/admin/distributor/payout/details'], {
+            state: { selectedRequest: event.data },
+          });
+        }
+        break;
+
+      case 'rowClick':
+        this.router.navigate(['/admin/distributor/payout/details'], {
+          state: { selectedRequest: event.data },
+        });
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          this.appliedFilters = this.appliedFilters.filter((f) => f.key !== event.filterKey);
+          if (event.filterKey === 'bankName') this.queryModel.bankName = null;
+          if (event.filterKey === 'userIdentity') this.queryModel.userIdentity = null;
+          this.queryModel.pageNumber = 0;
+          this.getList();
+        }
+        break;
+
+      case 'clearFilters':
+        this.appliedFilters = [];
+        this.queryModel = new IEmoneyRequestFilter(0, 10);
+        this.getList();
+        break;
+    }
+  }
+
+  toggleAdvancedFilter(event: any): void {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        { key: 'bankName', label: 'Bank Name', type: 'text', placeholder: 'Enter Bank Name' },
+        { key: 'userIdentity', label: 'User Identity', type: 'text', placeholder: 'Enter User Identity' },
+      ];
+
+      this.initialFilterValues = {
+        bankName: this.queryModel.bankName || null,
+        userIdentity: this.queryModel.userIdentity || null,
+      };
+    }
+
+    this.advancedFilter?.toggle(event);
+  }
+
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+    const f = event.filters;
+    this.queryModel.bankName = f['bankName'] ?? null;
+    this.queryModel.userIdentity = f['userIdentity'] ?? null;
+    this.queryModel.pageNumber = 0;
+
+    // Build applied filters for display
+    this.appliedFilters = [];
+    if (f['bankName']) {
+      this.appliedFilters.push({
+        key: 'bankName',
+        label: 'Bank Name',
+        value: f['bankName'],
+      });
+    }
+    if (f['userIdentity']) {
+      this.appliedFilters.push({
+        key: 'userIdentity',
+        label: 'User Identity',
+        value: f['userIdentity'],
+      });
+    }
+
     this.getList();
   }
 
-  protected showDetails(data: any) {
-    this.ref = this.dialogService.open(EmoneyUploadedDocumentDetailsComponent, {
-      data,
-      header: 'Uploaded Documents',
-      width: '70%',
-      maximizable: true,
-    });
-  }
-
-  protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
-      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
-    }
-
-    if (!this.isFilterEmpty()) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.getList();
-      op.hide();
-    }
-  }
-
-  protected onReset(op: OverlayPanel, event: Event) {
-    if (this.isFilterEmpty()) {
-      return; // avoid redundant reset
-    }
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
+  onAdvancedFilterReset(): void {
     this.queryModel = new IEmoneyRequestFilter(0, 10);
+    this.appliedFilters = [];
     this.getList();
-    op.hide();
   }
 
   isFilterEmpty(): boolean {
@@ -212,9 +404,6 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
             this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
           }
         },
-        error: (err: any) => {
-          console.log(err);
-        },
       });
   }
 
@@ -225,26 +414,5 @@ export class PayoutAllRequestListComponent implements OnInit, OnDestroy {
       type: 'application/vnd.ms.excel',
     });
     saveAs(file);
-  }
-
-  getBankList() {
-    this.payoutService
-      .getBankList()
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe({
-        next: (res) => {
-          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.bankList = res.data.map((bank: any) => ({
-              label: bank.bankName,
-              value: bank.bankName,
-            }));
-          } else {
-            this.alertService.showCommonAlertMessage('Failed to load banks', 'ERROR');
-          }
-        },
-        error: (err) => {
-          console.error('Error loading banks:', err);
-        },
-      });
   }
 }

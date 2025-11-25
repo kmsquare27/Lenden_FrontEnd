@@ -4,8 +4,19 @@
   [data]="feedbackList"
   [totalRecords]="totalSize"
   [loading]="loading"
+  [customTemplates]="customTemplates"
   (tableEvent)="handleTableEvent($event)"
 >
+  <ng-template #ratingTemplate let-rowData>
+    <div class="flex items-center gap-1">
+      <i
+        *ngFor="let star of [1, 2, 3, 4, 5]"
+        [class]="star <= rowData.rating ? 'pi pi-star-fill text-yellow-500' : 'pi pi-star text-gray-300'"
+        style="font-size: 1rem"
+      ></i>
+      <span class="ml-2 text-sm text-gray-600">({{ rowData.rating }})</span>
+    </div>
+  </ng-template>
 </app-reusable-data-table>
 
 <!-- Advanced Filter Popover -->

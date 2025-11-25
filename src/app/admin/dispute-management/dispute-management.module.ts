@@ -1,25 +1,25 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { NgModule } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { InputTextModule } from 'primeng/inputtext';
+import { SharedModule } from 'src/app/shared/shared.module';
+import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 
+import { ComplainformComponent } from './complainform/complainform.component';
+import { DisputeDetailsComponent } from './dispute-details/dispute-details.component';
 import { DisputeManagementRoutingModule } from './dispute-management-routing.module';
 import { DisputeListComponent } from './disputelist/disputelist.component';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
-import { ReactiveFormsModule, FormsModule } from '@angular/forms';
-import { DisputeDetailsComponent } from './dispute-details/dispute-details.component';
-import { ComplainformComponent } from './complainform/complainform.component';
 
 @NgModule({
-  declarations: [
-    DisputeDetailsComponent,
-    ComplainformComponent
-  ],
+  declarations: [DisputeDetailsComponent, ComplainformComponent, DisputeListComponent],
   imports: [
     CommonModule,
     DisputeManagementRoutingModule,
-    DisputeListComponent,
     UIComponentModule,
     ReactiveFormsModule,
     FormsModule,
+    InputTextModule,
+    SharedModule,
   ],
 })
 export class DisputeManagementModule {}

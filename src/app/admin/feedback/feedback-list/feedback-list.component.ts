@@ -1,12 +1,12 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { AfterViewInit, Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
 import { QueryModel } from 'src/app/shared/common/query.model';
 import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
 import {
-  AdvancedFilterField,
   AdvancedFilterApplyEvent,
+  AdvancedFilterField,
 } from 'src/app/shared/components/advanced-filter/advanced-filter.model';
 import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
@@ -31,8 +31,10 @@ export class IFeedbackFilter extends QueryModel {
   providers: [DialogService, DynamicDialogRef],
   standalone: false,
 })
-export class FeedbackListComponent implements OnInit, OnDestroy {
+export class FeedbackListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+  @ViewChild('ratingTemplate') ratingTemplate!: TemplateRef<any>;
+
   tableConfig!: DataTableConfig;
   queryModel: IFeedbackFilter = new IFeedbackFilter(0, 10);
   feedbackList: any[] = [];
@@ -43,6 +45,7 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
   // Advanced filter state
   advancedFilterFields: AdvancedFilterField[] = [];
   initialFilterValues: Record<string, any> = {};
+  customTemplates: { [key: string]: TemplateRef<any> } = {};
   $unsubscribe = new Subject<void>();
 
   ref: DynamicDialogRef | undefined;
@@ -96,6 +99,13 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
     this.$unsubscribe.complete();
   }
 
+  ngAfterViewInit(): void {
+    // Set up custom templates after view initialization
+    if (this.ratingTemplate) {
+      this.customTemplates['ratingTemplate'] = this.ratingTemplate;
+    }
+  }
+
   private initializeTableConfig(): void {
     this.tableConfig = {
       tableId: 'feedback-list-table',
@@ -127,9 +137,12 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
           header: 'Comments',
           minWidth: '200px',
           filterable: false,
-          truncate: true,
-          truncateLength: 50,
-          tooltipPosition: 'top',
+          dataType: 'long-text',
+          remarksThreshold: 50,
+          remarksShowEllipsis: true,
+          remarksButtonLabel: 'View More',
+          remarksPopoverTitle: 'Feedback Comments',
+          remarksButtonConfig: { severity: 'secondary', link: true },
         },
         {
           field: 'submitDate',
@@ -144,6 +157,7 @@ export class FeedbackListComponent implements OnInit, OnDestroy {
           header: 'Rating',
           width: '150px',
           filterable: false,
+          templateRef: 'ratingTemplate',
         },
       ],
       features: {

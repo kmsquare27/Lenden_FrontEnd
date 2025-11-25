@@ -1,32 +1,20 @@
-<div
-  class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm"
->
+<div class="flex flex-col space-y-4 md:space-y-0 md:flex-row md:justify-between md:items-center p-4 bg-white shadow-sm">
   <!-- Left side with title and subtitle -->
   <div class="flex flex-col space-y-2">
     <h1 class="text-2xl font-bold text-gray-800">
-      {{ isEditMode ? "Edit Merchant" : "Merchant Registration" }}
+      {{ isEditMode ? 'Edit Merchant' : 'Merchant Registration' }}
     </h1>
     <div class="flex items-center space-x-2 text-gray-600">
-      <i
-        class="fas"
-        [ngClass]="{ 'fa-user-plus': !isEditMode, 'fa-user-edit': isEditMode }"
-      ></i>
+      <i class="fas" [ngClass]="{ 'fa-user-plus': !isEditMode, 'fa-user-edit': isEditMode }"></i>
       <span class="text-md">
-        {{
-          isEditMode
-            ? "Edit Merchant Information"
-            : "Account Creation – Merchant Registration"
-        }}
+        {{ isEditMode ? 'Edit Merchant Information' : 'Account Creation – Merchant Registration' }}
       </span>
     </div>
   </div>
 
   <!-- Right side with buttons -->
   <div class="flex flex-col space-y-2 sm:flex-row sm:space-y-0 sm:space-x-3">
-    <button
-      class="btn btn-primary btn-md"
-      (click)="exportMerchantOnboardingTemplate()"
-    >
+    <button class="btn btn-primary btn-md" (click)="exportMerchantOnboardingTemplate()">
       <i class="fas fa-download mr-2"></i>
       <span>Download Template</span>
     </button>
@@ -34,13 +22,7 @@
       <i class="fas fa-upload mr-2"></i>
       <span>Bulk Upload</span>
     </button>
-    <input
-      #fileInput
-      type="file"
-      (change)="onBulkUpload($event)"
-      accept=".xlsx,.xls"
-      class="hidden"
-    />
+    <input #fileInput type="file" (change)="onBulkUpload($event)" accept=".xlsx,.xls" class="hidden" />
   </div>
 </div>
 
@@ -59,9 +41,8 @@
             class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"
             [ngClass]="{
               'bg-blue-300 text-white': i === currentStep,
-              'bg-white border-2 border-gray-300 text-gray-500':
-                i > currentStep,
-              'bg-green-500 text-white': i < currentStep
+              'bg-white border-2 border-gray-300 text-gray-500': i > currentStep,
+              'bg-green-500 text-white': i < currentStep,
             }"
           >
             <i *ngIf="i < currentStep" class="fas fa-check text-sm"></i>
@@ -73,7 +54,7 @@
             [ngClass]="{
               'text-blue-300 font-medium': i === currentStep,
               'text-gray-400': i > currentStep,
-              'text-green-500 font-medium': i < currentStep
+              'text-green-500 font-medium': i < currentStep,
             }"
           >
             {{ step }}
@@ -91,9 +72,7 @@
         </div>
 
         <!-- Stepper Items -->
-        <div
-          class="relative flex flex-wrap gap-y-4 justify-between items-start"
-        >
+        <div class="relative flex flex-wrap gap-y-4 justify-between items-start">
           <div
             *ngFor="let step of steps; let i = index"
             class="flex flex-col items-center min-w-[100px] sm:min-w-[120px] px-1 group relative"
@@ -111,16 +90,13 @@
               class="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 relative z-10"
               [ngClass]="{
                 'bg-blue-300 text-white': i === currentStep,
-                'bg-white border-2 border-gray-300 text-gray-500':
-                  i > currentStep,
+                'bg-white border-2 border-gray-300 text-gray-500': i > currentStep,
                 'bg-green-500 text-white': i < currentStep,
-                'border-2': i >= currentStep
+                'border-2': i >= currentStep,
               }"
             >
               <i *ngIf="i < currentStep" class="fas fa-check text-sm"></i>
-              <span *ngIf="i >= currentStep" class="text-sm font-medium">{{
-                i + 1
-              }}</span>
+              <span *ngIf="i >= currentStep" class="text-sm font-medium">{{ i + 1 }}</span>
             </div>
 
             <!-- Step Label -->
@@ -129,7 +105,7 @@
               [ngClass]="{
                 'text-blue-300 font-medium': i === currentStep,
                 'text-gray-400': i > currentStep,
-                'text-green-500 font-medium': i < currentStep
+                'text-green-500 font-medium': i < currentStep,
               }"
             >
               {{ step }}
@@ -141,7 +117,7 @@
               class="hidden md:block absolute h-0.5 w-[calc(100%-2rem)] top-4 left-[calc(50%+1rem)] -z-10"
               [ngClass]="{
                 'bg-green-500': i < currentStep,
-                'bg-gray-200': i >= currentStep
+                'bg-gray-200': i >= currentStep,
               }"
             ></div>
           </div>
@@ -155,11 +131,7 @@
       <h3 class="text-xl font-bold">{{ steps[currentStep] }}</h3>
     </div>
     <form [formGroup]="registrationForm" (ngSubmit)="onSubmit()">
-      <div
-        *ngIf="currentStep === 0"
-        [formGroup]="basicInfoForm"
-        class="flex flex-col gap-8 ml-4"
-      >
+      <div *ngIf="currentStep === 0" [formGroup]="basicInfoForm" class="flex flex-col gap-8 ml-4">
         <div class="card p-2">
           <!-- <label for="userType" class="font-bold text-lg">User Type</label>
           <input
@@ -218,9 +190,7 @@
         <div class="p-4 bg-white border rounded shadow-lg">
           <div class="grid grid-cols-2 gap-4">
             <div>
-              <label for="phone" class="block font-semibold">
-                Phone <span class="text-red-400">*</span>
-              </label>
+              <label for="phone" class="block font-semibold"> Phone <span class="text-red-400">*</span> </label>
               <input
                 id="phone"
                 formControlName="phone"
@@ -228,26 +198,16 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
                 [readonly]="isEditMode && !isReverted"
                 [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted,
                 }"
                 (input)="onPhoneChange()"
               />
-              <span
-                *ngIf="hasError('phone', 'required')"
-                class="text-red-500 text-sm"
-                >Phone is required</span
-              >
-              <span
-                *ngIf="hasError('phone', 'pattern')"
-                class="text-red-500 text-sm"
-                >Invalid Phone Number</span
-              >
+              <span *ngIf="hasError('phone', 'required')" class="text-red-500 text-sm">Phone is required</span>
+              <span *ngIf="hasError('phone', 'pattern')" class="text-red-500 text-sm">Invalid Phone Number</span>
             </div>
 
             <div>
-              <label for="walletNo" class="block font-semibold">
-                Wallet No <span class="text-red-400">*</span>
-              </label>
+              <label for="walletNo" class="block font-semibold"> Wallet No <span class="text-red-400">*</span> </label>
               <input
                 id="walletNo"
                 formControlName="walletNo"
@@ -268,16 +228,10 @@
                 type="text"
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
               />
-              <span
-                *ngIf="hasError('fullName', 'required')"
-                class="text-red-500 text-sm"
-                >Full Name is required</span
-              >
+              <span *ngIf="hasError('fullName', 'required')" class="text-red-500 text-sm">Full Name is required</span>
             </div>
             <div>
-              <label for="nid" class="block font-semibold">
-                NID <span class="text-red-400">*</span>
-              </label>
+              <label for="nid" class="block font-semibold"> NID <span class="text-red-400">*</span> </label>
               <input
                 id="nid"
                 formControlName="nid"
@@ -285,25 +239,15 @@
                 class="w-full p-1 border rounded focus:outline-none focus:ring-1 focus:ring-blue-400"
                 [readonly]="isEditMode && !isReverted"
                 [ngClass]="{
-                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted
+                  'bg-gray-100 cursor-not-allowed': isEditMode && !isReverted,
                 }"
               />
 
-              <span
-                *ngIf="hasError('nid', 'required')"
-                class="text-red-500 text-sm"
-                >NID is required</span
-              >
+              <span *ngIf="hasError('nid', 'required')" class="text-red-500 text-sm">NID is required</span>
 
-              <span
-                *ngIf="hasError('nid', 'pattern')"
-                class="text-red-500 text-sm"
-                >Invalid NID</span
-              >
+              <span *ngIf="hasError('nid', 'pattern')" class="text-red-500 text-sm">Invalid NID</span>
 
-              <span
-                *ngIf="hasError('nid', 'invalidLength')"
-                class="text-red-500 text-sm"
+              <span *ngIf="hasError('nid', 'invalidLength')" class="text-red-500 text-sm"
                 >NID must be 10, 13, or 17 characters long</span
               >
             </div>
@@ -321,11 +265,7 @@
                 [showClear]="true"
                 [filter]="true"
               ></p-dropdown>
-              <span
-                *ngIf="hasError('gender', 'required')"
-                class="text-red-500 text-sm"
-                >please select Gender</span
-              >
+              <span *ngIf="hasError('gender', 'required')" class="text-red-500 text-sm">please select Gender</span>
             </div>
 
             <div>
@@ -360,9 +300,7 @@
               >
             </div> -->
             <div class="mb-4">
-              <label for="occupation"
-                >Occupation <span class="text-red-400">*</span></label
-              >
+              <label for="occupation">Occupation <span class="text-red-400">*</span></label>
 
               <p-dropdown
                 id="occupation"
@@ -373,9 +311,7 @@
                 [filter]="true"
                 placeholder="Select Occupation"
               ></p-dropdown>
-              <span
-                *ngIf="hasError('occupation', 'required')"
-                class="text-red-500 text-sm"
+              <span *ngIf="hasError('occupation', 'required')" class="text-red-500 text-sm"
                 >please select a Occupation</span
               >
             </div>
@@ -393,25 +329,15 @@
                 [defaultDate]="defaultCalendarDate"
                 [maxDate]="defaultCalendarDate"
                 [readonlyInput]="true"
-                [disabled]="isEditMode && !isReverted"
                 [ngClass]="{
-                  'ng-invalid ng-dirty':
-                    basicInfoForm.get('dob')?.touched &&
-                    basicInfoForm.get('dob')?.invalid,
-                  'opacity-50 cursor-not-allowed': isEditMode && !isReverted
+                  'ng-invalid ng-dirty': basicInfoForm.get('dob')?.touched && basicInfoForm.get('dob')?.invalid,
                 }"
               >
               </p-calendar>
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="hasError('dob', 'required')"
-              >
+              <small class="text-red-500 mt-1 block" *ngIf="hasError('dob', 'required')">
                 Please select Date of Birth
               </small>
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="hasError('dob', 'underage')"
-              >
+              <small class="text-red-500 mt-1 block" *ngIf="hasError('dob', 'underage')">
                 Age must be between 18 and 100 years old to register
               </small>
             </div>
@@ -427,16 +353,12 @@
               [disabled]="!isPresentAddressComplete()"
             >
             </p-checkbox>
-            <label class="text-sm text-gray-600">
-              Same as Present Address
-            </label>
+            <label class="text-sm text-gray-600"> Same as Present Address </label>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- Present Address Column -->
             <div class="space-y-6">
-              <h4 class="text-xl font-semibold text-gray-800 border-b pb-2">
-                Present Address
-              </h4>
+              <h4 class="text-xl font-semibold text-gray-800 border-b pb-2">Present Address</h4>
 
               <!-- Present Address -->
               <div class="field mb-0">
@@ -451,16 +373,14 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       basicInfoForm.controls['presentaddress'].touched &&
-                      basicInfoForm.controls['presentaddress'].invalid
+                      basicInfoForm.controls['presentaddress'].invalid,
                   }"
                 />
                 <small
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['presentaddress'].touched &&
-                    basicInfoForm.controls['presentaddress'].hasError(
-                      'required'
-                    )
+                    basicInfoForm.controls['presentaddress'].hasError('required')
                   "
                 >
                   Please enter Present Address
@@ -484,7 +404,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       basicInfoForm.controls['presentDistrict'].touched &&
-                      basicInfoForm.controls['presentDistrict'].invalid
+                      basicInfoForm.controls['presentDistrict'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -492,9 +412,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['presentDistrict'].touched &&
-                    basicInfoForm.controls['presentDistrict'].hasError(
-                      'required'
-                    )
+                    basicInfoForm.controls['presentDistrict'].hasError('required')
                   "
                 >
                   Please select Present District
@@ -518,8 +436,7 @@
                   (onChange)="onPresentThanaChange()"
                   [ngClass]="{
                     'ng-invalid ng-dirty':
-                      basicInfoForm.controls['presentThana'].touched &&
-                      basicInfoForm.controls['presentThana'].invalid
+                      basicInfoForm.controls['presentThana'].touched && basicInfoForm.controls['presentThana'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -550,7 +467,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       basicInfoForm.controls['presentPostalcode'].touched &&
-                      basicInfoForm.controls['presentPostalcode'].invalid
+                      basicInfoForm.controls['presentPostalcode'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -558,9 +475,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['presentPostalcode'].touched &&
-                    basicInfoForm.controls['presentPostalcode'].hasError(
-                      'required'
-                    )
+                    basicInfoForm.controls['presentPostalcode'].hasError('required')
                   "
                 >
                   Please select Present Postal Code
@@ -570,9 +485,7 @@
 
             <!-- Permanent Address Column -->
             <div class="space-y-6">
-              <h4 class="text-xl font-semibold text-gray-800 border-b pb-2">
-                Permanent Address
-              </h4>
+              <h4 class="text-xl font-semibold text-gray-800 border-b pb-2">Permanent Address</h4>
 
               <!-- Permanent Address -->
               <div class="field mb-0">
@@ -587,16 +500,14 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       basicInfoForm.controls['permanentaddress'].touched &&
-                      basicInfoForm.controls['permanentaddress'].invalid
+                      basicInfoForm.controls['permanentaddress'].invalid,
                   }"
                 />
                 <small
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['permanentaddress'].touched &&
-                    basicInfoForm.controls['permanentaddress'].hasError(
-                      'required'
-                    )
+                    basicInfoForm.controls['permanentaddress'].hasError('required')
                   "
                 >
                   Please enter Permanent Address
@@ -620,7 +531,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       basicInfoForm.controls['permanentDistrict'].touched &&
-                      basicInfoForm.controls['permanentDistrict'].invalid
+                      basicInfoForm.controls['permanentDistrict'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -628,9 +539,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['permanentDistrict'].touched &&
-                    basicInfoForm.controls['permanentDistrict'].hasError(
-                      'required'
-                    )
+                    basicInfoForm.controls['permanentDistrict'].hasError('required')
                   "
                 >
                   Please select Permanent District
@@ -655,7 +564,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       basicInfoForm.controls['permanentThana'].touched &&
-                      basicInfoForm.controls['permanentThana'].invalid
+                      basicInfoForm.controls['permanentThana'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -663,9 +572,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['permanentThana'].touched &&
-                    basicInfoForm.controls['permanentThana'].hasError(
-                      'required'
-                    )
+                    basicInfoForm.controls['permanentThana'].hasError('required')
                   "
                 >
                   Please select Permanent Thana
@@ -688,7 +595,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       basicInfoForm.controls['permanentPostalcode'].touched &&
-                      basicInfoForm.controls['permanentPostalcode'].invalid
+                      basicInfoForm.controls['permanentPostalcode'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -696,9 +603,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     basicInfoForm.controls['permanentPostalcode'].touched &&
-                    basicInfoForm.controls['permanentPostalcode'].hasError(
-                      'required'
-                    )
+                    basicInfoForm.controls['permanentPostalcode'].hasError('required')
                   "
                 >
                   Please select Permanent Postal Code
@@ -710,11 +615,7 @@
       </div>
 
       <!-- Step 2: Business Information -->
-      <div
-        *ngIf="currentStep === 1"
-        [formGroup]="businessInfoForm"
-        class="space-y-6"
-      >
+      <div *ngIf="currentStep === 1" [formGroup]="businessInfoForm" class="space-y-6">
         <h1 class="text-2xl font-bold">Business Information</h1>
         <div class="p-6 bg-white border rounded-lg shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -733,16 +634,14 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       businessInfoForm.controls['businessName'].touched &&
-                      businessInfoForm.controls['businessName'].invalid
+                      businessInfoForm.controls['businessName'].invalid,
                   }"
                 />
                 <small
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     businessInfoForm.controls['businessName'].touched &&
-                    businessInfoForm.controls['businessName'].hasError(
-                      'required'
-                    )
+                    businessInfoForm.controls['businessName'].hasError('required')
                   "
                 >
                   Business Name is required
@@ -762,16 +661,14 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       businessInfoForm.controls['businessAddress'].touched &&
-                      businessInfoForm.controls['businessAddress'].invalid
+                      businessInfoForm.controls['businessAddress'].invalid,
                   }"
                 />
                 <small
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     businessInfoForm.controls['businessAddress'].touched &&
-                    businessInfoForm.controls['businessAddress'].hasError(
-                      'required'
-                    )
+                    businessInfoForm.controls['businessAddress'].hasError('required')
                   "
                 >
                   Business Address is required
@@ -795,7 +692,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       businessInfoForm.controls['businessType'].touched &&
-                      businessInfoForm.controls['businessType'].invalid
+                      businessInfoForm.controls['businessType'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -803,9 +700,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     businessInfoForm.controls['businessType'].touched &&
-                    businessInfoForm.controls['businessType'].hasError(
-                      'required'
-                    )
+                    businessInfoForm.controls['businessType'].hasError('required')
                   "
                 >
                   Please select Business Type
@@ -868,7 +763,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       businessInfoForm.controls['businessDivision'].touched &&
-                      businessInfoForm.controls['businessDivision'].invalid
+                      businessInfoForm.controls['businessDivision'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -876,9 +771,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     businessInfoForm.controls['businessDivision'].touched &&
-                    businessInfoForm.controls['businessDivision'].hasError(
-                      'required'
-                    )
+                    businessInfoForm.controls['businessDivision'].hasError('required')
                   "
                 >
                   Please select Business Division
@@ -902,7 +795,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       businessInfoForm.controls['businessDistrict'].touched &&
-                      businessInfoForm.controls['businessDistrict'].invalid
+                      businessInfoForm.controls['businessDistrict'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -910,9 +803,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     businessInfoForm.controls['businessDistrict'].touched &&
-                    businessInfoForm.controls['businessDistrict'].hasError(
-                      'required'
-                    )
+                    businessInfoForm.controls['businessDistrict'].hasError('required')
                   "
                 >
                   Please select Business District
@@ -935,7 +826,7 @@
                   [ngClass]="{
                     'ng-invalid ng-dirty':
                       businessInfoForm.controls['businessThana'].touched &&
-                      businessInfoForm.controls['businessThana'].invalid
+                      businessInfoForm.controls['businessThana'].invalid,
                   }"
                 >
                 </p-dropdown>
@@ -943,9 +834,7 @@
                   class="text-red-500 mt-1 block"
                   *ngIf="
                     businessInfoForm.controls['businessThana'].touched &&
-                    businessInfoForm.controls['businessThana'].hasError(
-                      'required'
-                    )
+                    businessInfoForm.controls['businessThana'].hasError('required')
                   "
                 >
                   Please select Business Thana
@@ -963,7 +852,7 @@
               <label for="accountNumber" class="block font-semibold">
                 Account No
                 <!-- <span class="text-red-400">*</span> -->
-                </label>
+              </label>
 
               <input
                 id="accountNumber"
@@ -1062,12 +951,7 @@
                 Routing Number
                 <!-- <span class="text-red-400">*</span> -->
               </label>
-              <input
-                pInputText
-                formControlName="routingNumber"
-                class="w-full"
-                readonly
-              />
+              <input pInputText formControlName="routingNumber" class="w-full" readonly />
               <!-- <span
                 *ngIf="
                   bankInfoForm.get('routingNumber')?.touched &&
@@ -1081,11 +965,7 @@
           </div>
         </div>
       </div>
-      <div
-        *ngIf="currentStep === 3"
-        [formGroup]="introducerInfoForm"
-        class="space-y-6"
-      >
+      <div *ngIf="currentStep === 3" [formGroup]="introducerInfoForm" class="space-y-6">
         <h1 class="text-2xl font-bold">Introducer Information</h1>
         <div class="p-6 bg-white border rounded-lg shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1102,19 +982,13 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.get('introducerWallet')?.touched &&
-                    introducerInfoForm.get('introducerWallet')?.invalid
+                    introducerInfoForm.get('introducerWallet')?.invalid,
                 }"
               />
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="hasError('introducerWallet', 'required')"
-              >
+              <small class="text-red-500 mt-1 block" *ngIf="hasError('introducerWallet', 'required')">
                 Wallet No is required
               </small>
-              <small
-                class="text-red-500 block"
-                *ngIf="hasError('introducerWallet', 'pattern')"
-              >
+              <small class="text-red-500 block" *ngIf="hasError('introducerWallet', 'pattern')">
                 Wallet must be 11 digits
               </small>
             </div>
@@ -1132,13 +1006,10 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.get('introducerName')?.touched &&
-                    introducerInfoForm.get('introducerName')?.invalid
+                    introducerInfoForm.get('introducerName')?.invalid,
                 }"
               />
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="hasError('introducerName', 'required')"
-              >
+              <small class="text-red-500 mt-1 block" *ngIf="hasError('introducerName', 'required')">
                 Name is required
               </small>
             </div>
@@ -1156,20 +1027,14 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.get('introducerPhone')?.touched &&
-                    introducerInfoForm.get('introducerPhone')?.invalid
+                    introducerInfoForm.get('introducerPhone')?.invalid,
                 }"
               />
               <div class="mt-1">
-                <small
-                  class="text-red-500 block"
-                  *ngIf="hasError('introducerPhone', 'required')"
-                >
+                <small class="text-red-500 block" *ngIf="hasError('introducerPhone', 'required')">
                   Phone is required
                 </small>
-                <small
-                  class="text-red-500 block"
-                  *ngIf="hasError('introducerPhone', 'pattern')"
-                >
+                <small class="text-red-500 block" *ngIf="hasError('introducerPhone', 'pattern')">
                   Phone must be 11 digits
                 </small>
               </div>
@@ -1188,26 +1053,15 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.get('introducerNID')?.touched &&
-                    introducerInfoForm.get('introducerNID')?.invalid
+                    introducerInfoForm.get('introducerNID')?.invalid,
                 }"
               />
               <div class="mt-1">
-                <small
-                  class="text-red-500 block"
-                  *ngIf="hasError('introducerNID', 'required')"
-                >
+                <small class="text-red-500 block" *ngIf="hasError('introducerNID', 'required')">
                   NID is required
                 </small>
-                <small
-                  class="text-red-500 block"
-                  *ngIf="hasError('introducerNID', 'pattern')"
-                >
-                  Invalid NID
-                </small>
-                <small
-                  class="text-red-500 block"
-                  *ngIf="hasError('introducerNID', 'invalidLength')"
-                >
+                <small class="text-red-500 block" *ngIf="hasError('introducerNID', 'pattern')"> Invalid NID </small>
+                <small class="text-red-500 block" *ngIf="hasError('introducerNID', 'invalidLength')">
                   NID must be 10, 13, or 17 characters long
                 </small>
               </div>
@@ -1226,24 +1080,17 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     introducerInfoForm.get('introducerRelation')?.touched &&
-                    introducerInfoForm.get('introducerRelation')?.invalid
+                    introducerInfoForm.get('introducerRelation')?.invalid,
                 }"
               />
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="hasError('introducerRelation', 'required')"
-              >
+              <small class="text-red-500 mt-1 block" *ngIf="hasError('introducerRelation', 'required')">
                 Introducer Relation is required
               </small>
             </div>
           </div>
         </div>
       </div>
-      <div
-        *ngIf="currentStep === 4"
-        [formGroup]="nomineeInfoForm"
-        class="space-y-6"
-      >
+      <div *ngIf="currentStep === 4" [formGroup]="nomineeInfoForm" class="space-y-6">
         <h1 class="text-2xl font-bold">Nominee Information</h1>
         <div class="p-6 bg-white border rounded-lg shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1260,8 +1107,7 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    nomineeInfoForm.get('nomineeName')?.touched &&
-                    nomineeInfoForm.get('nomineeName')?.invalid
+                    nomineeInfoForm.get('nomineeName')?.touched && nomineeInfoForm.get('nomineeName')?.invalid,
                 }"
               />
               <!-- <small
@@ -1285,8 +1131,7 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    nomineeInfoForm.get('nomineeNID')?.touched &&
-                    nomineeInfoForm.get('nomineeNID')?.invalid
+                    nomineeInfoForm.get('nomineeNID')?.touched && nomineeInfoForm.get('nomineeNID')?.invalid,
                 }"
               />
               <div class="mt-1">
@@ -1296,16 +1141,8 @@
                 >
                   NID is required
                 </small> -->
-                <small
-                  class="text-red-500 block"
-                  *ngIf="hasError('nomineeNID', 'pattern')"
-                >
-                  Invalid NID
-                </small>
-                <small
-                  class="text-red-500 block"
-                  *ngIf="hasError('nomineeNID', 'invalidLength')"
-                >
+                <small class="text-red-500 block" *ngIf="hasError('nomineeNID', 'pattern')"> Invalid NID </small>
+                <small class="text-red-500 block" *ngIf="hasError('nomineeNID', 'invalidLength')">
                   NID must be 10, 13, or 17 characters long
                 </small>
               </div>
@@ -1324,8 +1161,7 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    nomineeInfoForm.get('nomineePhone')?.touched &&
-                    nomineeInfoForm.get('nomineePhone')?.invalid
+                    nomineeInfoForm.get('nomineePhone')?.touched && nomineeInfoForm.get('nomineePhone')?.invalid,
                 }"
               />
               <!-- <small
@@ -1349,8 +1185,7 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    nomineeInfoForm.get('nomineeRelation')?.touched &&
-                    nomineeInfoForm.get('nomineeRelation')?.invalid
+                    nomineeInfoForm.get('nomineeRelation')?.touched && nomineeInfoForm.get('nomineeRelation')?.invalid,
                 }"
               />
               <!-- <small
@@ -1364,11 +1199,7 @@
         </div>
       </div>
 
-      <div
-        *ngIf="currentStep === 5"
-        [formGroup]="licenseInfoForm"
-        class="space-y-6"
-      >
+      <div *ngIf="currentStep === 5" [formGroup]="licenseInfoForm" class="space-y-6">
         <h1 class="text-2xl font-bold">License Information</h1>
         <div class="p-6 bg-white border rounded-lg shadow-lg">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1411,13 +1242,10 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     licenseInfoForm.get('tradeLicenseNumber')?.touched &&
-                    licenseInfoForm.get('tradeLicenseNumber')?.invalid
+                    licenseInfoForm.get('tradeLicenseNumber')?.invalid,
                 }"
               />
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="hasError('tradeLicenseNumber', 'required')"
-              >
+              <small class="text-red-500 mt-1 block" *ngIf="hasError('tradeLicenseNumber', 'required')">
                 Trade License Number is required
               </small>
             </div>
@@ -1444,9 +1272,7 @@
                 class="text-red-500 mt-1 block"
                 *ngIf="
                   licenseInfoForm.get('tradeLicenseExpiryDate')?.touched &&
-                  licenseInfoForm
-                    .get('tradeLicenseExpiryDate')
-                    ?.hasError('required')
+                  licenseInfoForm.get('tradeLicenseExpiryDate')?.hasError('required')
                 "
               >
                 Trade License Expiry Date is required
@@ -1466,13 +1292,10 @@
                 [ngClass]="{
                   'ng-invalid ng-dirty':
                     licenseInfoForm.get('tradeLicenseAuthority')?.touched &&
-                    licenseInfoForm.get('tradeLicenseAuthority')?.invalid
+                    licenseInfoForm.get('tradeLicenseAuthority')?.invalid,
                 }"
               />
-              <small
-                class="text-red-500 mt-1 block"
-                *ngIf="hasError('tradeLicenseAuthority', 'required')"
-              >
+              <small class="text-red-500 mt-1 block" *ngIf="hasError('tradeLicenseAuthority', 'required')">
                 Trade License Authority is required
               </small>
             </div>
@@ -1490,8 +1313,7 @@
                 class="w-full"
                 [ngClass]="{
                   'ng-invalid ng-dirty':
-                    licenseInfoForm.get('taxIdNumber')?.touched &&
-                    licenseInfoForm.get('taxIdNumber')?.invalid
+                    licenseInfoForm.get('taxIdNumber')?.touched && licenseInfoForm.get('taxIdNumber')?.invalid,
                 }"
               />
               <!-- <small
@@ -1509,9 +1331,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <!-- NID Front -->
             <div class="w-full">
-              <label class="block font-semibold mb-2">
-                NID Front <span class="text-red-400">*</span>
-              </label>
+              <label class="block font-semibold mb-2"> NID Front <span class="text-red-400">*</span> </label>
               <p-fileUpload
                 #nidFront
                 [showUploadButton]="false"
@@ -1538,9 +1358,7 @@
 
             <!-- NID Back -->
             <div class="w-full">
-              <label class="block font-semibold mb-2">
-                NID Back <span class="text-red-400">*</span>
-              </label>
+              <label class="block font-semibold mb-2"> NID Back <span class="text-red-400">*</span> </label>
               <p-fileUpload
                 #nidBack
                 [showUploadButton]="false"
@@ -1567,9 +1385,7 @@
 
             <!-- Trade License -->
             <div class="w-full">
-              <label class="block font-semibold mb-2">
-                Trade License <span class="text-red-400">*</span>
-              </label>
+              <label class="block font-semibold mb-2"> Trade License <span class="text-red-400">*</span> </label>
               <p-fileUpload
                 #tradeLicense
                 [showUploadButton]="false"
@@ -1596,9 +1412,7 @@
 
             <!-- Picture -->
             <div class="w-full">
-              <label class="block font-semibold mb-2">
-                Picture <span class="text-red-400">*</span>
-              </label>
+              <label class="block font-semibold mb-2"> Picture <span class="text-red-400">*</span> </label>
               <p-fileUpload
                 #picture
                 [showUploadButton]="false"
@@ -1623,9 +1437,7 @@
               </p-fileUpload>
             </div>
             <div class="w-full">
-              <label class="block font-semibold mb-2">
-                Signature <span class="text-red-400">*</span>
-              </label>
+              <label class="block font-semibold mb-2"> Signature <span class="text-red-400">*</span> </label>
               <p-fileUpload
                 #signature
                 [showUploadButton]="false"
@@ -1675,20 +1487,14 @@
       *ngIf="currentStep === steps.length - 1"
       type="submit"
       (click)="onSubmit()"
-      [disabled]="
-        isEditMode ? !isFormValid(registrationForm) : registrationForm.invalid
-      "
+      [disabled]="isEditMode ? !isFormValid(registrationForm) : registrationForm.invalid"
       [ngClass]="{
-        'bg-green-500': isEditMode
-          ? isFormValid(registrationForm)
-          : registrationForm.valid,
-        'bg-gray-400 cursor-not-allowed': isEditMode
-          ? !isFormValid(registrationForm)
-          : registrationForm.invalid
+        'bg-green-500': isEditMode ? isFormValid(registrationForm) : registrationForm.valid,
+        'bg-gray-400 cursor-not-allowed': isEditMode ? !isFormValid(registrationForm) : registrationForm.invalid,
       }"
       class="text-white py-2 px-4 rounded"
     >
-      {{ isEditMode ? "Update" : "Submit" }}
+      {{ isEditMode ? 'Update' : 'Submit' }}
     </button>
   </div>
 </div>
@@ -1701,9 +1507,7 @@
   [closable]="false"
 >
   <div *ngIf="bulkUploadResult">
-    <div class="mb-3 text-danger">
-      <strong>Note:</strong> Closing this dialog will destroy the result data.
-    </div>
+    <div class="mb-3 text-danger"><strong>Note:</strong> Closing this dialog will destroy the result data.</div>
     <table class="table table-bordered w-100">
       <thead>
         <tr>
@@ -1720,11 +1524,7 @@
             <button
               *ngIf="bulkUploadResult?.successEntriesExcelDownloadUrl"
               class="btn btn-link p-0 ml-2"
-              (click)="
-                downloadBulkUploadFile(
-                  bulkUploadResult.successEntriesExcelDownloadUrl
-                )
-              "
+              (click)="downloadBulkUploadFile(bulkUploadResult.successEntriesExcelDownloadUrl)"
               title="Download Success"
             >
               <i class="pi pi-download"></i>
@@ -1738,11 +1538,7 @@
             <button
               *ngIf="bulkUploadResult?.duplicatesExcelDownloadUrl"
               class="btn btn-link p-0 ml-2"
-              (click)="
-                downloadBulkUploadFile(
-                  bulkUploadResult.duplicatesExcelDownloadUrl
-                )
-              "
+              (click)="downloadBulkUploadFile(bulkUploadResult.duplicatesExcelDownloadUrl)"
               title="Download Duplicates"
             >
               <i class="pi pi-download"></i>
@@ -1756,11 +1552,7 @@
             <button
               *ngIf="bulkUploadResult?.invalidEntriesExcelDownloadUrl"
               class="btn btn-link p-0 ml-2"
-              (click)="
-                downloadBulkUploadFile(
-                  bulkUploadResult.invalidEntriesExcelDownloadUrl
-                )
-              "
+              (click)="downloadBulkUploadFile(bulkUploadResult.invalidEntriesExcelDownloadUrl)"
               title="Download Invalid"
             >
               <i class="pi pi-download"></i>
@@ -1775,9 +1567,7 @@
       </tbody>
     </table>
     <div class="text-right mt-3">
-      <button class="btn btn-danger" (click)="closeBulkUploadResultDialog()">
-        Close
-      </button>
+      <button class="btn btn-danger" (click)="closeBulkUploadResultDialog()">Close</button>
     </div>
   </div>
 </p-dialog>

@@ -1,24 +1,30 @@
 <div class="flex justify-center px-4 max-w-3xl mx-auto">
   <div class="card w-full">
     <div class="card-title mb-4">
-      <h2 class="text-2xl font-bold mb-0">
-        Create Distributor Refund Request
-      </h2>
+      <h2 class="text-2xl font-bold mb-0">Create Distributor Refund Request</h2>
     </div>
     <div class="px-0 w-full">
       <form [formGroup]="distributorPayoutForm">
         <div class="p-fluid p-formgrid grid gap-[16px]">
           <div class="w-full flex flex-col">
             <label htmlFor="distributorIdentity">Distributor Identity <span class="required">*</span></label>
-            <p-dropdown [options]="distributorList" placeholder="Select Distributor" formControlName="userIdentity"
-              optionLabel="displayName" optionValue="walletNo" styleClass="w-full" [filter]="true" (onChange)="
-                setDistributorName(distributorPayoutForm?.value.userIdentity);
-                onUserChange()
-              "></p-dropdown>
-            <small class="p-error" *ngIf="
+            <p-dropdown
+              [options]="distributorList"
+              placeholder="Select Distributor"
+              formControlName="userIdentity"
+              optionLabel="displayName"
+              optionValue="walletNo"
+              styleClass="w-full"
+              [filter]="true"
+              (onChange)="setDistributorName(distributorPayoutForm?.value.userIdentity); onUserChange()"
+            ></p-dropdown>
+            <small
+              class="p-error"
+              *ngIf="
                 distributorPayoutForm.get('userIdentity')?.touched &&
                 distributorPayoutForm.get('userIdentity')?.hasError('required')
-              ">
+              "
+            >
               Distributor identity is required.
             </small>
           </div>
@@ -26,17 +32,21 @@
           <div class="w-full flex flex-col">
             <label for="amount">Amount <span class="required">*</span></label>
             <input pInputText id="amount" type="number" formControlName="amount" />
-            <small class="p-error" *ngIf="
-                distributorPayoutForm.get('amount')?.touched &&
-                distributorPayoutForm.get('amount')?.invalid
-              ">
+            <small
+              class="p-error"
+              *ngIf="distributorPayoutForm.get('amount')?.touched && distributorPayoutForm.get('amount')?.invalid"
+            >
               Amount is required and must be greater than zero.
             </small>
           </div>
 
           <div class="w-full flex flex-col">
-            <p-checkbox [binary]="true" formControlName="payoutOtherBank" label="Do you want to payout to another bank?"
-              (onChange)="onPayoutOtherBankToggle()"></p-checkbox>
+            <p-checkbox
+              [binary]="true"
+              formControlName="payoutOtherBank"
+              label="Do you want to payout to another bank?"
+              (onChange)="onPayoutOtherBankToggle()"
+            ></p-checkbox>
           </div>
 
           <!-- Bank Details Section when using personal bank info -->
@@ -64,74 +74,99 @@
           <div *ngIf="distributorPayoutForm.get('payoutOtherBank')?.value" class="flex flex-col gap-[16px] w-full">
             <div class="w-full flex flex-col">
               <label for="bankId">Choose Bank <span class="required">*</span></label>
-              <p-dropdown [options]="bankList" optionLabel="label" optionValue="value" formControlName="bankName"
-                [placeholder]="'Select Bank'" [showClear]="true" [filter]="true" styleClass="w-full"
-                (onChange)="onBankNameChange()" [ngClass]="{
+              <p-dropdown
+                [options]="bankList"
+                optionLabel="label"
+                optionValue="value"
+                formControlName="bankName"
+                [placeholder]="'Select Bank'"
+                [showClear]="true"
+                [filter]="true"
+                styleClass="w-full"
+                (onChange)="onBankNameChange()"
+                [ngClass]="{
                   'ng-invalid ng-dirty':
                     distributorPayoutForm.controls['bankName'].touched &&
-                    distributorPayoutForm.controls['bankName'].invalid
-                }">
+                    distributorPayoutForm.controls['bankName'].invalid,
+                }"
+              >
               </p-dropdown>
-              <small class="p-error" *ngIf="
+              <small
+                class="p-error"
+                *ngIf="
                   distributorPayoutForm.get('bankName')?.touched &&
                   distributorPayoutForm.get('bankName')?.hasError('required')
-                ">
+                "
+              >
                 Bank selection is required.
               </small>
             </div>
 
             <div class="w-full flex flex-col">
               <label for="branchName">Select Bank Branch <span class="required">*</span></label>
-              <p-dropdown [options]="branchList" optionLabel="branchName" optionValue="branchName"
-                formControlName="withdrawalBranchName" [placeholder]="'Select Bank Branch'" [showClear]="true"
-                [filter]="true" styleClass="w-full" (onChange)="onBranchChange($event)" [ngClass]="{
+              <p-dropdown
+                [options]="branchList"
+                optionLabel="branchName"
+                optionValue="branchName"
+                formControlName="withdrawalBranchName"
+                [placeholder]="'Select Bank Branch'"
+                [showClear]="true"
+                [filter]="true"
+                styleClass="w-full"
+                (onChange)="onBranchChange($event)"
+                [ngClass]="{
                   'ng-invalid ng-dirty':
-                    distributorPayoutForm.controls['withdrawalBranchName']
-                      .touched &&
-                    distributorPayoutForm.controls['withdrawalBranchName']
-                      .invalid
-                }">
+                    distributorPayoutForm.controls['withdrawalBranchName'].touched &&
+                    distributorPayoutForm.controls['withdrawalBranchName'].invalid,
+                }"
+              >
               </p-dropdown>
-              <small class="p-error" *ngIf="
-                  distributorPayoutForm
-                    .get('withdrawalBranchName')
-                    ?.touched &&
-                  distributorPayoutForm
-                    .get('withdrawalBranchName')
-                    ?.hasError('required')
-                ">
+              <small
+                class="p-error"
+                *ngIf="
+                  distributorPayoutForm.get('withdrawalBranchName')?.touched &&
+                  distributorPayoutForm.get('withdrawalBranchName')?.hasError('required')
+                "
+              >
                 Bank branch is required.
               </small>
             </div>
             <div class="w-full flex flex-col">
               <label for="routingNumber">Routing No. <span class="required">*</span></label>
               <input pInputText id="routingNumber" type="text" formControlName="routingNumber" readonly />
-              <small class="p-error" *ngIf="
+              <small
+                class="p-error"
+                *ngIf="
                   distributorPayoutForm.get('routingNumber')?.touched &&
-                  distributorPayoutForm.get('routingNumber')?.hasError(
-                    'required'
-                  )
-                ">
+                  distributorPayoutForm.get('routingNumber')?.hasError('required')
+                "
+              >
                 Routing number is required.
               </small>
             </div>
             <div class="w-full flex flex-col">
               <label for="accountName">Account Name <span class="required">*</span></label>
               <input pInputText id="accountName" type="text" formControlName="accountName" />
-              <small class="p-error" *ngIf="
+              <small
+                class="p-error"
+                *ngIf="
                   distributorPayoutForm.get('accountName')?.touched &&
                   distributorPayoutForm.get('accountName')?.hasError('required')
-                ">
+                "
+              >
                 Account name is required.
               </small>
             </div>
             <div class="w-full flex flex-col">
               <label for="accountNumber">Account No. <span class="required">*</span></label>
               <input pInputText id="toBankAccountNumber" type="text" formControlName="accountNumber" />
-              <small class="p-error" *ngIf="
+              <small
+                class="p-error"
+                *ngIf="
                   distributorPayoutForm.get('accountNumber')?.touched &&
                   distributorPayoutForm.get('accountNumber')?.invalid
-                ">
+                "
+              >
                 Account number is required.
               </small>
             </div>
@@ -139,20 +174,34 @@
 
           <div class="w-full flex flex-col">
             <label for="withdrawalDate">Payout Date <span class="required">*</span></label>
-            <p-calendar appendTo="body" dataType="string" formControlName="withdrawalDate" [showButtonBar]="true"
-              inputId="icon" dateFormat="yy-mm-dd" [maxDate]="maxDate"></p-calendar>
-            <small class="p-error" *ngIf="
+            <p-calendar
+              appendTo="body"
+              dataType="string"
+              formControlName="withdrawalDate"
+              [showButtonBar]="true"
+              inputId="icon"
+              dateFormat="yy-mm-dd"
+              [maxDate]="maxDate"
+            ></p-calendar>
+            <small
+              class="p-error"
+              *ngIf="
                 distributorPayoutForm.get('withdrawalDate')?.touched &&
-                distributorPayoutForm.get('withdrawalDate')?.hasError(
-                  'required'
-                )
-              ">
+                distributorPayoutForm.get('withdrawalDate')?.hasError('required')
+              "
+            >
               Payout date is required.
             </small>
           </div>
           <div class="w-full flex flex-col">
-            <input pInputText id="transactionNumber" type="text" formControlName="transactionNumber" readonly
-              hidden="hidden" />
+            <input
+              pInputText
+              id="transactionNumber"
+              type="text"
+              formControlName="transactionNumber"
+              readonly
+              hidden="hidden"
+            />
           </div>
 
           <div class="w-full flex flex-col">
@@ -161,14 +210,15 @@
           </div>
         </div>
         <div class="my-3">
-          <button pButton class="p-button-sm p-button-primary" type="button" (click)="submit()"
-            [disabled]="isLoading || distributorPayoutForm.invalid">
-            <span *ngIf="isLoading">
-              <i class="pi pi-spin pi-spinner"></i> Processing...
-            </span>
-            <span *ngIf="!isLoading">
-              Submit Request
-            </span>
+          <button
+            pButton
+            class="p-button-sm p-button-primary"
+            type="button"
+            (click)="submit()"
+            [disabled]="isLoading || distributorPayoutForm.invalid"
+          >
+            <span *ngIf="isLoading"> <i class="pi pi-spin pi-spinner"></i> Processing... </span>
+            <span *ngIf="!isLoading"> Submit Request </span>
           </button>
         </div>
       </form>

@@ -1,24 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  ChangeDetectorRef,
-  Component,
-  ElementRef,
-  OnDestroy,
-  ViewChild,
-} from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, AfterViewInit, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { combineLatest, Observable, Subject } from 'rxjs';
-import {
-  distinctUntilChanged,
-  filter,
-  map,
-  startWith,
-  takeUntil,
-} from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, startWith, takeUntil } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { environment } from 'src/environments/environment';
+import { v4 as uuidv4 } from 'uuid';
+
 import { EmoneyService } from '../../emoney/emoney.service';
 import {
   IMerchantApiResponse,
@@ -27,7 +17,6 @@ import {
 import { MerchantService } from '../../merchant/merchant.service';
 import { IMerchantRegisteredFilter } from '../payout.model';
 import { PayoutService } from '../payout.service';
-const { v4: uuidv4 } = require('uuid');
 // First, define an interface for the branch structure
 interface Branch {
   branchName: string;
@@ -35,12 +24,12 @@ interface Branch {
 }
 
 @Component({
-    selector: 'app-create-payout-request',
-    templateUrl: './create-payout-request.component.html',
-    styleUrls: ['./create-payout-request.component.scss'],
-    standalone: false
+  selector: 'app-create-payout-request',
+  templateUrl: './create-payout-request.component.html',
+  styleUrls: ['./create-payout-request.component.scss'],
+  standalone: false,
 })
-export class CreatePayoutRequestComponent implements OnDestroy {
+export class CreatePayoutRequestComponent implements OnDestroy, AfterViewInit, OnInit {
   @ViewChild('fileInput') fileInput: ElementRef | undefined;
   ngAfterViewInit() {
     if (this.fileInput) {
@@ -149,21 +138,15 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       });
 
     // Watch bankName changes when payoutOtherBank is true
-    const payoutOtherBank$: Observable<boolean> = this.merchantPayoutForm
-      .get('payoutOtherBank')
-      ?.valueChanges.pipe(
-        startWith(
-          this.merchantPayoutForm.get('payoutOtherBank')?.value ?? false
-        ),
-        map((val) => val ?? false)
-      )!;
+    const payoutOtherBank$: Observable<boolean> = this.merchantPayoutForm.get('payoutOtherBank').valueChanges.pipe(
+      startWith(this.merchantPayoutForm.get('payoutOtherBank')?.value ?? false),
+      map((val) => val ?? false)
+    )!;
 
-    const bankName$: Observable<string> = this.merchantPayoutForm
-      .get('bankName')
-      ?.valueChanges.pipe(
-        startWith(this.merchantPayoutForm.get('bankName')?.value ?? ''),
-        map((val) => val ?? '')
-      )!;
+    const bankName$: Observable<string> = this.merchantPayoutForm.get('bankName').valueChanges.pipe(
+      startWith(this.merchantPayoutForm.get('bankName')?.value ?? ''),
+      map((val) => val ?? '')
+    )!;
 
     combineLatest([payoutOtherBank$, bankName$])
       .pipe(
@@ -192,10 +175,8 @@ export class CreatePayoutRequestComponent implements OnDestroy {
     // Watch branchName to compute routingNumber
     const withdrawalBranchName$: Observable<string> = this.merchantPayoutForm
       .get('withdrawalBranchName')
-      ?.valueChanges.pipe(
-        startWith(
-          this.merchantPayoutForm.get('withdrawalBranchName')?.value ?? ''
-        ),
+      .valueChanges.pipe(
+        startWith(this.merchantPayoutForm.get('withdrawalBranchName')?.value ?? ''),
         map((val) => val ?? '')
       )!;
 
@@ -208,9 +189,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       )
       .subscribe((selectedBranchName: string) => {
         if (selectedBranchName && this.branchList.length > 0) {
-          const branch = this.branchList.find(
-            (b: Branch) => b.branchName === selectedBranchName
-          );
+          const branch = this.branchList.find((b: Branch) => b.branchName === selectedBranchName);
           if (branch?.routingNumber) {
             this.merchantPayoutForm.patchValue(
               {
@@ -235,7 +214,6 @@ export class CreatePayoutRequestComponent implements OnDestroy {
             label: bankObj.bankName,
             value: bankObj.bankName,
           }));
-        } else {
         }
       },
       (error) => {
@@ -249,20 +227,13 @@ export class CreatePayoutRequestComponent implements OnDestroy {
     this.merchantService.merchantRegQuery(merchantQueryModel).subscribe({
       next: (res: IMerchantApiResponse) => {
         if (res?.data?.data) {
-          this.merchantList = res.data.data.map(
-            (item: INewMerchantRegistered) => ({
-              ...item,
-              displayName: `${item.phoneNumber} (${item.fullName})`, // Example transformation
-            })
-          );
+          this.merchantList = res.data.data.map((item: INewMerchantRegistered) => ({
+            ...item,
+            displayName: `${item.phoneNumber} (${item.fullName})`, // Example transformation
+          }));
         } else {
           this.merchantList = [];
         }
-      },
-      error: (err: any) => {
-        this.alertService.showErrorMessage(
-          err.error?.responseMessage || 'Error fetching merchant list'
-        );
       },
     });
   }
@@ -312,13 +283,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
     const accountNameControl = this.merchantPayoutForm.get('accountName');
     const accountNumberControl = this.merchantPayoutForm.get('accountNumber');
 
-    const controls = [
-      bankNameControl,
-      branchControl,
-      routingControl,
-      accountNameControl,
-      accountNumberControl,
-    ];
+    const controls = [bankNameControl, branchControl, routingControl, accountNameControl, accountNumberControl];
 
     controls.forEach((control) => {
       if (!control) {
@@ -343,9 +308,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
     });
   }
   setMerchantName(userIdentity: any) {
-    const merchant = this.merchantList.find(
-      (el: any) => el.phoneNumber === userIdentity
-    );
+    const merchant = this.merchantList.find((el: any) => el.phoneNumber === userIdentity);
     this.merchantPayoutForm.patchValue({
       distributorName: merchant?.fullName || '',
       fromAccountNumber: merchant?.phoneNumber || '',
@@ -354,8 +317,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
   }
 
   onUserChange() {
-    const payoutOtherBank =
-      this.merchantPayoutForm.get('payoutOtherBank')?.value;
+    const payoutOtherBank = this.merchantPayoutForm.get('payoutOtherBank')?.value;
 
     // Clear bank data appropriately based on payoutOtherBank status
     if (payoutOtherBank) {
@@ -400,18 +362,13 @@ export class CreatePayoutRequestComponent implements OnDestroy {
                 { emitEvent: false }
               );
             } else if (!payoutOtherBank && !bankInfo?.bankName) {
-              this.alertService.showAlertMessage(
-                'E000122R',
-                'No bank info found'
-              );
+              this.alertService.showAlertMessage('E000122R', 'No bank info found');
             }
             // If payoutOtherBank is true, we don't show any message or populate anything
           }
         },
         error: (error: HttpErrorResponse) => {
-          this.alertService.showErrorMessage(
-            error.error?.responseMessage || 'Error fetching bank info'
-          );
+          this.alertService.showErrorMessage(error.error?.responseMessage || 'Error fetching bank info');
         },
       });
     }
@@ -463,9 +420,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
 
   onBranchChange(event: any) {
     if (event?.value) {
-      const selectedBranch = this.branchList.find(
-        (branch) => branch.branchName === event.value
-      );
+      const selectedBranch = this.branchList.find((branch) => branch.branchName === event.value);
       this.merchantPayoutForm.patchValue({
         withdrawalBranchName: event.value,
         routingNumber: selectedBranch?.routingNumber || '',
@@ -475,7 +430,7 @@ export class CreatePayoutRequestComponent implements OnDestroy {
 
   onFiledSourceChange(event: any) {
     let flag = true;
-    for (let value of this.uploadedFiles) {
+    for (const value of this.uploadedFiles) {
       if (value.type === event.target.files[0].name) {
         flag = false;
         break;
@@ -503,16 +458,10 @@ export class CreatePayoutRequestComponent implements OnDestroy {
             path: res.body.data,
             type: file.name,
           });
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
       event.target.value = '';
@@ -544,50 +493,33 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       }
 
       // Format bankName for submission when payoutOtherBank is true
-      let formattedData = { ...formData };
+      const formattedData = { ...formData };
       if (isOtherBank && bankName && branchName) {
         formattedData.bankName =
-          bankName +
-          ' - ' +
-          branchName +
-          ' - ' +
-          (formData.accountName || '') +
-          ' - ' +
-          (formData.accountNumber || '');
+          bankName + ' - ' + branchName + ' - ' + (formData.accountName || '') + ' - ' + (formData.accountNumber || '');
       }
 
       formattedData.uploadedDocumentList = this.payloadDocuments;
       this.isLoading = true;
 
-      this.eMoneyService
-        .createDistributorPayoutRequest(formattedData)
-        .subscribe(
-          (res) => {
-            this.isLoading = false;
-            if (res.responseCode.startsWith('S')) {
-              // Reset form to defaults
-              this.merchantPayoutForm.reset();
-              this.initializeForm();
-              this.alertService.showSuccessMessage(res.responseMessage);
-              this.router.navigate([
-                '/admin/payout',
-                'merchant-all-payout-request',
-              ]);
-            } else {
-              this.alertService.showAlertMessage(
-                res.responseMessage,
-                res.responseCode
-              );
-            }
-          },
-          (err) => {
-            this.isLoading = false;
-            this.alertService.showAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
+      this.eMoneyService.createDistributorPayoutRequest(formattedData).subscribe(
+        (res) => {
+          this.isLoading = false;
+          if (res.responseCode.startsWith('S')) {
+            // Reset form to defaults
+            this.merchantPayoutForm.reset();
+            this.initializeForm();
+            this.alertService.showSuccessMessage(res.responseMessage);
+            this.router.navigate(['/admin/payout', 'merchant-all-payout-request']);
+          } else {
+            this.alertService.showAlertMessage(res.responseMessage, res.responseCode);
           }
-        );
+        },
+        (err) => {
+          this.isLoading = false;
+          this.alertService.showAlertMessage(err.error.responseMessage, err.error.responseCode);
+        }
+      );
     }
   }
 
@@ -598,18 +530,13 @@ export class CreatePayoutRequestComponent implements OnDestroy {
       ext += document[i];
     }
     ext = ext.split('').reverse().join('');
-    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg')
-      return true;
+    if (ext === 'jpeg' || ext === 'png' || ext === 'svg' || ext === 'jpg') return true;
     else return false;
   }
 
   downloadFile(index: any): void {
     if (this.payloadDocuments[index].path) {
-      window.open(
-        (this.baseUrl =
-          environment.baseUrl + this.payloadDocuments[index].path),
-        '_blank'
-      );
+      window.open((this.baseUrl = environment.baseUrl + this.payloadDocuments[index].path), '_blank');
     }
   }
 

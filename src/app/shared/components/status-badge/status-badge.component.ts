@@ -122,8 +122,8 @@ export class StatusBadgeComponent {
     const raw = this.value?.toString() ?? '';
     const v = this.normalize(raw);
 
-    // Success-like
-    const successSet = new Set([
+    // Success-like keywords
+    const successKeywords = [
       'success',
       'approved',
       'active',
@@ -136,10 +136,10 @@ export class StatusBadgeComponent {
       'enable',
       'enabled',
       'kycapproved',
-    ]);
+    ];
 
-    // Warning-like (pending states)
-    const warnSet = new Set([
+    // Warning-like keywords (pending states)
+    const warnKeywords = [
       'pending',
       'processing',
       'inprogress',
@@ -153,10 +153,10 @@ export class StatusBadgeComponent {
       'onhold',
       'partial',
       'retry',
-    ]);
+    ];
 
-    // Danger-like (negative states)
-    const dangerSet = new Set([
+    // Danger-like keywords (negative states)
+    const dangerKeywords = [
       'failed',
       'reject',
       'rejected',
@@ -172,18 +172,26 @@ export class StatusBadgeComponent {
       'false',
       'bounced',
       'kycrejected',
-    ]);
+    ];
 
-    if (successSet.has(v)) {
+    // Check if normalized value contains any success keyword
+    if (successKeywords.some((keyword) => v.includes(keyword))) {
       return { label: this.toDisplayLabel(raw), severity: 'success', icon: 'pi pi-check-circle' };
     }
-    if (warnSet.has(v)) {
+
+    // Check if normalized value contains any warning keyword
+    if (warnKeywords.some((keyword) => v.includes(keyword))) {
       // Choose a friendlier icon for certain known states
-      const icon = v === 'pending' || v === 'queued' || v === 'initiated' ? 'pi pi-clock' : 'pi pi-exclamation-circle';
+      const icon =
+        v.includes('pending') || v.includes('queued') || v.includes('initiated')
+          ? 'pi pi-clock'
+          : 'pi pi-exclamation-circle';
       return { label: this.toDisplayLabel(raw), severity: 'warn', icon };
     }
-    if (dangerSet.has(v)) {
-      const icon = v === 'blocked' || v === 'suspended' ? 'pi pi-ban' : 'pi pi-times-circle';
+
+    // Check if normalized value contains any danger keyword
+    if (dangerKeywords.some((keyword) => v.includes(keyword))) {
+      const icon = v.includes('blocked') || v.includes('suspended') ? 'pi pi-ban' : 'pi pi-times-circle';
       return { label: this.toDisplayLabel(raw), severity: 'danger', icon };
     }
 

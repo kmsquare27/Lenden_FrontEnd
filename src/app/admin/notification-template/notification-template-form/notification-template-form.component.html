@@ -1,45 +1,57 @@
-<div class="col-12">
-  <div class="card">
-    <div class="card-title">
-      <h3>{{ isEditMode ? "Edit" : "Create" }} Notification Template</h3>
+<div class="w-full">
+  <div class="bg-white rounded-lg  p-6">
+    <div class="mb-6">
+      <h3 class="text-2xl font-semibold text-gray-800">{{ isEditMode ? "Edit" : "Create" }} Notification Template</h3>
     </div>
-    <div class="col-12">
-      <form [formGroup]="notificationTemplateForm" class="form-container">
-        <div class="p-fluid p-formgrid grid d-flex flex-column align-items-center col-lg-6 col-md-12 col-sm-12">
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="notificationCode">Code <span class="required">*</span></label>
+    <div class="w-full">
+      <form [formGroup]="notificationTemplateForm" class="flex flex-col items-center">
+        <div class="flex flex-col items-center w-full lg:w-1/2 md:w-full sm:w-full">
+          <div class="flex flex-col gap-2 mb-4 w-full">
+            <label htmlFor="notificationCode">Code <span class="text-red-500">*</span></label>
             <input pInputText id="notificationCode" type="number" formControlName="notificationCode" [readOnly]="isEditMode" />
           </div>
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="name">Name <span class="required">*</span></label>
+          
+          <div class="flex flex-col gap-2 mb-4 w-full">
+            <label htmlFor="name">Name <span class="text-red-500">*</span></label>
             <input pInputText id="name" type="text" formControlName="name" />
           </div>
-          <!-- <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="templateType">Type <span class="required">*</span></label>
+          
+          <!-- <div class="flex flex-col gap-2 mb-4 w-full">
+            <label htmlFor="templateType">Type <span class="text-red-500">*</span></label>
             <p-dropdown [options]="templates"
               formControlName="templateType"
               placeholder="Select Type"
               [showClear]="true"
               optionLabel="name" optionValue="value"></p-dropdown>
           </div> -->
-          <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
-            <label htmlFor="templateString">Content <span class="required">*</span></label>
+          
+          <div class="flex flex-col gap-2 mb-4 w-full">
+            <label htmlFor="templateString">Content <span class="text-red-500">*</span></label>
             <textarea pInputText id="templateString" type="text" formControlName="templateString" rows="7"></textarea>
           </div>
-          <div *ngIf="isEditMode" class="form-group py-2 m-1 col-lg-6 col-md-12 col-sm-12 w-100">
+          
+          <div *ngIf="isEditMode" class="flex items-center gap-2 mb-4 w-full">
             <p-checkbox inputId="isActive" formControlName="isActive" [binary]="true"></p-checkbox>
-            <label for="isActive" class="mx-2">Is Active</label>
+            <label for="isActive">Is Active</label>
           </div>
         </div>
-
-        <div class="m-3 col-lg-6 col-md-12 col-sm-12 text-center">
-          <button class="btn btn-outline-secondary m-1" (click)="previousState()">
-            Cancel
-          </button>
-          <button [disabled]="notificationTemplateForm.invalid" class="btn btn-primary m-1" type="button" (click)="submit()">
-            Submit
-          </button>
+        <div class="flex justify-center gap-3 mt-6 pt-4 border-t border-surface-200 w-full lg:w-1/2 md:w-full sm:w-full">
+          <p-button
+            label="Cancel"
+            icon="pi pi-times"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="previousState()"
+          ></p-button>
+          <p-button
+            label="Submit"
+            icon="pi pi-check"
+            severity="primary"
+            [disabled]="notificationTemplateForm.invalid"
+            (onClick)="submit()"
+          ></p-button>
         </div>
       </form>
     </div>
   </div>
+</div>

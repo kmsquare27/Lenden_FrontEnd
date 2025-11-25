@@ -1,4 +1,4 @@
-<div *ngIf="limitDetails" >
+<div *ngIf="limitDetails">
   <!-- Header -->
   <div class="flex items-center mb-4 pb-2 border-b">
     <div class="flex-1">
@@ -22,7 +22,9 @@
 
       <div class="device-info-item">
         <label class="block text-sm font-medium text-gray-500 mb-1">Cool Down Period</label>
-        <p class="text-gray-900">{{ limitDetails.coolDownPeriodInMinute ? limitDetails.coolDownPeriodInMinute + ' min' : '-' }}</p>
+        <p class="text-gray-900">
+          {{ limitDetails.coolDownPeriodInMinute ? limitDetails.coolDownPeriodInMinute + ' min' : '-' }}
+        </p>
       </div>
     </div>
 
@@ -61,7 +63,9 @@
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-medium text-blue-700 mb-1">Amount Limit</label>
-            <p class="text-lg font-bold text-blue-900">{{ formatNumberWithFourDecimals(limitDetails.dailyTransactionAmountLimit) }}</p>
+            <p class="text-lg font-bold text-blue-900">
+              {{ formatNumberWithFourDecimals(limitDetails.dailyTransactionAmountLimit) }}
+            </p>
           </div>
           <div class="border-t border-blue-200 pt-2">
             <label class="block text-xs font-medium text-blue-700 mb-1">Count Limit</label>
@@ -79,7 +83,9 @@
         <div class="space-y-3">
           <div>
             <label class="block text-xs font-medium text-purple-700 mb-1">Amount Limit</label>
-            <p class="text-lg font-bold text-purple-900">{{ formatNumberWithFourDecimals(limitDetails.monthlyTransactionAmountLimit) }}</p>
+            <p class="text-lg font-bold text-purple-900">
+              {{ formatNumberWithFourDecimals(limitDetails.monthlyTransactionAmountLimit) }}
+            </p>
           </div>
           <div class="border-t border-purple-200 pt-2">
             <label class="block text-xs font-medium text-purple-700 mb-1">Count Limit</label>
@@ -97,20 +103,22 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-medium text-green-700 mb-1">Minimum Limit</label>
-            <p class="text-lg font-bold text-green-900">{{ formatNumberWithFourDecimals(limitDetails.perTransactionMinimumLimit) }}</p>
+            <p class="text-lg font-bold text-green-900">
+              {{ formatNumberWithFourDecimals(limitDetails.perTransactionMinimumLimit) }}
+            </p>
           </div>
           <div>
             <label class="block text-xs font-medium text-green-700 mb-1">Maximum Limit</label>
-            <p class="text-lg font-bold text-green-900">{{ formatNumberWithFourDecimals(limitDetails.perTransactionMaximumLimit) }}</p>
+            <p class="text-lg font-bold text-green-900">
+              {{ formatNumberWithFourDecimals(limitDetails.perTransactionMaximumLimit) }}
+            </p>
           </div>
         </div>
       </div>
     </div>
   </div>
-
 </div>
 
 <div *ngIf="!limitDetails" class="text-center py-8">
   <p class="text-gray-500">No details available</p>
 </div>
-

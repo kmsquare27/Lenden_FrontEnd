@@ -1,12 +1,16 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { format } from 'date-fns';
 import { saveAs } from 'file-saver';
-import { TableLazyLoadEvent } from 'primeng/table';
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { Subject, takeUntil } from 'rxjs';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterApplyEvent,
+  AdvancedFilterField,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
 
 import { ComplainFilter } from '../dispute-management.model';
 import { DisputeService } from '../dispute.service';
@@ -18,78 +22,157 @@ import { DisputeService } from '../dispute.service';
   standalone: false,
 })
 export class DisputeListComponent implements OnInit, OnDestroy {
-  disputes: any[] = [];
-  totalRecords = 0;
-  rows = 10;
-  first = 1;
-  isLoading = false;
-  searchQuery = '';
-  sortField: string | string[] = 'createdDate';
-  sortOrder = 'desc';
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+
+  tableConfig!: DataTableConfig;
   queryModel: ComplainFilter = new ComplainFilter(0, 10);
-  allDisputes: any[] = [];
-  filteredDisputes: any[] = [];
-  showButton = false;
-  userRoleId: number | null = null;
-  selectedStatus: { name: string; value: string } | null = null;
+  disputeList: any[] = [];
+  totalSize = 0;
+  loading = false;
 
-  searchType = 'complainRefNo';
-  searchTypeOptions = [
-    { name: 'Complain ID', value: 'complainRefNo' },
-    { name: 'Transaction ID', value: 'transactionRefNo' },
-  ];
+  // Advanced filter state
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
+  $unsubscribe = new Subject<void>();
 
-  statusOptions = [
-    { name: 'Pending', value: 'Pending' },
-    { name: 'Resolved', value: 'Resolved' },
-  ];
-  private searchSubject = new Subject<{ query: string; type: string }>();
-
-  unsubscribe$ = new Subject<void>();
+  // Conditional button visibility
+  showRaiseButton = false;
+  statusOptions: { label: string; value: string }[] = [];
 
   constructor(
-    private disputeService: DisputeService,
+    public router: Router,
     private alertService: AlertService,
-    private router: Router
+    private commonService: CommonService,
+    private disputeService: DisputeService
   ) {}
 
-  get searchPlaceholder(): string {
-    return this.searchType === 'complainRefNo' ? 'Search by Complain ID' : 'Search by Transaction ID';
-  }
-
   ngOnInit(): void {
-    // Initialize queryModel with default sort values
-    this.queryModel.sortBy = Array.isArray(this.sortField) ? this.sortField[0] : this.sortField;
-    this.queryModel.sortOrder = this.sortOrder;
-
-    this.searchSubject
-      .pipe(debounceTime(500), distinctUntilChanged(), takeUntil(this.unsubscribe$))
-      .subscribe(({ query, type }) => {
-        this.queryModel.complainRefNo = null;
-        this.queryModel.transactionRefNo = null;
-        if (query.trim()) {
-          if (type === 'complainRefNo') {
-            this.queryModel.complainRefNo = query;
-          } else if (type === 'transactionRefNo') {
-            this.queryModel.transactionRefNo = query;
-          }
-        }
-
-        this.applyFilter();
-      });
-
+    this.initializeTableConfig();
     this.checkRaiseButtonVisibility();
+    this.loadDisputes();
   }
 
   ngOnDestroy(): void {
-    this.unsubscribe$.next();
-    this.unsubscribe$.complete();
+    this.$unsubscribe.next();
+    this.$unsubscribe.complete();
   }
 
-  private checkRaiseButtonVisibility() {
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'dispute-list-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'complainRefNo',
+          header: 'Complaint ID',
+          minWidth: '150px',
+          filterable: false,
+          truncate: true,
+          truncateLength: 30,
+          copyable: true,
+          tooltipPosition: 'top',
+          bodyClass: 'font-semibold',
+        },
+        {
+          field: 'userIdentity',
+          header: 'User Identity',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'transactionRefNo',
+          header: 'Transaction Ref No',
+          minWidth: '180px',
+          filterable: false,
+          truncate: true,
+          truncateLength: 30,
+          copyable: true,
+          tooltipPosition: 'top',
+        },
+        {
+          field: 'transactionFeatureName',
+          header: 'Type',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'complainDetails',
+          header: 'Description',
+          minWidth: '220px',
+          dataType: 'long-text',
+          remarksThreshold: 15,
+          remarksShowEllipsis: true,
+          remarksButtonLabel: '',
+          remarksPopoverTitle: 'Description',
+          remarksButtonConfig: { severity: 'secondary', link: true },
+          filterable: false,
+        },
+        {
+          field: 'statusLabel',
+          header: 'Status',
+          minWidth: '120px',
+          dataType: 'badge',
+          badgeSeverityMap: {
+            Initiated: 'info',
+            Pending: 'warn',
+            Resolved: 'success',
+          },
+          badgeRounded: true,
+          filterable: false,
+        },
+        {
+          field: 'elapsedTime',
+          header: 'Elapsed Time',
+          minWidth: '250px',
+          filterable: false,
+        },
+        {
+          field: 'createdDate',
+          header: 'Created Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          filterable: false,
+        },
+      ],
+      features: {
+        export: true,
+        filter: true,
+        showFilterChips: true,
+        create: this.showRaiseButton,
+        rowHover: true,
+        frozenActionColumn: true,
+        alignFrozenActionColumn: 'right',
+      },
+      actions: [
+        {
+          id: 'view',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'complainRefNo',
+      lazy: true,
+      emptyMessage: 'No disputes found.',
+      card: {
+        enabled: true,
+        title: 'Complaint List',
+      },
+    };
+  }
+
+  private checkRaiseButtonVisibility(): void {
     this.disputeService
       .fetchAccount()
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntil(this.$unsubscribe))
       .subscribe({
         next: (response) => {
           if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
@@ -99,232 +182,267 @@ export class DisputeListComponent implements OnInit, OnDestroy {
               return name === 'customer-care';
             });
 
-            this.showButton = hasCustomerCareRole;
+            this.showRaiseButton = hasCustomerCareRole;
             this.statusOptions = [
-              { name: 'Initiated', value: 'Initiated' },
-              { name: 'Pending', value: 'Pending' },
-              { name: 'Resolved', value: 'Resolved' },
+              { label: 'Initiated', value: '0' },
+              { label: 'Pending', value: '1' },
+              { label: 'Resolved', value: '2' },
             ];
+
+            // Update table config to reflect button visibility
+            if (this.tableConfig.features) {
+              this.tableConfig.features.create = this.showRaiseButton;
+            }
           } else {
             this.alertService.showCommonAlertMessage('Failed to fetch user roles');
           }
         },
-        error: (error) => {
+        error: (_error) => {
           this.alertService.showCommonAlertMessage('Error fetching user roles');
         },
       });
   }
 
-  loadDisputes(): void {
-    this.isLoading = true;
+  protected loadDisputes(): void {
+    this.loading = true;
+    this.disputeService
+      .getDisputes(this.queryModel)
+      .pipe(takeUntil(this.$unsubscribe))
+      .subscribe({
+        next: (res: any) => {
+          this.loading = false;
+          // Handle both response structures (with responseCode or direct body)
+          const responseData = res.body?.data || res.data?.data || res.body || res.data || [];
+          const responseCode = res.responseCode || res.body?.responseCode;
 
-    // Create a copy of queryModel for API call with formatted dates (like e-money components)
-    const apiQuery = { ...this.queryModel };
+          if (responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL || !responseCode) {
+            // Check if paginated response
+            if (res.data?.currentPage !== undefined) {
+              // Don't overwrite queryModel.pageNumber - it's already 0-based from getPaginationQuery
+              // Only update pageSize and totalSize from response
+              this.queryModel.pageSize = res.data.pageSize;
+              this.totalSize = res.data.totalItems;
+              // Transform data - use queryModel.pageNumber which is already 0-based
+              this.disputeList = res.data.data.map((item: any, index: number) => ({
+                ...item,
+                rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+                statusLabel: this.getStatusText(item.complainStatus),
+                elapsedTime: this.getElapsedTimeDisplay(item.createdDate),
+              }));
+            } else if (res.body?.data?.currentPage !== undefined) {
+              // Don't overwrite queryModel.pageNumber - it's already 0-based from getPaginationQuery
+              // Only update pageSize and totalSize from response
+              this.queryModel.pageSize = res.body.data.pageSize;
+              this.totalSize = res.body.data.totalItems;
+              // Transform data - use queryModel.pageNumber which is already 0-based
+              this.disputeList = res.body.data.data.map((item: any, index: number) => ({
+                ...item,
+                rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+                statusLabel: this.getStatusText(item.complainStatus),
+                elapsedTime: this.getElapsedTimeDisplay(item.createdDate),
+              }));
+            } else {
+              // Non-paginated response - all data returned
+              const allData = Array.isArray(responseData) ? responseData : [];
+              this.totalSize = allData.length;
+              // Apply client-side pagination
+              const startIndex = this.queryModel.pageNumber * this.queryModel.pageSize;
+              const endIndex = startIndex + this.queryModel.pageSize;
+              const paginatedData = allData.slice(startIndex, endIndex);
 
-    // Format dates for API if they exist
-    if (apiQuery.fromDate) {
-      try {
-        const fromDate = new Date(apiQuery.fromDate);
-        if (!isNaN(fromDate.getTime())) {
-          apiQuery.fromDate = format(fromDate, 'yyyy-MM-dd');
-        }
-      } catch (error) {
-        console.error('Error formatting fromDate:', error);
+              // Transform data
+              this.disputeList = paginatedData.map((item: any, index: number) => ({
+                ...item,
+                rowIndex: startIndex + index + 1,
+                statusLabel: this.getStatusText(item.complainStatus),
+                elapsedTime: this.getElapsedTimeDisplay(item.createdDate),
+              }));
+            }
+          } else {
+            this.alertService.showAlertMessage(responseCode, res.responseMessage || res.body?.responseMessage);
+          }
+        },
+        error: (_err: any) => {
+          this.alertService.showCommonAlertMessage(
+            _err.error?.responseMessage || 'Error loading disputes',
+            _err.error?.responseCode
+          );
+          this.loading = false;
+        },
+      });
+  }
+
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event as DataTableLazyLoadEvent;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.loadDisputes();
+        break;
       }
+
+      case 'create':
+        this.router.navigate(['/admin/complain/create']);
+        break;
+
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'export':
+        this.exportDisputes();
+        break;
+
+      case 'action':
+        if (event.action === 'view') {
+          this.router.navigate(['/admin/complain/dispute-details', event.data.complainRefNo], {
+            state: { disputeData: event.data },
+          });
+        }
+        break;
+
+      case 'rowClick':
+        this.router.navigate(['/admin/complain/dispute-details', event.data.complainRefNo], {
+          state: { disputeData: event.data },
+        });
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          if (event.filterKey === 'complainRefNo') this.queryModel.complainRefNo = null;
+          if (event.filterKey === 'transactionRefNo') this.queryModel.transactionRefNo = null;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = null;
+            this.queryModel.toDate = null;
+          }
+          if (event.filterKey === 'complainStatus') this.queryModel.complainStatus = null;
+          this.advancedFilter.removeFilter(event.filterKey);
+          this.queryModel.pageNumber = 0;
+          this.loadDisputes();
+        }
+        break;
+
+      case 'clearFilters':
+        this.queryModel = new ComplainFilter(0, 10);
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        // Note: loadDisputes() will be called automatically by lazy load event from table.clear()
+        break;
     }
-    if (apiQuery.toDate) {
-      try {
-        const toDate = new Date(apiQuery.toDate);
-        if (!isNaN(toDate.getTime())) {
-          apiQuery.toDate = format(toDate, 'yyyy-MM-dd');
-        }
-      } catch (error) {
-        console.error('Error formatting toDate:', error);
-      }
+  }
+
+  // Advanced filter toggle
+  toggleAdvancedFilter(event: any): void {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        {
+          key: 'complainRefNo',
+          label: 'Complaint ID',
+          type: 'text',
+          placeholder: 'Filter By Complaint ID',
+        },
+        {
+          key: 'transactionRefNo',
+          label: 'Transaction Reference No',
+          type: 'text',
+          placeholder: 'Filter By Transaction Reference No',
+        },
+        {
+          key: 'dateRange',
+          label: 'Date Range',
+          type: 'dateRange',
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+        },
+        {
+          key: 'complainStatus',
+          label: 'Status',
+          type: 'select',
+          options:
+            this.statusOptions.length > 0
+              ? this.statusOptions
+              : [
+                  { label: 'Initiated', value: '0' },
+                  { label: 'Pending', value: '1' },
+                  { label: 'Resolved', value: '2' },
+                ],
+        },
+      ];
+      this.initialFilterValues = {
+        complainRefNo: this.queryModel.complainRefNo || null,
+        transactionRefNo: this.queryModel.transactionRefNo || null,
+        dateRange:
+          this.queryModel.fromDate && this.queryModel.toDate
+            ? [new Date(this.queryModel.fromDate), new Date(this.queryModel.toDate)]
+            : null,
+        complainStatus: this.queryModel.complainStatus || null,
+      };
+    }
+    this.advancedFilter?.toggle(event);
+  }
+
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent): void {
+    const f = event.filters;
+    const current = this.queryModel;
+    this.queryModel = new ComplainFilter(current.pageNumber, current.pageSize);
+    this.queryModel.complainRefNo = f['complainRefNo'] ?? null;
+    this.queryModel.transactionRefNo = f['transactionRefNo'] ?? null;
+    this.queryModel.fromDate = f['fromDate'] ?? null;
+    this.queryModel.toDate = f['toDate'] ?? null;
+    this.queryModel.complainStatus = f['complainStatus'] ?? null;
+    this.queryModel.pageNumber = 0;
+    this.loadDisputes();
+  }
+
+  onAdvancedFilterReset(): void {
+    this.queryModel = new ComplainFilter(0, 10);
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
+    this.loadDisputes();
+  }
+
+  exportDisputes(): void {
+    const params: any = {};
+
+    if (this.queryModel.complainRefNo) {
+      params.complainRefNo = this.queryModel.complainRefNo;
+    }
+    if (this.queryModel.transactionRefNo) {
+      params.transactionRefNo = this.queryModel.transactionRefNo;
+    }
+    if (this.queryModel.fromDate) {
+      params.fromDate =
+        typeof this.queryModel.fromDate === 'string'
+          ? this.queryModel.fromDate
+          : this.commonService.formatDate(new Date(this.queryModel.fromDate));
+    }
+    if (this.queryModel.toDate) {
+      params.toDate =
+        typeof this.queryModel.toDate === 'string'
+          ? this.queryModel.toDate
+          : this.commonService.formatDate(new Date(this.queryModel.toDate));
+    }
+    if (this.queryModel.complainStatus) {
+      params.complainStatus = this.queryModel.complainStatus;
     }
 
     this.disputeService
-      .getDisputes(apiQuery)
-      .pipe(takeUntil(this.unsubscribe$))
+      .exportDisputes(params)
+      .pipe(takeUntil(this.$unsubscribe))
       .subscribe({
-        next: (res) => {
-          this.queryModel.pageNumber = res.data.currentPage - 1;
-          this.queryModel.pageSize = res.data.pageSize;
-          this.allDisputes = res.data.data;
-          this.filteredDisputes = [...this.allDisputes];
-          this.totalRecords = res.data.totalItems;
-          this.isLoading = false;
+        next: (blob) => {
+          saveAs(blob, 'Complain List Report.xlsx');
         },
         error: (err) => {
-          this.alertService.showErrorMessage(err);
-          this.isLoading = false;
+          this.alertService.showCommonAlertMessage(
+            err.error?.responseMessage || 'Export failed',
+            err.error?.responseCode
+          );
         },
       });
-  }
-
-  onSearchInput(): void {
-    this.searchSubject.next({
-      query: this.searchQuery,
-      type: this.searchType,
-    });
-  }
-
-  onSearchTypeChange(): void {
-    if (this.searchQuery.trim()) {
-      this.searchSubject.next({
-        query: this.searchQuery,
-        type: this.searchType,
-      });
-    }
-  }
-
-  clearSearch(): void {
-    this.searchQuery = '';
-    this.queryModel.complainRefNo = null;
-    this.queryModel.transactionRefNo = null;
-    this.applyFilter();
-  }
-
-  onFilter(op: any, event: any): void {
-    // Check if any filter values are present
-    const hasUserIdentity = this.queryModel.userIdentity?.trim();
-    const hasFromDate = this.queryModel.fromDate;
-    const hasToDate = this.queryModel.toDate;
-    const hasStatus = this.selectedStatus;
-
-    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus) {
-      this.alertService.showErrorMessage('Please select at least one filter criteria before applying.');
-      return;
-    }
-
-    // Map selected status to queryModel
-    if (this.selectedStatus && this.selectedStatus.name) {
-      const statusMap: { [key: string]: string } = {
-        Initiated: '0',
-        Pending: '1',
-        Resolved: '2',
-      };
-      this.queryModel.complainStatus = statusMap[this.selectedStatus.name] ?? null;
-    } else {
-      this.queryModel.complainStatus = null;
-    }
-
-    this.applyFilter();
-    op.hide();
-  }
-
-  onReset(op: any, event: any): void {
-    // Check if any values are present to reset
-    const hasUserIdentity = this.queryModel.userIdentity?.trim();
-    const hasFromDate = this.queryModel.fromDate;
-    const hasToDate = this.queryModel.toDate;
-    const hasStatus = this.selectedStatus;
-    const hasSearch = this.searchQuery?.trim();
-
-    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus && !hasSearch) {
-      return;
-    }
-
-    // Reset queryModel properties
-    this.queryModel.userIdentity = null;
-    this.queryModel.fromDate = null;
-    this.queryModel.toDate = null;
-    this.queryModel.complainStatus = null;
-    this.queryModel.complainRefNo = null;
-    this.queryModel.transactionRefNo = null;
-    this.searchQuery = '';
-    this.selectedStatus = null;
-    this.applyFilter();
-    op.hide();
-  }
-
-  applyFilter(): void {
-    this.loadDisputes();
-  }
-
-  toggleSort(): void {
-    // Toggle sort order in queryModel (single source of truth)
-    this.queryModel.sortOrder = this.queryModel.sortOrder === 'asc' ? 'desc' : 'asc';
-    this.queryModel.sortBy = Array.isArray(this.sortField) ? this.sortField[0] : this.sortField;
-    // Sync component property with queryModel
-    this.sortOrder = this.queryModel.sortOrder;
-    this.loadDisputes();
-  }
-
-  viewDisputeDetails(dispute: any) {
-    this.router.navigate(['admin/complain/dispute-details', dispute.complainRefNo], {
-      state: { disputeData: dispute },
-    });
-  }
-
-  navigateToRaiseComplaint() {
-    this.router.navigate(['admin/complain/create']);
-  }
-
-  export() {
-    // Use the same formatted query pattern as loadDisputes()
-    const params = this.getParamsBasedOnFormState();
-    params.pageSize = -1;
-    this.disputeService.exportDisputes(params).subscribe({
-      next: (blob) => {
-        saveAs(blob, 'Complain List Report.xlsx');
-      },
-      error: (err) => {
-        this.alertService.showCommonAlertMessage(err);
-      },
-    });
-  }
-
-  private getParamsBasedOnFormState(): any {
-    // Create a copy of queryModel for export with formatted dates
-    const params: any = { ...this.queryModel };
-
-    // Format dates for export if they exist (using date-fns format like e-money components)
-    if (params.fromDate) {
-      try {
-        const fromDate = new Date(params.fromDate);
-        if (!isNaN(fromDate.getTime())) {
-          params.fromDate = format(fromDate, 'yyyy-MM-dd');
-        }
-      } catch (error) {
-        console.error('Error formatting fromDate:', error);
-      }
-    }
-    if (params.toDate) {
-      try {
-        const toDate = new Date(params.toDate);
-        if (!isNaN(toDate.getTime())) {
-          params.toDate = format(toDate, 'yyyy-MM-dd');
-        }
-      } catch (error) {
-        console.error('Error formatting toDate:', error);
-      }
-    }
-
-    // Filter out empty/null fields
-    const filteredParams: any = {};
-    Object.keys(params).forEach((key) => {
-      const value = params[key];
-      if (value !== null && value !== undefined && value !== '') {
-        filteredParams[key] = value;
-      }
-    });
-
-    return filteredParams;
-  }
-
-  loadDisputesLazy(event: TableLazyLoadEvent): void {
-    if (event.first !== undefined && event.rows !== undefined && event.rows !== null) {
-      this.queryModel.pageNumber = Math.floor(event.first / event.rows);
-      this.queryModel.pageSize = event.rows;
-    }
-
-    if (event.sortField) {
-      this.sortField = Array.isArray(event.sortField) ? event.sortField[0] : event.sortField;
-      this.sortOrder = event.sortOrder === 1 ? 'asc' : 'desc';
-    }
-
-    this.loadDisputes();
   }
 
   getStatusText(status: number): string {
@@ -337,19 +455,6 @@ export class DisputeListComponent implements OnInit, OnDestroy {
         return 'Resolved';
       default:
         return 'Unknown';
-    }
-  }
-
-  getStatusClass(status: number): string {
-    switch (status) {
-      case 0:
-        return 'status-initiated';
-      case 1:
-        return 'status-pending';
-      case 2:
-        return 'status-resolved';
-      default:
-        return '';
     }
   }
 

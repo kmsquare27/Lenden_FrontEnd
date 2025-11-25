@@ -1,32 +1,16 @@
 import { NgClass, NgFor, NgIf } from '@angular/common';
 import { Component, OnDestroy, OnInit, QueryList, ViewChildren } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import saveAs from 'file-saver';
 import moment from 'moment';
 import { DialogModule } from 'primeng/dialog';
 import { FileUploadModule } from 'primeng/fileupload';
 import { ImageModule } from 'primeng/image';
-import { lastValueFrom, merge, Subject, forkJoin, of } from 'rxjs';
-import {
-  debounceTime,
-  distinctUntilChanged,
-  filter,
-  take,
-  takeUntil,
-  tap,
-  catchError,
-} from 'rxjs/operators';
+import { lastValueFrom, merge, Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, filter, take, takeUntil, tap } from 'rxjs/operators';
 import { FileService } from 'src/app/core/services/file.service';
-import {
-  removeNullAndUndefined,
-  UserType,
-} from 'src/app/shared/common/common.constant';
+import { removeNullAndUndefined, UserType } from 'src/app/shared/common/common.constant';
 import { AddressServiceService } from 'src/app/shared/services/address-service.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -34,39 +18,25 @@ import { DropDownServiceService } from 'src/app/shared/services/drop-down-servic
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { AgeValidatorService } from 'src/app/shared/validators/age.validator';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
+
 import { CustomerDetailsService } from '../customer-details/customer-details.service';
 import { CustomerService } from '../customer.service';
-// import { CategoryService } from '../../config-setup/category/category.service';
-// import { TypeService } from '../../config-setup/type/type.service';
-// import { SubTypeService } from '../../config-setup/subtype/subtype.service';
+
 interface DropdownOption {
   label: string;
   value: string;
 }
 
 interface District {
-  district: string;
-}
-
-interface FileUploadConfig {
-  fieldName: string;
   label: string;
+  value: any;
 }
 
 @Component({
-    selector: 'app-customer-registration',
-    imports: [
-        ReactiveFormsModule,
-        NgIf,
-        NgClass,
-        NgFor,
-        UIComponentModule,
-        FileUploadModule,
-        ImageModule,
-        DialogModule,
-    ],
-    templateUrl: './customer-registration.component.html',
-    styleUrls: ['./customer-registration.component.scss']
+  selector: 'app-customer-registration',
+  imports: [ReactiveFormsModule, NgIf, NgClass, NgFor, UIComponentModule, FileUploadModule, ImageModule, DialogModule],
+  templateUrl: './customer-registration.component.html',
+  styleUrls: ['./customer-registration.component.scss'],
 })
 export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   // Form Groups
@@ -117,7 +87,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   showBulkUploadResult = false;
   bulkUploadResult: any = null;
   // Add this configuration array
-  fileUploadConfigs: FileUploadConfig[] = [
+  fileUploadConfigs = [
     { fieldName: 'nidFront', label: 'Choose NID Front' },
     { fieldName: 'nidBack', label: 'Choose NID Back' },
     { fieldName: 'picture', label: 'Choose Picture' },
@@ -149,7 +119,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     private router: Router,
     private commonService: CommonService,
     private route: ActivatedRoute,
-    private customerDetails: CustomerDetailsService,
+    private customerDetails: CustomerDetailsService
     // private categoryService: CategoryService,
     // private typeService: TypeService,
     // private subTypeService: SubTypeService
@@ -186,14 +156,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       // type: ['', Validators.required],
       // subType: ['', Validators.required],
       // sourceOfIncome: ['', Validators.required],
-      nid: [
-        '',
-        [
-          Validators.required,
-          Validators.pattern('^[0-9]+$'),
-          this.nidlengthvalidator.nidLengthValidator(),
-        ],
-      ],
+      nid: ['', [Validators.required, Validators.pattern('^[0-9]+$'), this.nidlengthvalidator.nidLengthValidator()]],
       email: ['', [Validators.email]],
       dob: ['', [Validators.required, AgeValidatorService.validate()]],
       presentaddress: ['', Validators.required],
@@ -219,104 +182,8 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private loadInitialData(): void {
-    // Load all initial data in parallel using forkJoin
-    this.loadAllDataParallel();
-  }
-
-  private loadAllDataParallel(): void {
-    const dataRequests = {
-      districts: this.addressService.getDistricts().pipe(
-        catchError((error) => {
-          console.error('Failed to load districts:', error);
-          return of({ data: [] }); // Return empty array on error
-        })
-      ),
-      // categories: this.categoryService.list().pipe(
-      //   catchError((error) => {
-      //     console.error('Failed to load categories:', error);
-      //     return of({ body: { data: [] } }); // Return empty array on error
-      //   })
-      // ),
-      // types: this.typeService.list().pipe(
-      //   catchError((error) => {
-      //     console.error('Failed to load types:', error);
-      //     return of({ body: { data: [] } }); // Return empty array on error
-      //   })
-      // ),
-      // subTypes: this.subTypeService.list().pipe(
-      //   catchError((error) => {
-      //     console.error('Failed to load sub types:', error);
-      //     return of({ body: { data: [] } }); // Return empty array on error
-      //   })
-      // ),
-      ...Object.keys(this.dropdownOptions).reduce((acc, type) => {
-        acc[type] = this.dropdownservice.getDropdownData(type).pipe(
-          catchError((error) => {
-            console.error(`Failed to load ${type}:`, error);
-            return of({ data: [] }); // Return empty array on error
-          })
-        );
-        return acc;
-      }, {} as any)
-    };
-
-    forkJoin(dataRequests)
-      .pipe(takeUntil(this.$unsubscribe))
-      .subscribe({
-        next: (results: any) => {
-          // Process districts
-          if (Array.isArray(results.districts?.data)) {
-            this.districtOptions = results.districts.data.map((district: District) => ({
-              label: district.district,
-              value: district.district,
-            }));
-          } else {
-            console.warn('Districts data format is not as expected:', results.districts);
-            this.districtOptions = [];
-          }
-
-          // // Process categories
-          // if (results.categories?.data) {
-          //   this.categoryOptions = results.categories.data.map((category: any) => ({
-          //     label: category.categoryName,
-          //     value: category.categoryCode,
-          //     ...category
-          //   }));
-          // }
-
-          // // Process types
-          // if (results.types?.data) {
-          //   this.typeOptions = results.types.data.map((type: any) => ({
-          //     label: type.typeName,
-          //     value: type.typeCode,
-          //     ...type
-          //   }));
-          // }
-
-          // // Process sub types
-          // if (results.subTypes?.data) {
-          //   this.subTypeOptions = results.subTypes.data.map((subType: any) => ({
-          //     label: subType.subtypeName,
-          //     value: subType.subtypeCode,
-          //     ...subType
-          //   }));
-          // }
-
-          // Process other dropdown options (GENDER, OCCUPATION, etc.)
-          Object.keys(this.dropdownOptions).forEach((type) => {
-            if (results[type]?.data) {
-              this.dropdownOptions[type] = results[type].data;
-            }
-          });
-        },
-        error: (error) => {
-          console.error('Error loading initial data:', error);
-          // this.alertService.showWarningMessage(
-          //   'Some initial data failed to load',
-          //   'ERROR'
-          // );
-        }
-      });
+    this.loadDistricts();
+    Object.keys(this.dropdownOptions).forEach((type) => this.fetchDropdownOptions(type));
   }
 
   private loadCustomerData(mobile: string): void {
@@ -333,10 +200,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -344,13 +208,11 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   private makeFieldsReadOnlyInEditMode(): void {
     if (this.isEditMode) {
       if (this.originalData.ekycData.userLevel === 5) {
-        this.basicInfoForm.get('phone')?.enable({emitEvent: false});
-        this.basicInfoForm.get('nid')?.enable({emitEvent: false});
-        this.basicInfoForm.get('dob')?.enable({emitEvent: false});
+        this.basicInfoForm.get('phone')?.enable({ emitEvent: false });
+        this.basicInfoForm.get('nid')?.enable({ emitEvent: false });
         this.basicInfoForm
           .get('phone')
-          ?.valueChanges
-          .pipe(takeUntil(this.$unsubscribe))
+          ?.valueChanges.pipe(takeUntil(this.$unsubscribe))
           .subscribe((phoneValue) => {
             if (phoneValue) {
               this.walletNo = phoneValue;
@@ -365,7 +227,6 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       } else {
         this.basicInfoForm.get('phone')?.disable();
         this.basicInfoForm.get('nid')?.disable();
-        this.basicInfoForm.get('dob')?.disable();
       }
     }
   }
@@ -374,8 +235,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       (opt: DropdownOption) => opt.value === customerData.ekycData?.gender
     );
     const occupationOption = this.dropdownOptions.OCCUPATION.find(
-      (opt: DropdownOption) =>
-        opt.value === customerData.basicInformation?.occupation
+      (opt: DropdownOption) => opt.value === customerData.basicInformation?.occupation
     );
 
     this.basicInfoForm.patchValue({
@@ -387,9 +247,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       gender: genderOption ? genderOption.key : '',
       nid: customerData.ekycData?.nid || '',
       email: customerData.basicInformation?.email || '',
-      dob: customerData.ekycData?.dob
-        ? new Date(customerData.ekycData.dob)
-        : null,
+      dob: customerData.ekycData?.dob ? new Date(customerData.ekycData.dob) : null,
       presentaddress: customerData.ekycData?.presentAddress || '',
       permanentaddress: customerData.ekycData?.permanentAddress || '',
     });
@@ -411,10 +269,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
           presentThana: customerData.ekycData.presentThana,
         });
 
-        await this.loadPostOffices(
-          'present',
-          customerData.ekycData.presentThana
-        );
+        await this.loadPostOffices('present', customerData.ekycData.presentThana);
 
         if (customerData.ekycData?.presentPostalCode) {
           const matchingPostalOption = this.presentPostOfficeOptions.find(
@@ -449,15 +304,11 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
           permanentThana: customerData.ekycData.permanentThana,
         });
 
-        await this.loadPostOffices(
-          'permanent',
-          customerData.ekycData.permanentThana
-        );
+        await this.loadPostOffices('permanent', customerData.ekycData.permanentThana);
 
         if (customerData.ekycData?.permanentPostalCode) {
           const matchingPostalOption = this.permanentPostOfficeOptions.find(
-            (option) =>
-              option.value === customerData.ekycData.permanentPostalCode
+            (option) => option.value === customerData.ekycData.permanentPostalCode
           );
 
           this.basicInfoForm.patchValue({
@@ -479,21 +330,15 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     });
 
     if (customerData.ekycData?.nidFrontImageData) {
-      this.imagePreview['nidFront'] = this.getImageUrl(
-        customerData.ekycData.nidFrontImageData
-      );
+      this.imagePreview['nidFront'] = this.getImageUrl(customerData.ekycData.nidFrontImageData);
     }
 
     if (customerData.ekycData?.nidBackImageData) {
-      this.imagePreview['nidBack'] = this.getImageUrl(
-        customerData.ekycData.nidBackImageData
-      );
+      this.imagePreview['nidBack'] = this.getImageUrl(customerData.ekycData.nidBackImageData);
     }
 
     if (customerData.ekycData?.liveSelfieImageData) {
-      this.imagePreview['picture'] = this.getImageUrl(
-        customerData.ekycData.liveSelfieImageData
-      );
+      this.imagePreview['picture'] = this.getImageUrl(customerData.ekycData.liveSelfieImageData);
     }
 
     // Set initial form values after all fields are populated
@@ -562,25 +407,19 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   }
 
   private getCurrentStepForm(): FormGroup {
-    return this.currentStep === 0
-      ? this.basicInfoForm
-      : this.attachmentInfoForm;
+    return this.currentStep === 0 ? this.basicInfoForm : this.attachmentInfoForm;
   }
 
   private logInvalidFields(form: FormGroup): void {
     const invalidFields = Object.keys(form.controls)
       .filter((key) => form.get(key)?.invalid)
       .map((key) => {
-        const readableKey = key
-          .replace(/([A-Z])/g, ' $1')
-          .replace(/^./, (str) => str.toUpperCase());
+        const readableKey = key.replace(/([A-Z])/g, ' $1').replace(/^./, (str) => str.toUpperCase());
         return readableKey;
       });
 
     if (invalidFields.length > 0) {
-      const message = `Please fill in the following required fields: ${invalidFields.join(
-        ', '
-      )}`;
+      const message = `Please fill in the following required fields: ${invalidFields.join(', ')}`;
       this.alertService.showAlertMessage(message, 'ERROR');
     }
   }
@@ -605,7 +444,23 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     }
   }
 
-
+  loadDistricts(): void {
+    this.addressService.getDistricts().subscribe({
+      next: (response: any) => {
+        if (Array.isArray(response?.data)) {
+          this.districtOptions = response.data.map((district: District) => ({
+            label: district.label,
+            value: district.value,
+          }));
+        } else {
+          this.alertService.showWarningMessage('Failed to load districts', 'ERROR');
+        }
+      },
+      error: () => {
+        this.alertService.showWarningMessage('Failed to load districts', 'ERROR');
+      },
+    });
+  }
 
   onPresentDistrictChange(): void {
     const district = this.basicInfoForm.get('presentDistrict')?.value;
@@ -635,6 +490,19 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     this.loadPostOffices('permanent', thana);
   }
 
+  fetchDropdownOptions(dropdownType: string): void {
+    this.dropdownservice.getDropdownData(dropdownType).subscribe({
+      next: (response: any) => {
+        if (response?.data) {
+          this.dropdownOptions[dropdownType] = response.data;
+        }
+      },
+      error: () => {
+        this.alertService.showWarningMessage(`Failed to load ${dropdownType.toLowerCase()} options`, 'ERROR');
+      },
+    });
+  }
+
   onAttachmentFileChange(event: any, fieldName: string): void {
     const file = event?.files?.[0];
     if (!file) return;
@@ -643,10 +511,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     const allowedTypes = ['image/jpeg', 'image/png'];
 
     if (file.size > maxSize || !allowedTypes.includes(file.type)) {
-      this.alertService.showCommonAlertMessage(
-        'Invalid file type or size',
-        'ERROR'
-      );
+      this.alertService.showCommonAlertMessage('Invalid file type or size', 'ERROR');
       return;
     }
     this.imagePreview[fieldName] = '';
@@ -660,9 +525,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
         if (res.body?.data) {
           // Extract file id robustly (string or object)
           const fileId =
-            typeof res.body.data === 'string'
-              ? res.body.data
-              : res.body.data?.fileId || res.body.data?.id || '';
+            typeof res.body.data === 'string' ? res.body.data : res.body.data?.fileId || res.body.data?.id || '';
 
           this.attachmentInfoForm.get(fieldName)?.setValue(fileId);
           this.attachmentInfoForm.get(fieldName)?.markAsTouched();
@@ -679,37 +542,25 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
           // Trigger change detection after successful upload
           this.triggerChangeDetection();
 
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         }
       },
       error: (err: any) => {
         if (this.isEditMode && this.originalData?.ekycData) {
           const originalField = `${fieldName.toLowerCase()}ImageData`;
           if (this.originalData.ekycData[originalField]) {
-            this.imagePreview[fieldName] = this.getImageUrl(
-              this.originalData.ekycData[originalField]
-            );
-            this.attachmentInfoForm
-              .get(fieldName)
-              ?.setValue(this.originalData.ekycData[originalField]);
+            this.imagePreview[fieldName] = this.getImageUrl(this.originalData.ekycData[originalField]);
+            this.attachmentInfoForm.get(fieldName)?.setValue(this.originalData.ekycData[originalField]);
           }
         }
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
 
   isAttachmentsComplete(): boolean {
     const requiredAttachments = ['nidFront', 'nidBack', 'picture'];
-    return requiredAttachments.every(
-      (attachment) => this.attachmentInfoForm.get(attachment)?.value
-    );
+    return requiredAttachments.every((attachment) => this.attachmentInfoForm.get(attachment)?.value);
   }
 
   isFormValid(): boolean {
@@ -749,11 +600,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
         .filter(([_, value]) => value !== undefined && value !== '')
         .map(([key, value]) => [
           key,
-          value === null
-            ? null
-            : typeof value === 'object'
-            ? this.cleanObject(value)
-            : value,
+          value === null ? null : typeof value === 'object' ? this.cleanObject(value) : value,
         ])
     );
   }
@@ -843,53 +690,33 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
           .subscribe({
             next: (res: any) => {
               if (res.body.responseCode === 'S100000') {
-                const changedFields = removeNullAndUndefined(
-                  this.getChangedFields(this.originalData, formData)
-                );
-                this.customerService
-                  .updateCustomer(changedFields, this.originalData)
-                  .subscribe({
-                    next: (res: any) => {
-                      this.handleSubmitResponse(res);
-                    },
-                    error: (err: any) => {
-                      this.alertService.showCommonAlertMessage(
-                        err.error.responseMessage,
-                        err.error.responseCode
-                      );
-                    },
-                  });
+                const changedFields = removeNullAndUndefined(this.getChangedFields(this.originalData, formData));
+                this.customerService.updateCustomer(changedFields, this.originalData).subscribe({
+                  next: (res: any) => {
+                    this.handleSubmitResponse(res);
+                  },
+                  error: (err: any) => {
+                    this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+                  },
+                });
               } else {
-                this.alertService.showCommonAlertMessage(
-                  res.body.responseMessage,
-                  res.body.responseCode
-                );
+                this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
               }
             },
             error: (err: any) => {
-              this.alertService.showCommonAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
+              this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
             },
           });
       } else {
-        const changedFields = removeNullAndUndefined(
-          this.getChangedFields(this.originalData, formData)
-        );
-        this.customerService
-          .updateCustomer(changedFields, this.originalData)
-          .subscribe({
-            next: (res: any) => {
-              this.handleSubmitResponse(res);
-            },
-            error: (err: any) => {
-              this.alertService.showCommonAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            },
-          });
+        const changedFields = removeNullAndUndefined(this.getChangedFields(this.originalData, formData));
+        this.customerService.updateCustomer(changedFields, this.originalData).subscribe({
+          next: (res: any) => {
+            this.handleSubmitResponse(res);
+          },
+          error: (err: any) => {
+            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+          },
+        });
       }
 
       // Only send changed fields in edit mode
@@ -912,17 +739,11 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     } else {
       this.customerService.onSubmit(formData).subscribe({
         next: (res: any) => {
-          this.alertService.showSuccessMessage(
-            res?.responseMessage,
-            res?.responseCode
-          );
+          this.alertService.showSuccessMessage(res?.responseMessage, res?.responseCode);
           this.router.navigate(['/admin/customers/all']);
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
     }
@@ -932,16 +753,10 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     const responseBody = res.body ? res.body : res;
 
     if (responseBody.responseCode.startsWith('S')) {
-      this.alertService.showSuccessMessage(
-        responseBody.responseMessage,
-        responseBody.responseCode
-      );
+      this.alertService.showSuccessMessage(responseBody.responseMessage, responseBody.responseCode);
       this.router.navigate(['/admin/customers/all']);
     } else {
-      this.alertService.showCommonAlertMessage(
-        responseBody.responseMessage,
-        responseBody.responseCode
-      );
+      this.alertService.showCommonAlertMessage(responseBody.responseMessage, responseBody.responseCode);
     }
   }
 
@@ -978,8 +793,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
             )
             .subscribe(() => {
               this.basicInfoForm.patchValue({
-                permanentPostalcode:
-                  this.basicInfoForm.get('presentPostalcode')?.value,
+                permanentPostalcode: this.basicInfoForm.get('presentPostalcode')?.value,
               });
             });
         });
@@ -999,12 +813,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
   }
 
   isPresentAddressComplete(): boolean {
-    const presentControls = [
-      'presentaddress',
-      'presentDistrict',
-      'presentThana',
-      'presentPostalcode',
-    ];
+    const presentControls = ['presentaddress', 'presentDistrict', 'presentThana', 'presentPostalcode'];
 
     return presentControls.every((controlName) => {
       const control = this.basicInfoForm.get(controlName);
@@ -1025,17 +834,11 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       next: (res: any) => {
         this.downloadFile(res);
         if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -1063,10 +866,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     const file = event.target.files[0];
     if (!file) return;
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-      this.alertService.showWarningMessage(
-        'Please upload only Excel files (.xlsx or .xls)',
-        'ERROR'
-      );
+      this.alertService.showWarningMessage('Please upload only Excel files (.xlsx or .xls)', 'ERROR');
       return;
     }
 
@@ -1078,10 +878,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
         this.showBulkUploadResult = true;
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -1102,10 +899,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
         this.downloadBulk(res);
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -1151,15 +945,11 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     }
 
     if (this.initialFormValues) {
-      this.formChangesSubscription = merge(
-        this.basicInfoForm.valueChanges,
-        this.attachmentInfoForm.valueChanges
-      )
+      this.formChangesSubscription = merge(this.basicInfoForm.valueChanges, this.attachmentInfoForm.valueChanges)
         .pipe(debounceTime(300), distinctUntilChanged())
         .subscribe(() => {
           this.checkForChanges();
         });
-    } else {
     }
   }
 
@@ -1175,9 +965,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     };
 
     // Compare currentFormData to this.initialFormValues
-    this.hasChanges =
-      JSON.stringify(currentFormData) !==
-      JSON.stringify(this.initialFormValues);
+    this.hasChanges = JSON.stringify(currentFormData) !== JSON.stringify(this.initialFormValues);
   }
 
   private getChangedFields(originalData: any, currentData: any): any {
@@ -1234,17 +1022,11 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     ];
 
     // Helper function to check if a field has changed
-    const hasFieldChanged = (
-      formKey: string,
-      originalValue: any,
-      currentValue: any
-    ): boolean => {
+    const hasFieldChanged = (formKey: string, originalValue: any, currentValue: any): boolean => {
       const normalizedOriginal = normalizeValue(originalValue);
       const normalizedCurrent = normalizeValue(currentValue);
       if (formKey === 'dob') {
-        return (
-          normalizeDate(normalizedOriginal) !== normalizeDate(normalizedCurrent)
-        );
+        return normalizeDate(normalizedOriginal) !== normalizeDate(normalizedCurrent);
       }
       return normalizedOriginal !== normalizedCurrent;
     };
@@ -1294,23 +1076,19 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       { formKey: 'gender', basicKey: null, ekycKey: 'gender' },
     ];
 
-    // Add read-only fields only if not in edit mode
+    // DOB is always editable in edit mode
+    fieldsToCheck.push({ formKey: 'dob', basicKey: null, ekycKey: 'dob' });
+
+    // NID is only editable in non-edit mode or for reverted users
     if (!this.isEditMode) {
-      fieldsToCheck.push(
-        { formKey: 'nid', basicKey: null, ekycKey: 'nid' },
-        { formKey: 'dob', basicKey: null, ekycKey: 'dob' }
-      );
+      fieldsToCheck.push({ formKey: 'nid', basicKey: null, ekycKey: 'nid' });
     }
 
     fieldsToCheck.forEach(({ formKey, basicKey, ekycKey }) => {
       const currentValue = currentFormValues[formKey];
       const initialValue = initialBasicInfo[formKey];
 
-      if (
-        normalizeValue(currentValue) === '' &&
-        normalizeValue(initialValue) === ''
-      )
-        return;
+      if (normalizeValue(currentValue) === '' && normalizeValue(initialValue) === '') return;
 
       if (addressFields.includes(formKey)) {
         if (ekycKey) {
@@ -1330,12 +1108,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
           if (hasFieldChanged(formKey, initialValue, currentValue)) {
             if (formKey === 'gender') {
               const genderValue = normalizeValue(currentValue);
-              ekycDataChanges[ekycKey] =
-                genderValue === 'Male'
-                  ? 'M'
-                  : genderValue === 'Female'
-                  ? 'F'
-                  : genderValue;
+              ekycDataChanges[ekycKey] = genderValue === 'Male' ? 'M' : genderValue === 'Female' ? 'F' : genderValue;
             } else if (formKey === 'dob') {
               ekycDataChanges[ekycKey] = currentData.ekycData[ekycKey];
             } else {
@@ -1345,6 +1118,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
         }
       }
     });
+    // Check reverted user fields (phone and NID) only if userLevel === 5
     if (this.isEditMode && this.originalData?.ekycData?.userLevel === 5) {
       const cur = this.basicInfoForm.getRawValue();
       const init = this.initialFormValues?.basicInfo || {};
@@ -1359,18 +1133,9 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
         changes.ekycData = { ...(changes.ekycData || {}) };
         changes.ekycData.nid = normalizeValue(cur.nid);
       }
-
-      // dob (ekycData) -> yyyy-mm-dd
-      if (hasFieldChanged('dob', init.dob, cur.dob)) {
-        changes.ekycData = { ...(changes.ekycData || {}) };
-        changes.ekycData.dob = moment(cur.dob).format('YYYY-MM-DD');
-      }
     }
 
-    if (
-      !this.isEditMode &&
-      hasFieldChanged('phone', initialBasicInfo.phone, currentFormValues.phone)
-    ) {
+    if (!this.isEditMode && hasFieldChanged('phone', initialBasicInfo.phone, currentFormValues.phone)) {
       changes.phoneNo = currentData.phoneNo;
     }
 
@@ -1380,8 +1145,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
       const currentValue = normalizeValue(currentAttachmentValues[field]);
 
       if (initialValue !== currentValue) {
-        const formField =
-          field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
+        const formField = field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
         attachmentChanges[formField] = currentData.ekycData[formField];
       }
     });
@@ -1389,8 +1153,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     // Also check if the attachment form is dirty (indicating changes)
     if (this.attachmentInfoForm.dirty) {
       Object.keys(currentAttachmentValues).forEach((field) => {
-        const formField =
-          field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
+        const formField = field === 'picture' ? 'liveSelfieImageData' : `${field}ImageData`;
 
         const initialValue = normalizeValue(initialAttachmentInfo[field]);
         const currentValue = normalizeValue(currentAttachmentValues[field]);
@@ -1405,10 +1168,7 @@ export class CustomerRegistrationComponent implements OnInit, OnDestroy {
     if (Object.keys(basicInfoChanges).length > 0) {
       changes.basicInformation = basicInfoChanges;
     }
-    if (
-      Object.keys(ekycDataChanges).length > 0 ||
-      Object.keys(attachmentChanges).length > 0
-    ) {
+    if (Object.keys(ekycDataChanges).length > 0 || Object.keys(attachmentChanges).length > 0) {
       changes.ekycData = { ...ekycDataChanges, ...attachmentChanges };
     }
 

@@ -1,174 +1,19 @@
-<div class="card">
-  <div class="card-title flex justify-between items-center">
-    <p class="text-2xl text-black">Complaint List</p>
-    <button pButton label="Raise New Complaint" *ngIf="showButton"
-      (click)="navigateToRaiseComplaint()" class="p-button-primary p-button-sm !rounded-lg"
-      icon="pi pi-plus">
-    </button>
-  </div>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="disputeList"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  (tableEvent)="handleTableEvent($event)"
+></app-reusable-data-table>
 
-  <div class="flex justify-between items-center my-3">
-    <div class="search-container-inline">
-      <div class="relative">
-        <div class="flex">
-          <!-- Search Type Toggle -->
-          <p-selectButton [options]="searchTypeOptions" [(ngModel)]="searchType" optionLabel="name"
-            optionValue="value"></p-selectButton>
-
-          <!-- Search Input -->
-          <input pInputText type="text" class="p-inputtext-sm flex-1" [(ngModel)]="searchQuery"
-            (input)="onSearchInput()" [placeholder]="searchPlaceholder" />
-
-          <!-- Clear Button -->
-          <button pButton *ngIf="searchQuery" type="button" (click)="clearSearch()"
-            class="p-button-plain p-button-text p-button-sm" icon="pi pi-times">
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <div class="flex gap-2 items-center">
-      <button pButton class="p-button-sm p-button-outlined !rounded-lg" icon="pi pi-filter"
-        label="Filter" (click)="op.toggle($event)">
-      </button>
-      <button pButton class="p-button-sm !rounded-lg" label="Export" (click)="export()"></button>
-      <button pButton class="p-button-sm !rounded-lg" icon="pi pi-sort-amount-down"
-        (click)="toggleSort()"></button>
-    </div>
-  </div>
-
-  <p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-    <ng-template pTemplate>
-      <div class="col-12 form-container">
-        <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-            <label htmlFor="userIdentity" class="block mb-2">User Identity</label>
-            <input
-              type="text"
-              pInputText
-              id="userIdentity"
-              placeholder="Enter User Identity"
-              [(ngModel)]="queryModel.userIdentity"
-              class="w-full"
-            />
-          </div>
-          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-            <div class="grid grid-cols-2 gap-4">
-              <div class="col">
-                <label htmlFor="fromDate" class="block mb-2">From Date</label>
-                <app-custom-calendar [queryModel]="queryModel"
-                  calendarType="from"></app-custom-calendar>
-              </div>
-              <div class="col">
-                <label htmlFor="toDate" class="block mb-2">To Date</label>
-                <app-custom-calendar [queryModel]="queryModel"
-                  calendarType="to"></app-custom-calendar>
-              </div>
-            </div>
-          </div>
-          <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-            <label htmlFor="status" class="block mb-2">Status</label>
-            <p-dropdown [options]="statusOptions" [(ngModel)]="selectedStatus"
-              placeholder="Select Status" optionLabel="name" [style]="{ width: '100%' }"
-              [showClear]="true"></p-dropdown>
-          </div>
-          <div class="m-1 col-lg-12 col-md-12 col-sm-12 w-100 flex justify-end gap-2">
-            <button class="btn btn-outline-secondary" (click)="onReset(op, $event)">
-              Reset
-            </button>
-            <button class="btn btn-primary" (click)="onFilter(op, $event)">
-              Apply
-            </button>
-          </div>
-        </div>
-      </div>
-    </ng-template>
-  </p-overlayPanel>
-
-  <p-table [value]="isLoading ? [] : filteredDisputes" [lazy]="true" [lazyLoadOnInit]="true"
-    [loading]="isLoading" [showLoader]="false" (onLazyLoad)="loadDisputesLazy($event)" [rows]="rows"
-    [totalRecords]="totalRecords" [paginator]="true" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
-    scrollHeight="flex"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
-
-    <ng-template pTemplate="header">
-      <tr class="bg-[#EEF2FB]">
-        <th>SI</th>
-        <th>Complaint ID</th>
-        <th>User Identiy</th>
-        <th>Transaction Ref No</th>
-        <th>Type</th>
-        <th>Description</th>
-        <th>Status</th>
-        <th>Elapsed Time</th>
-        <th>Created Date</th>
-        <th>Action</th>
-      </tr>
-    </ng-template>
-
-    <ng-template pTemplate="body" let-dispute let-i="rowIndex">
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="dispute.complainRefNo" [truncateLength]="30"></span>
-        </td>
-        <td class="min-w-[120px]">
-          <span [appTruncateCopy]="dispute.userIdentity" [truncateLength]="28"></span>
-        </td>
-        <td class="min-w-[150px]">
-          <span [appTruncateCopy]="dispute.transactionRefNo" [truncateLength]="30"></span>
-        </td>
-        <td class="min-w-[150px]">
-          <app-tooltip-text [text]="dispute.transactionFeatureName"
-            [maxLength]="20"></app-tooltip-text>
-        </td>
-        <td class="min-w-[80px] text-center">
-          <app-remarks-display [remarks]="dispute.complainDetails"
-            icon="pi pi-info-circle"></app-remarks-display>
-        </td>
-        <td class="min-w-[120px]">
-          <span class="inline-block px-3 py-1 rounded-full text-sm font-medium"
-            [ngClass]="getStatusClass(dispute.complainStatus)">
-            {{ getStatusText(dispute.complainStatus) }}
-          </span>
-        </td>
-        <td class="min-w-[150px]">
-          {{ getElapsedTimeDisplay(dispute.createdDate) }}
-        </td>
-        <td class="min-w-[135px]">
-          <app-date-time-display [date]="dispute.createdDate"></app-date-time-display>
-        </td>
-        <td class="min-w-[80px] text-center">
-          <button pButton pRipple type="button" icon="pi pi-eye"
-            class="p-button-rounded p-button-secondary p-button-text p-button-raised"
-            pTooltip="View Details" tooltipPosition="top" (click)="viewDisputeDetails(dispute)">
-          </button>
-        </td>
-      </tr>
-    </ng-template>
-
-    <!-- Loading template -->
-    <ng-template pTemplate="loadingbody">
-      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9,10]">
-          <div class="animate-pulse bg-gray-200 h-6 rounded"></div>
-        </td>
-      </tr>
-    </ng-template>
-
-    <!-- Empty state template -->
-    <ng-template pTemplate="emptymessage">
-      <tr>
-        <td colspan="10">
-          <app-empty-state [isLoading]="false" [isEmpty]="true"
-            emptyIcon="pi pi-exclamation-triangle" emptyTitle="No Disputes Found"
-            emptyMessage="There are currently no dispute complaints to display. Disputes will appear here once they are submitted by users.">
-          </app-empty-state>
-        </td>
-      </tr>
-    </ng-template>
-
-  </p-table>
-</div>
+<!-- Advanced Filter Popover -->
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Complaints'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+></app-advanced-filter>

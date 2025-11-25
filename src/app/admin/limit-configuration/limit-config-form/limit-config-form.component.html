@@ -1,9 +1,10 @@
+<!-- eslint-disable @angular-eslint/template/eqeqeq -->
 <div class="w-full max-w-5xl mx-auto">
   <div class="bg-white rounded-lg shadow-md p-6" *ngIf="limitConfigForm">
     <!-- Header -->
     <div class="mb-6">
       <h1 class="text-xl font-bold text-gray-800">
-        {{ limitConfigDetails ? "Edit Limit Configuration" : "Create Limit Configuration" }}
+        {{ limitConfigDetails ? 'Edit Limit Configuration' : 'Create Limit Configuration' }}
       </h1>
       <p class="text-gray-600 mt-1">Configure transaction limits</p>
     </div>
@@ -22,8 +23,14 @@
                 <label for="transactionTitle" class="block font-medium text-gray-700 mb-1">
                   Title <span class="text-red-500">*</span>
                 </label>
-                <input pInputText id="transactionTitle" type="text" placeholder="Title"
-                  formControlName="transactionTitle" class="w-full" />
+                <input
+                  pInputText
+                  id="transactionTitle"
+                  type="text"
+                  placeholder="Title"
+                  formControlName="transactionTitle"
+                  class="w-full"
+                />
               </div>
 
               <!-- Config Code -->
@@ -31,11 +38,16 @@
                 <label for="transactionConfigCode" class="block font-medium text-gray-700 mb-1">
                   Config Code <span class="text-red-500">*</span>
                 </label>
-                <input pInputText id="transactionConfigCode" type="text" placeholder="Config code"
-                  formControlName="transactionConfigCode" [readOnly]="limitConfigDetails"
-                  class="w-full" />
+                <input
+                  pInputText
+                  id="transactionConfigCode"
+                  type="text"
+                  placeholder="Config code"
+                  formControlName="transactionConfigCode"
+                  [readOnly]="limitConfigDetails"
+                  class="w-full"
+                />
               </div>
-
             </div>
           </div>
         </div>
@@ -58,13 +70,19 @@
                 <label for="transactionCategoryCode" class="block font-medium text-gray-700 mb-1">
                   Category <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown id="transactionCategoryCode" [options]="transactionCategoryCodeList"
+                <p-dropdown
+                  id="transactionCategoryCode"
+                  [options]="transactionCategoryCodeList"
                   [filter]="true"
                   [dropdownIcon]="limitConfigDetails == null ? 'pi pi-chevron-down' : 'none'"
                   [readonly]="limitConfigDetails != null"
-                  (onChange)="getTransactionFeaturesByCategory($event.value)" placeholder="Select"
-                  optionLabel="transactionCategoryName" optionValue="transactionCategoryCode"
-                  formControlName="transactionCategoryCode" styleClass="w-full">
+                  (onChange)="getTransactionFeaturesByCategory($event.value)"
+                  placeholder="Select"
+                  optionLabel="transactionCategoryName"
+                  optionValue="transactionCategoryCode"
+                  formControlName="transactionCategoryCode"
+                  styleClass="w-full"
+                >
                 </p-dropdown>
               </div>
 
@@ -72,14 +90,19 @@
                 <label for="transactionFeatureCode" class="block font-medium text-gray-700 mb-1">
                   Feature <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown id="transactionFeatureCode" [options]="transactionFeatureCodeList"
+                <p-dropdown
+                  id="transactionFeatureCode"
+                  [options]="transactionFeatureCodeList"
                   [filter]="true"
                   [dropdownIcon]="limitConfigDetails == null ? 'pi pi-chevron-down' : 'none'"
                   [readonly]="limitConfigForm.value?.transactionCategoryCode == null || limitConfigDetails != null"
                   (onChange)="onFeatureCodeChange($event.value)"
-                  placeholder="Select" optionLabel="transactionFeatureDescription"
-                  optionValue="transactionFeatureCode" formControlName="transactionFeatureCode"
-                  styleClass="w-full">
+                  placeholder="Select"
+                  optionLabel="transactionFeatureDescription"
+                  optionValue="transactionFeatureCode"
+                  formControlName="transactionFeatureCode"
+                  styleClass="w-full"
+                >
                 </p-dropdown>
               </div>
 
@@ -87,13 +110,19 @@
                 <label for="groupCode" class="block font-medium text-gray-700 mb-1">
                   Group <span class="text-red-500">*</span>
                 </label>
-                <p-dropdown id="groupCode" [options]="groupDropDown" placeholder="Select"
-                  formControlName="groupCode" optionLabel="groupName" optionValue="groupCode"
-                  [filter]="true" [disabled]="!(limitConfigForm.get('groupCode')?.enabled)"
-                  styleClass="w-full">
+                <p-dropdown
+                  id="groupCode"
+                  [options]="groupDropDown"
+                  placeholder="Select"
+                  formControlName="groupCode"
+                  optionLabel="groupName"
+                  optionValue="groupCode"
+                  [filter]="true"
+                  [disabled]="!limitConfigForm.get('groupCode')?.enabled"
+                  styleClass="w-full"
+                >
                 </p-dropdown>
               </div>
-
             </div>
           </div>
         </div>
@@ -109,66 +138,105 @@
               <label for="perTransactionMinimumLimit" class="block font-medium text-gray-700 mb-1">
                 Per Txn Min <span class="text-red-500">*</span>
               </label>
-              <input pInputText id="perTransactionMinimumLimit" type="number" min="0"
-                placeholder="Min" formControlName="perTransactionMinimumLimit"
-                class="w-full" />
+              <input
+                pInputText
+                id="perTransactionMinimumLimit"
+                type="number"
+                min="0"
+                placeholder="Min"
+                formControlName="perTransactionMinimumLimit"
+                class="w-full"
+              />
             </div>
 
             <div class="field">
               <label for="perTransactionMaximumLimit" class="block font-medium text-gray-700 mb-1">
                 Per Txn Max <span class="text-red-500">*</span>
               </label>
-              <input pInputText id="perTransactionMaximumLimit" type="number" min="0"
-                placeholder="Max" formControlName="perTransactionMaximumLimit"
-                class="w-full" />
+              <input
+                pInputText
+                id="perTransactionMaximumLimit"
+                type="number"
+                min="0"
+                placeholder="Max"
+                formControlName="perTransactionMaximumLimit"
+                class="w-full"
+              />
             </div>
 
             <div class="field">
               <label for="dailyTransactionAmountLimit" class="block font-medium text-gray-700 mb-1">
                 Daily Amount <span class="text-red-500">*</span>
               </label>
-              <input pInputText id="dailyTransactionAmountLimit" type="number" min="0"
-                placeholder="Amount" formControlName="dailyTransactionAmountLimit"
-                class="w-full" />
+              <input
+                pInputText
+                id="dailyTransactionAmountLimit"
+                type="number"
+                min="0"
+                placeholder="Amount"
+                formControlName="dailyTransactionAmountLimit"
+                class="w-full"
+              />
             </div>
 
             <div class="field">
               <label for="dailyTransactionCountLimit" class="block font-medium text-gray-700 mb-1">
                 Daily Count <span class="text-red-500">*</span>
               </label>
-              <input pInputText id="dailyTransactionCountLimit" type="number" min="0"
-                placeholder="Count" formControlName="dailyTransactionCountLimit"
-                class="w-full" />
+              <input
+                pInputText
+                id="dailyTransactionCountLimit"
+                type="number"
+                min="0"
+                placeholder="Count"
+                formControlName="dailyTransactionCountLimit"
+                class="w-full"
+              />
             </div>
 
             <div class="field">
-              <label for="monthlyTransactionAmountLimit"
-                class="block font-medium text-gray-700 mb-1">
+              <label for="monthlyTransactionAmountLimit" class="block font-medium text-gray-700 mb-1">
                 Monthly Amount <span class="text-red-500">*</span>
               </label>
-              <input pInputText id="monthlyTransactionAmountLimit" type="number" min="0"
-                placeholder="Amount" formControlName="monthlyTransactionAmountLimit"
-                class="w-full" />
+              <input
+                pInputText
+                id="monthlyTransactionAmountLimit"
+                type="number"
+                min="0"
+                placeholder="Amount"
+                formControlName="monthlyTransactionAmountLimit"
+                class="w-full"
+              />
             </div>
 
             <div class="field">
-              <label for="monthlyTransactionCountLimit"
-                class="block font-medium text-gray-700 mb-1">
+              <label for="monthlyTransactionCountLimit" class="block font-medium text-gray-700 mb-1">
                 Monthly Count <span class="text-red-500">*</span>
               </label>
-              <input pInputText id="monthlyTransactionCountLimit" type="number" min="0"
-                placeholder="Count" formControlName="monthlyTransactionCountLimit"
-                class="w-full" />
+              <input
+                pInputText
+                id="monthlyTransactionCountLimit"
+                type="number"
+                min="0"
+                placeholder="Count"
+                formControlName="monthlyTransactionCountLimit"
+                class="w-full"
+              />
             </div>
 
             <!-- Charge Deduction under Transaction Config -->
             <div class="field">
-              <label for="chargeDeduction" class="block font-medium text-gray-700 mb-1">
-                Charge Deduction
-              </label>
-              <p-dropdown id="chargeDeduction" [options]="chargeDeductionList" [filter]="true"
-                placeholder="Select" optionLabel="name" optionValue="code"
-                formControlName="chargeDeductionFlag" styleClass="w-full">
+              <label for="chargeDeduction" class="block font-medium text-gray-700 mb-1"> Charge Deduction </label>
+              <p-dropdown
+                id="chargeDeduction"
+                [options]="chargeDeductionList"
+                [filter]="true"
+                placeholder="Select"
+                optionLabel="name"
+                optionValue="code"
+                formControlName="chargeDeductionFlag"
+                styleClass="w-full"
+              >
               </p-dropdown>
             </div>
           </div>
@@ -181,9 +249,15 @@
           <label for="limit-status" class="block font-medium text-gray-700 mb-1">
             Status <span class="text-red-500">*</span>
           </label>
-          <p-dropdown id="limit-status" [options]="statusOptions" placeholder="Select"
-            optionLabel="label" optionValue="value" formControlName="status"
-            styleClass="w-full">
+          <p-dropdown
+            id="limit-status"
+            [options]="statusOptions"
+            placeholder="Select"
+            optionLabel="label"
+            optionValue="value"
+            formControlName="status"
+            styleClass="w-full"
+          >
           </p-dropdown>
         </div>
       </div>
@@ -191,21 +265,39 @@
       <!-- Info Box -->
       <div class="mt-6">
         <p-messages
-          [value]="[{severity: 'info', summary: '',
-          detail: 'Configure transaction limits carefully. These settings control the maximum amounts and counts allowed.'}]"
-          [enableService]="false" [closable]="false"></p-messages>
+          [value]="[
+            {
+              severity: 'info',
+              summary: '',
+              detail:
+                'Configure transaction limits carefully. These settings control the maximum amounts and counts allowed.',
+            },
+          ]"
+          [enableService]="false"
+          [closable]="false"
+        ></p-messages>
       </div>
 
       <!-- Action Buttons -->
       <div class="flex justify-end gap-2 pt-6">
-        <button type="button" pButton label="Cancel" icon="pi pi-times"
-          class="p-button-secondary p-button-outlined p-button-sm" [routerLink]="['/admin/limit']">
-        </button>
-        <button type="button" pButton [label]="limitConfigDetails ? 'Update' : 'Save'"
-          icon="pi pi-check" [disabled]="limitConfigForm.invalid"
+        <button
+          type="button"
+          pButton
+          label="Cancel"
+          icon="pi pi-times"
+          class="p-button-secondary p-button-outlined p-button-sm"
+          [routerLink]="['/admin/limit']"
+        ></button>
+        <button
+          type="button"
+          pButton
+          [label]="limitConfigDetails ? 'Update' : 'Save'"
+          icon="pi pi-check"
+          [disabled]="limitConfigForm.invalid"
           [ngClass]="{ 'opacity-50 cursor-not-allowed': limitConfigForm.invalid }"
-          (click)="limitConfigDetails ? editLimitConfig() : addNewItem()" class="p-button-primary p-button-sm">
-        </button>
+          (click)="limitConfigDetails ? editLimitConfig() : addNewItem()"
+          class="p-button-primary p-button-sm"
+        ></button>
       </div>
     </form>
   </div>
