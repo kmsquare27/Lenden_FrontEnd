@@ -14,6 +14,7 @@ import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.const
   selector: 'app-general-ledger-form',
   templateUrl: './balance-sheet-form.component.html',
   styleUrls: ['./balance-sheet-form.component.scss'],
+  standalone: false,
 })
 export class BalanceSheetFormComponent implements OnInit {
   queryModel: IBalanceSheet = new IBalanceSheet(0, 10);
@@ -99,12 +100,10 @@ export class BalanceSheetFormComponent implements OnInit {
     const maxRows = Math.max(assetData.length, liabilityData.length); // expenseData.length, incomeData.length);
 
     for (let i = 0; i < maxRows; i++) {
-      const assetRow =
-        i < assetData.length ? assetData[i].row : ['', '', '', '', ''];
+      const assetRow = i < assetData.length ? assetData[i].row : ['', '', '', '', ''];
       // const expenseRow =
       //   i < expenseData.length ? expenseData[i].row : ['', '', '', ''];
-      const liabilityRow =
-        i < liabilityData.length ? liabilityData[i].row : ['', '', '', '', ''];
+      const liabilityRow = i < liabilityData.length ? liabilityData[i].row : ['', '', '', '', ''];
       // const incomeRow =
       //   i < incomeData.length ? incomeData[i].row : ['', '', '', ''];
 
@@ -148,8 +147,7 @@ export class BalanceSheetFormComponent implements OnInit {
     }
 
     const totalAsset = assetData.reduce(
-      (sum: number, row: any) =>
-        row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3]),
+      (sum: number, row: any) => (row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3])),
       0
     );
     // const totalExpense = expenseData.reduce(
@@ -157,8 +155,7 @@ export class BalanceSheetFormComponent implements OnInit {
     //   0
     // );
     const totalLiability = liabilityData.reduce(
-      (sum: number, row: any) =>
-        row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3]),
+      (sum: number, row: any) => (row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3])),
       0
     );
     // const totalIncome = incomeData.reduce(
@@ -265,23 +262,21 @@ export class BalanceSheetFormComponent implements OnInit {
       toDate: this.formattedDate,
     });
 
-    this.cbsReportService
-      .getFineractBalanceSheet(this.balanceSheetForm?.value)
-      .subscribe({
-        next: (res: any) => {
-          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.isResponse = true;
-            this.data = res;
-            this.getDataList();
-            this.balanceSheetForm?.patchValue({
-              toDate: this.selecteddate,
-            });
-          }
-        },
-        error: (err: any) => {
-          console.log(err);
-        },
-      });
+    this.cbsReportService.getFineractBalanceSheet(this.balanceSheetForm?.value).subscribe({
+      next: (res: any) => {
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.isResponse = true;
+          this.data = res;
+          this.getDataList();
+          this.balanceSheetForm?.patchValue({
+            toDate: this.selecteddate,
+          });
+        }
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   onDateSelect($event: any) {
@@ -315,10 +310,7 @@ export class BalanceSheetFormComponent implements OnInit {
     this.liabilities = this.data.data.liability.data;
     // this.income = this.data.data.income.data;
 
-    this.totalAsset = this.assets.reduce(
-      (sum, item) => (this.isHeaderRow(item) ? sum : sum + Number(item.row[3])),
-      0
-    );
+    this.totalAsset = this.assets.reduce((sum, item) => (this.isHeaderRow(item) ? sum : sum + Number(item.row[3])), 0);
     // this.totalExpense = this.expense.reduce(
     //   (sum, item) => sum + Number(item.row[3]),
     //   0

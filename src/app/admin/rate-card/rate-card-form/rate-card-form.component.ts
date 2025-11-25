@@ -9,6 +9,7 @@ import { RateCardService } from '../rate-card.service';
   selector: 'app-rate-card-form',
   templateUrl: './rate-card-form.component.html',
   styleUrls: ['./rate-card-form.component.scss'],
+  standalone: false,
 })
 export class RateCardFormComponent {
   rateCardForm: FormGroup | any;
@@ -45,10 +46,7 @@ export class RateCardFormComponent {
       id: [''],
       name: ['', Validators.required],
       rateCardCode: ['', [Validators.required, Validators.maxLength(50)]],
-      transactionFeatureCode: [
-        '',
-        [Validators.required, Validators.maxLength(50)],
-      ],
+      transactionFeatureCode: ['', [Validators.required, Validators.maxLength(50)]],
       rateInPercentage: ['', [Validators.min(0.0), Validators.max(100.0)]],
       rateCardJson: ['', [Validators.required, this.jsonValidator]],
       active: [true, Validators.required],
@@ -128,10 +126,7 @@ export class RateCardFormComponent {
           responseCode = 'NOT_FOUND';
         }
 
-        this.alertService.showCommonAlertMessage(
-          `${errorMessage}. Redirecting to list page.`,
-          responseCode
-        );
+        this.alertService.showCommonAlertMessage(`${errorMessage}. Redirecting to list page.`, responseCode);
         this.redirectToList();
       },
     });
@@ -159,10 +154,7 @@ export class RateCardFormComponent {
   }
 
   copyJson() {
-    this.alertService.showSuccessMessage(
-      'Successfully Copied JSON Data',
-      'Success'
-    );
+    this.alertService.showSuccessMessage('Successfully Copied JSON Data', 'Success');
   }
 
   // Beautify JSON in the textarea for better readability
@@ -175,21 +167,12 @@ export class RateCardFormComponent {
         const parsedJson = JSON.parse(jsonValue);
         const beautifiedJson = JSON.stringify(parsedJson, null, 2);
         jsonControl.setValue(beautifiedJson);
-        this.alertService.showSuccessMessage(
-          'JSON formatted successfully',
-          'Success'
-        );
+        this.alertService.showSuccessMessage('JSON formatted successfully', 'Success');
       } catch (error) {
-        this.alertService.showCommonAlertMessage(
-          'Invalid JSON format. Please check your JSON syntax.',
-          'ERROR'
-        );
+        this.alertService.showCommonAlertMessage('Invalid JSON format. Please check your JSON syntax.', 'ERROR');
       }
     } else {
-      this.alertService.showCommonAlertMessage(
-        'Please enter JSON data first',
-        'INFO'
-      );
+      this.alertService.showCommonAlertMessage('Please enter JSON data first', 'INFO');
     }
   }
 
@@ -199,16 +182,14 @@ export class RateCardFormComponent {
         // Handle the response structure: response.body.data.data (nested data structure)
         const responseBody = response.body;
         if (responseBody && responseBody.data && responseBody.data.data) {
-          this.transactionFeatureList = responseBody.data.data.map(
-            (item: any) => ({
-              label: item.transactionFeatureCode,
-              value: item.transactionFeatureCode,
-              code: item.transactionFeatureCode,
-              name: item.transactionFeatureName,
-              description: item.transactionFeatureDescription,
-              category: item.transactionCategoryName,
-            })
-          );
+          this.transactionFeatureList = responseBody.data.data.map((item: any) => ({
+            label: item.transactionFeatureCode,
+            value: item.transactionFeatureCode,
+            code: item.transactionFeatureCode,
+            name: item.transactionFeatureName,
+            description: item.transactionFeatureDescription,
+            category: item.transactionCategoryName,
+          }));
         } else {
           this.transactionFeatureList = [];
         }
@@ -245,8 +226,7 @@ export class RateCardFormComponent {
     // Handle rateInPercentage - convert to number only if value exists, otherwise set to null
     const percentageValue = this.rateCardForm.value.rateInPercentage;
     if (percentageValue && percentageValue.toString().trim() !== '') {
-      this.rateCardForm.value.rateInPercentage =
-        parseFloat(percentageValue).toFixed(2);
+      this.rateCardForm.value.rateInPercentage = parseFloat(percentageValue).toFixed(2);
     } else {
       this.rateCardForm.value.rateInPercentage = null;
     }
@@ -272,57 +252,32 @@ export class RateCardFormComponent {
     this.displayData = JSON.stringify(this.updatedData);
 
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(
-        this.previousData,
-        this.updatedData
-      );
+      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
 
       if (this.remarksDetails.startsWith('F')) {
-        this.rateCardService
-          .update(
-            this.rateCardForm?.value,
-            this.displayData,
-            this.remarksDetails
-          )
-          .subscribe({
-            next: (res: any) => {
-              this.alertService.showCommonAlertMessage(
-                res.body.responseMessage,
-                res.body.responseCode
-              );
-              this.router.navigate(['/admin', 'rate-card']);
-            },
-            error: (err: any) => {
-              this.alertService.showCommonAlertMessage(
-                err.error.responseMessage,
-                err.error.responseCode
-              );
-            },
-          });
-      } else {
-        this.alertService.showCommonAlertMessage(
-          "You haven't made any changes"
-        );
-      }
-    } else {
-      this.remarksDetails = 'New data has been created';
-      this.rateCardService
-        .create(this.rateCardForm?.value, this.displayData, this.remarksDetails)
-        .subscribe({
+        this.rateCardService.update(this.rateCardForm?.value, this.displayData, this.remarksDetails).subscribe({
           next: (res: any) => {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
             this.router.navigate(['/admin', 'rate-card']);
           },
           error: (err: any) => {
-            this.alertService.showCommonAlertMessage(
-              err.error.responseMessage,
-              err.error.responseCode
-            );
+            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
           },
         });
+      } else {
+        this.alertService.showCommonAlertMessage("You haven't made any changes");
+      }
+    } else {
+      this.remarksDetails = 'New data has been created';
+      this.rateCardService.create(this.rateCardForm?.value, this.displayData, this.remarksDetails).subscribe({
+        next: (res: any) => {
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+          this.router.navigate(['/admin', 'rate-card']);
+        },
+        error: (err: any) => {
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+        },
+      });
     }
   }
 

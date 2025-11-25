@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-// import { DialogService } from 'primeng/dynamicdialog';
 import { SharedModule } from 'src/app/shared/shared.module';
 
 import { LimitConfigDetailsComponent } from './limit-config-details/limit-config-details.component';

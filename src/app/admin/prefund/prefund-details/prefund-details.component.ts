@@ -1,18 +1,20 @@
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DialogService } from 'primeng/dynamicdialog';
+import { Subject, takeUntil } from 'rxjs';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { PrefundService } from '../prefund.service';
+
 import { ReconciliationService } from '../../reconciliation/reconciliation.service';
-import { Subject, takeUntil } from 'rxjs';
+import { PrefundService } from '../prefund.service';
 
 @Component({
   selector: 'app-prefund-details',
   templateUrl: './prefund-details.component.html',
   styleUrls: ['./prefund-details.component.scss'],
   providers: [DialogService],
+  standalone: false,
 })
 export class PrefundDetailsComponent implements OnInit, OnDestroy {
   request: any;
@@ -97,15 +99,11 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
       this.rateCardSections = [];
 
       // Check if it has preSettlement/postSettlement structure
-      const hasSettlementStructure =
-        parsed.preSettlement || parsed.postSettlement;
+      const hasSettlementStructure = parsed.preSettlement || parsed.postSettlement;
 
       if (hasSettlementStructure) {
         // Process preSettlement
-        if (
-          parsed.preSettlement &&
-          Object.keys(parsed.preSettlement).length > 0
-        ) {
+        if (parsed.preSettlement && Object.keys(parsed.preSettlement).length > 0) {
           const data: any[] = [];
           Object.keys(parsed.preSettlement).forEach((key) => {
             const item = parsed.preSettlement[key];
@@ -122,10 +120,7 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
         }
 
         // Process postSettlement
-        if (
-          parsed.postSettlement &&
-          Object.keys(parsed.postSettlement).length > 0
-        ) {
+        if (parsed.postSettlement && Object.keys(parsed.postSettlement).length > 0) {
           const data: any[] = [];
           Object.keys(parsed.postSettlement).forEach((key) => {
             const item = parsed.postSettlement[key];
@@ -219,9 +214,7 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
   }
 
   canApproveReject(): boolean {
-    return (
-      this.routeType === 'first-level' || this.routeType === 'second-level'
-    );
+    return this.routeType === 'first-level' || this.routeType === 'second-level';
   }
 
   goBack(): void {
@@ -229,8 +222,8 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
       this.routeType === 'first-level'
         ? 'first-level'
         : this.routeType === 'second-level'
-        ? 'second-level'
-        : 'all-requests';
+          ? 'second-level'
+          : 'all-requests';
     this.router.navigate(['/admin/prefund', routePath]);
   }
 
@@ -242,7 +235,7 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
       status: 4, // 'APPROVED'
       comments: this.remarks,
     };
-    let call$ =
+    const call$ =
       this.routeType === 'first-level'
         ? this.prefundService.updatePrefundFirstLevelStatus(payload)
         : this.prefundService.updatePrefundSecondLevelStatus(payload);
@@ -250,22 +243,17 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
     call$.pipe(takeUntil(this.unsubscribe)).subscribe({
       next: (res) => {
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
           this.router.navigate([
             '/admin/prefund',
             this.routeType === 'first-level'
               ? 'first-level'
               : this.routeType === 'second-level'
-              ? 'second-level'
-              : 'all-requests',
+                ? 'second-level'
+                : 'all-requests',
           ]);
         } else {
-          this.alertService.showErrorMessage(
-            res.responseMessage || 'Failed to approve request'
-          );
+          this.alertService.showErrorMessage(res.responseMessage || 'Failed to approve request');
         }
       },
       error: (err) => {},
@@ -280,7 +268,7 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
       status: 5, // 'REJECTED'
       comments: this.remarks,
     };
-    let call$ =
+    const call$ =
       this.routeType === 'first-level'
         ? this.prefundService.updatePrefundFirstLevelStatus(payload)
         : this.prefundService.updatePrefundSecondLevelStatus(payload);
@@ -288,22 +276,17 @@ export class PrefundDetailsComponent implements OnInit, OnDestroy {
     call$.pipe(takeUntil(this.unsubscribe)).subscribe({
       next: (res) => {
         if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
           this.router.navigate([
             '/admin/prefund',
             this.routeType === 'first-level'
               ? 'first-level'
               : this.routeType === 'second-level'
-              ? 'second-level'
-              : 'all-requests',
+                ? 'second-level'
+                : 'all-requests',
           ]);
         } else {
-          this.alertService.showErrorMessage(
-            res.responseMessage || 'Failed to reject request'
-          );
+          this.alertService.showErrorMessage(res.responseMessage || 'Failed to reject request');
         }
       },
       error: (err) => {},

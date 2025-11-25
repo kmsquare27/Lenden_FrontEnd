@@ -2,14 +2,11 @@ import { Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@ang
 import { Router } from '@angular/router';
 import { addDays } from 'date-fns';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import {
-  getUserTypesAsOptions,
-  KYCStatus,
-  UserType,
-} from 'src/app/shared/common/common.constant';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { Subject, takeUntil } from 'rxjs';
+import { getUserTypesAsOptions, KYCStatus, UserType } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
 import { ICustomerCareQueryModel } from './customer-care-management-query.interface';
 import { CustomerCareQueryModel } from './customer-care-management-query.model';
 import { CustomerCareService } from './customer-care.service';
@@ -20,6 +17,7 @@ import { UserListComponent } from './user-list/user-list.component';
   templateUrl: './customer-care-management.component.html',
   styleUrls: ['./customer-care-management.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  standalone: false,
 })
 export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   @ViewChild(UserListComponent) userListComponent!: UserListComponent;
@@ -63,9 +61,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
     return Object.entries(this.queryModel)
       .filter(([key, value]) => !nonFilterKeys.includes(key))
-      .some(
-        ([key, value]) => value !== null && value !== undefined && value !== ''
-      );
+      .some(([key, value]) => value !== null && value !== undefined && value !== '');
   }
 
   private hasSearchCriteria(queryModel: any): boolean {
@@ -78,11 +74,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
           return false;
         }
         // Check if userIdentity (phone number) has value
-        if (
-          key === 'userIdentity' &&
-          value &&
-          value.toString().trim().length > 0
-        ) {
+        if (key === 'userIdentity' && value && value.toString().trim().length > 0) {
           return true;
         }
         // Check other filter criteria
@@ -94,9 +86,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     if (userType === null || userType === undefined) {
       return 'All Types';
     }
-    const userTypeOption = this.userTypes.find(
-      (type) => type.value === userType
-    );
+    const userTypeOption = this.userTypes.find((type) => type.value === userType);
     return userTypeOption ? userTypeOption.label : 'Unknown';
   }
 
@@ -104,9 +94,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
     if (kycStatus === null || kycStatus === undefined) {
       return 'All Status';
     }
-    const statusOption = this.statusOptions.find(
-      (status) => status.value === kycStatus
-    );
+    const statusOption = this.statusOptions.find((status) => status.value === kycStatus);
     return statusOption ? statusOption.label : 'Unknown';
   }
 
@@ -186,7 +174,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
             dob: this.queryModel.dob,
             fromDate: this.queryModel.fromDate,
             toDate: this.queryModel.toDate,
-            businessName: this.queryModel.businessName
+            businessName: this.queryModel.businessName,
           };
         }
         this.showActiveFilters = this.hasMainSearchValues() || this.advanceFiltersApplied;
@@ -206,7 +194,11 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
   }
 
   onSearch(event: any) {
-    if (this.queryModel.userIdentity === null || this.queryModel.userIdentity === undefined || this.queryModel.userIdentity.toString().trim() === '') {
+    if (
+      this.queryModel.userIdentity === null ||
+      this.queryModel.userIdentity === undefined ||
+      this.queryModel.userIdentity.toString().trim() === ''
+    ) {
       this.alertService.showWarningMessage('Please enter a mobile number to search');
       return;
     }
@@ -270,9 +262,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
     // Check if any advance filter has values (excluding userType and userIdentity which are in main search)
     if (!this.hasAdvanceFilterValues()) {
-      this.alertService.showWarningMessage(
-        'Please select at least one filter criteria'
-      );
+      this.alertService.showWarningMessage('Please select at least one filter criteria');
       return;
     }
 
@@ -283,7 +273,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
       dob: this.queryModel.dob,
       fromDate: this.queryModel.fromDate,
       toDate: this.queryModel.toDate,
-      businessName: this.queryModel.businessName
+      businessName: this.queryModel.businessName,
     };
 
     this.applyFilter();
@@ -297,10 +287,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
   goToViewDetails(event: any) {
     if (event && event.user) {
-      this.router.navigate([
-        '/admin/customer-care-management/user',
-        event.user.phoneNumber,
-      ]);
+      this.router.navigate(['/admin/customer-care-management/user', event.user.phoneNumber]);
     }
   }
 
@@ -318,9 +305,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
 
     // Check if any advance filter has values before allowing reset
     if (!this.hasAdvanceFilterValues()) {
-      this.alertService.showWarningMessage(
-        'No filter criteria applied to reset'
-      );
+      this.alertService.showWarningMessage('No filter criteria applied to reset');
       return;
     }
 
@@ -348,7 +333,7 @@ export class CustomerCareManagementComponent implements OnInit, OnDestroy {
       return;
     }
 
-    let nextNumberDays = this.today;
+    const nextNumberDays = this.today;
     // if (isAfter(nextNumberDays, new Date())) {
     //   nextNumberDays = new Date();
     // }

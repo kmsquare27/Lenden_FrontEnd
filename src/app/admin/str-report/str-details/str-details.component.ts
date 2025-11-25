@@ -10,6 +10,7 @@ import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
   selector: 'app-str-details',
   templateUrl: './str-details.component.html',
   styleUrls: ['./str-details.component.scss'],
+  standalone: false,
 })
 export class STRDetailsComponent implements OnInit {
   report: any;
@@ -38,9 +39,7 @@ export class STRDetailsComponent implements OnInit {
     this.report = history.state.reportData;
 
     if (!this.report) {
-      this.alertService.showErrorMessage(
-        'No report data available. Please select a report from the list.'
-      );
+      this.alertService.showErrorMessage('No report data available. Please select a report from the list.');
       const userType = this.route.snapshot.data['userType'] || 3;
       const userTypePath = userType === 2 ? 'merchant' : 'agent';
       this.router.navigate(['/admin/str-report', userTypePath]);
@@ -52,9 +51,7 @@ export class STRDetailsComponent implements OnInit {
   private processReportData(): void {
     if (this.report?.uploadedDocumentList) {
       const documents = this.report.uploadedDocumentList.split(',');
-      this.imageUrls = documents.map(
-        (doc: string) => environment.imageBaseUrl + doc.trim()
-      );
+      this.imageUrls = documents.map((doc: string) => environment.imageBaseUrl + doc.trim());
     }
 
     this.checkTakeActionVisibility();
@@ -65,22 +62,22 @@ export class STRDetailsComponent implements OnInit {
       next: (response) => {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.currentUsername = response.data.username;
-          
+
           // Never show any action buttons if status is Resolved (2) or Rejected (3)
           if (this.report?.complainStatus === 2 || this.report?.complainStatus === 3) {
             this.showReceiveButton = false;
             this.showResolveForm = false;
             return;
           }
-          
+
           // Show receive button only if status is Pending (0)
           this.showReceiveButton = this.report?.complainStatus === 0;
-          
+
           // Show resolve form only if:
           // 1. Status is Received (1) AND assignedTo equals current username
           // 2. OR if assignedTo is null and status is Received
-          this.showResolveForm = 
-            this.report?.complainStatus === 1 && 
+          this.showResolveForm =
+            this.report?.complainStatus === 1 &&
             (this.report?.assignedTo === this.currentUsername || this.report?.assignedTo === null);
         }
       },
@@ -187,8 +184,8 @@ export class STRDetailsComponent implements OnInit {
 
     // Create a temporary anchor element to trigger download
     fetch(imageUrl)
-      .then(response => response.blob())
-      .then(blob => {
+      .then((response) => response.blob())
+      .then((blob) => {
         const url = window.URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
@@ -198,7 +195,7 @@ export class STRDetailsComponent implements OnInit {
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
       })
-      .catch(error => {
+      .catch((error) => {
         console.error('Error downloading document:', error);
         this.alertService.showErrorMessage('Failed to download document');
       });
@@ -229,18 +226,13 @@ export class STRDetailsComponent implements OnInit {
 
     this.strReportService.updateSTRReport(payload).subscribe({
       next: (response) => {
-        this.alertService.showCommonAlertMessage(
-          response.responseMessage,
-          response.responseCode
-        );
+        this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
         const userType = this.route.snapshot.data['userType'] || 3;
         const userTypePath = userType === 2 ? 'merchant' : 'agent';
         this.router.navigate(['/admin/str-report', userTypePath]);
       },
       error: (error: any) => {
-        this.alertService.showCommonAlertMessage(
-          error.error?.responseMessage || 'Failed to submit STR report'
-        );
+        this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Failed to submit STR report');
         console.error('Error submitting STR report:', error);
       },
     });
@@ -265,10 +257,7 @@ export class STRDetailsComponent implements OnInit {
     this.strReportService.updateSTRReport(payload).subscribe({
       next: (response) => {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showCommonAlertMessage(
-            response.responseMessage,
-            response.responseCode
-          );
+          this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
           this.showForm = false;
           const userType = this.route.snapshot.data['userType'] || 3;
           const userTypePath = userType === 2 ? 'merchant' : 'agent';
@@ -276,17 +265,13 @@ export class STRDetailsComponent implements OnInit {
         }
       },
       error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          error.error?.responseMessage || 'Failed to submit action'
-        );
+        this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Failed to submit action');
       },
     });
   }
 
   getUserTypeLabel(userType: number): string {
-    const userTypeObj = this.userTypeList.find(
-      (type) => type.value === String(userType)
-    );
+    const userTypeObj = this.userTypeList.find((type) => type.value === String(userType));
     return userTypeObj ? userTypeObj.label : 'Unknown';
   }
 
@@ -304,18 +289,13 @@ export class STRDetailsComponent implements OnInit {
 
     this.strReportService.updateSTRReport(payload).subscribe({
       next: (res) => {
-        this.alertService.showCommonAlertMessage(
-          res.responseMessage,
-          res.responseCode
-        );
+        this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
         const userType = this.route.snapshot.data['userType'] || 3;
         const userTypePath = userType === 2 ? 'merchant' : 'agent';
         this.router.navigate(['/admin/str-report', userTypePath]);
       },
       error: (err) => {
-        this.alertService.showCommonAlertMessage(
-          err.error?.responseMessage || 'Failed to receive report'
-        );
+        this.alertService.showCommonAlertMessage(err.error?.responseMessage || 'Failed to receive report');
       },
     });
   }

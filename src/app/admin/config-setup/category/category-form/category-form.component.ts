@@ -11,6 +11,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
   selector: 'app-category-form',
   templateUrl: './category-form.component.html',
   styleUrls: ['./category-form.component.scss'],
+  standalone: false,
 })
 export class CategoryFormComponent implements OnInit, OnDestroy {
   categoryForm: FormGroup;
@@ -90,13 +91,14 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
           categoryName: this.categoryForm.value.categoryName,
         };
 
-        const remarksDetails = this.tempRequestService.compareChanges(
-          this.originalCategory,
-          updatedCategory
-        );
+        const remarksDetails = this.tempRequestService.compareChanges(this.originalCategory, updatedCategory);
 
         const displayData = JSON.stringify(updatedCategory);
-        operation = this.categoryService.makeRequestUpdateType(this.categoryForm.getRawValue(), displayData, remarksDetails);
+        operation = this.categoryService.makeRequestUpdateType(
+          this.categoryForm.getRawValue(),
+          displayData,
+          remarksDetails
+        );
       } else {
         const remarksDetails = 'New data has been created';
         const displayData = JSON.stringify({
@@ -110,9 +112,7 @@ export class CategoryFormComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.isSubmitting = false;
           if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            const message = this.isEditMode
-              ? 'Category updated successfully'
-              : 'Category created successfully';
+            const message = this.isEditMode ? 'Category updated successfully' : 'Category created successfully';
             this.alertService.showSuccessMessage(message);
             this.ref.close(res);
             return;

@@ -1,17 +1,19 @@
+/* eslint-disable no-unsafe-optional-chaining */
 import { Component, Input, OnInit, OnDestroy, ViewChild, ChangeDetectorRef } from '@angular/core';
-import { Subject, takeUntil, forkJoin, of, catchError } from 'rxjs';
-import { CustomerCareService } from '../../customer-care.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
+import saveAs from 'file-saver';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Table } from 'primeng/table';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { Subject, takeUntil, forkJoin, of, catchError } from 'rxjs';
 import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
 import { TransactionFeatureService } from 'src/app/admin/transaction/transaction-feature/transaction-feature.service';
 import { USER_TYPE_LIST, TRANSACTION_STATUS } from 'src/app/shared/common/common.constant';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { QueryModel } from 'src/app/shared/common/query.model';
-import * as saveAs from 'file-saver';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+import { CustomerCareService } from '../../customer-care.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -36,7 +38,8 @@ class TransactionHistoryFilter extends QueryModel {
 @Component({
   selector: 'app-transaction-history-tab',
   templateUrl: './transaction-history-tab.component.html',
-  styleUrls: ['./transaction-history-tab.component.scss']
+  styleUrls: ['./transaction-history-tab.component.scss'],
+  standalone: false,
 })
 export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
@@ -67,9 +70,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
   dropdownItems: any[] = [...TRANSACTION_STATUS];
 
   // Additional properties for advanced filter
-  transactionCategories: any[] = [
-    { transactionCategoryName: 'All', transactionCategoryCode: null },
-  ];
+  transactionCategories: any[] = [{ transactionCategoryName: 'All', transactionCategoryCode: null }];
   transactionFeatures: any[] = [];
   userTypeList: any[] = [...USER_TYPE_LIST];
 
@@ -82,7 +83,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     private chargeService: ChargeService,
     private transactionFeatureService: TransactionFeatureService,
     private cdr: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.getDropDowns();
@@ -95,8 +96,6 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next(true);
     this.unsubscribe$.complete();
   }
-
-
 
   loadTransactionHistory(customQueryModel?: any): void {
     if (!this.userIdentity) {
@@ -137,24 +136,24 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
           this.totalRecords = 0;
           console.error('Transaction history error:', error);
           this.alertService.showErrorMessage(this.errorMessage);
-        }
+        },
       });
   }
 
-
-
   private hasFilterValues(): boolean {
-    return !!(this.queryModel.fromDate ||
-              this.queryModel.toDate ||
-              this.queryModel.transactionCategoryName ||
-              this.queryModel.transactionCategoryCode ||
-              this.queryModel.transactionFeatureCode ||
-              this.queryModel.senderWalletNo ||
-              this.queryModel.receiverWalletNo ||
-              this.queryModel.amount ||
-              this.queryModel.userType ||
-              this.queryModel.transactionRefNo ||
-              this.queryModel.transactionStatus);
+    return !!(
+      this.queryModel.fromDate ||
+      this.queryModel.toDate ||
+      this.queryModel.transactionCategoryName ||
+      this.queryModel.transactionCategoryCode ||
+      this.queryModel.transactionFeatureCode ||
+      this.queryModel.senderWalletNo ||
+      this.queryModel.receiverWalletNo ||
+      this.queryModel.amount ||
+      this.queryModel.userType ||
+      this.queryModel.transactionRefNo ||
+      this.queryModel.transactionStatus
+    );
   }
 
   onFieldChange(event: string, field: keyof TransactionHistoryFilter) {
@@ -170,7 +169,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       pageNumber: queryModel.pageNumber, // API expects 0-based pageNumber (no conversion needed)
       pageSize: queryModel.pageSize,
       sortBy: queryModel.sortBy,
-      sortOrder: queryModel.sortOrder
+      sortOrder: queryModel.sortOrder,
     };
 
     if (queryModel.fromDate) {
@@ -278,7 +277,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     // Skip if we're in the middle of a reset operation (like aggregator component)
     if (this.isResetting) {
       return;
@@ -313,9 +312,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
 
   private getDropDowns() {
     forkJoin({
-      categories: this.chargeService
-        .getCategoryCodeDropDown()
-        .pipe(catchError((error) => of(error))),
+      categories: this.chargeService.getCategoryCodeDropDown().pipe(catchError((error) => of(error))),
     }).subscribe((res: any) => {
       this.transactionCategories = [
         { transactionCategoryName: 'All', transactionCategoryCode: null },
@@ -331,17 +328,11 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
           if (res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             this.transactionFeatures = [...res?.body?.data];
           } else {
-            this.alertService.showCommonAlertMessage(
-              res.body.responseMessage,
-              res.body.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
           }
         },
         error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
+          this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
         },
       });
     } else {
@@ -437,7 +428,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       afterBalance: transaction.afterBalance || transaction.afterTrxBalance,
       initialisedAt: transaction.initialisedAt || transaction.transactionInitialised,
       approvedAt: transaction.approvedAt || transaction.transactionApproved,
-      reason: transaction.reason || transaction.remarks || transaction.failureReason
+      reason: transaction.reason || transaction.remarks || transaction.failureReason,
     };
     this.showTransactionDetailsModal = true;
   }
@@ -470,7 +461,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
       return;
     }
 
-    let nextNumberDays = this.today;
+    const nextNumberDays = this.today;
     this.maxTodate = new Date(nextNumberDays);
     this.minTodate = new Date(value);
   }
@@ -481,5 +472,4 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     this.maxTodate = new Date();
     this.minTodate = new Date();
   }
-
 }

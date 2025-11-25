@@ -1,16 +1,18 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { format, addDays } from 'date-fns';
+import { ConfirmationService } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
-import { ITypeFilter } from '../type.model';
-import { TypeService } from '../type.service';
-import { TypeFormComponent } from '../type-form/type-form.component';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { format, addDays } from 'date-fns';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+
+import { TypeFormComponent } from '../type-form/type-form.component';
+import { ITypeFilter } from '../type.model';
+import { TypeService } from '../type.service';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -18,6 +20,7 @@ const ITEMS_PER_PAGE = 100;
   selector: 'app-type-list',
   templateUrl: './type-list.component.html',
   styleUrls: ['./type-list.component.scss'],
+  standalone: false,
 })
 export class TypeListComponent implements OnInit, OnDestroy {
   queryModel: ITypeFilter = new ITypeFilter(0, ITEMS_PER_PAGE);
@@ -87,7 +90,7 @@ export class TypeListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -95,10 +98,7 @@ export class TypeListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.typeName ||
-      this.queryModel.typeCode
-    ) {
+    if (this.queryModel.typeName || this.queryModel.typeCode) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -129,7 +129,7 @@ export class TypeListComponent implements OnInit, OnDestroy {
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
-              if (res && res.body && res.body.responseCode  === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+              if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
                 this.alertService.showSuccessMessage('Type deleted successfully');
                 this.getList();
               } else {
@@ -140,7 +140,7 @@ export class TypeListComponent implements OnInit, OnDestroy {
               this.alertService.showErrorMessage('Failed to delete type');
             },
           });
-      }
+      },
     });
   }
 
@@ -151,7 +151,7 @@ export class TypeListComponent implements OnInit, OnDestroy {
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
       maximizable: false,
-      data: {}
+      data: {},
     });
 
     this.ref.onClose.subscribe((result: any) => {
@@ -169,8 +169,8 @@ export class TypeListComponent implements OnInit, OnDestroy {
       baseZIndex: 10000,
       maximizable: false,
       data: {
-        type
-      }
+        type,
+      },
     });
 
     this.ref.onClose.subscribe((result: any) => {

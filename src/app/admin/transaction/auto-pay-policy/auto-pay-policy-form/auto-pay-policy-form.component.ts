@@ -11,36 +11,23 @@ import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { TransactionCategoryService } from '../../transaction-category/transaction-category.service';
 import { TransactionFeatureService } from '../../transaction-feature/transaction-feature.service';
 
-type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<
-  Omit<T, 'id'>
-> & { id: T['id'] };
+type PartialWithRequiredKeyOf<T extends { id: unknown }> = Partial<Omit<T, 'id'>> & { id: T['id'] };
 
 /**
  * Type for createFormGroup and resetForm argument.
  * It accepts IAutoPayPolicy for edit and NewAutoPayPolicyFormGroupInput for create.
  */
-type AutoPayPolicyFormGroupInput =
-  | IAutoPayPolicy
-  | PartialWithRequiredKeyOf<NewAutoPayPolicy>;
+type AutoPayPolicyFormGroupInput = IAutoPayPolicy | PartialWithRequiredKeyOf<NewAutoPayPolicy>;
 
-type AutoPayPolicyFormDefaults = Pick<
-  NewAutoPayPolicy,
-  'id' | 'isAutoPayEnabled' | 'isLowBalanceNotificationEnabled'
->;
+type AutoPayPolicyFormDefaults = Pick<NewAutoPayPolicy, 'id' | 'isAutoPayEnabled' | 'isLowBalanceNotificationEnabled'>;
 
 type AutoPayPolicyFormGroupContent = {
-  transactionCategoryCode: FormControl<
-    IAutoPayPolicy['transactionCategoryCode']
-  >;
+  transactionCategoryCode: FormControl<IAutoPayPolicy['transactionCategoryCode']>;
   transactionFeatureCode: FormControl<IAutoPayPolicy['transactionFeatureCode']>;
   transactionFeatureName: FormControl<IAutoPayPolicy['transactionFeatureName']>;
   isAutoPayEnabled: FormControl<IAutoPayPolicy['isAutoPayEnabled']>;
-  maxUsersAllowedToAutoPay: FormControl<
-    IAutoPayPolicy['maxUsersAllowedToAutoPay']
-  >;
-  isLowBalanceNotificationEnabled: FormControl<
-    IAutoPayPolicy['isLowBalanceNotificationEnabled']
-  >;
+  maxUsersAllowedToAutoPay: FormControl<IAutoPayPolicy['maxUsersAllowedToAutoPay']>;
+  isLowBalanceNotificationEnabled: FormControl<IAutoPayPolicy['isLowBalanceNotificationEnabled']>;
   notifyBeforeMinutes: FormControl<IAutoPayPolicy['notifyBeforeMinutes']>;
 };
 
@@ -50,6 +37,7 @@ export type AutoPayPolicyFormGroup = FormGroup<AutoPayPolicyFormGroupContent>;
   selector: 'app-auto-pay-policy-form',
   templateUrl: './auto-pay-policy-form.component.html',
   styleUrls: ['./auto-pay-policy-form.component.scss'],
+  standalone: false,
 })
 export class AutoPayPolicyFormComponent {
   autoPayPolicyForm: FormGroup | null = null;
@@ -89,35 +77,28 @@ export class AutoPayPolicyFormComponent {
     }
 
     // Listen for transaction category changes
-    this.editForm
-      .get('transactionCategoryCode')
-      ?.valueChanges.subscribe((categoryCode) => {
-        if (categoryCode) {
-          this.loadTransactionFeatures(categoryCode);
-          // Reset transaction feature when category changes
-          this.editForm.patchValue({
-            transactionFeatureCode: null,
-            transactionFeatureName: null,
-          });
-        }
-      });
+    this.editForm.get('transactionCategoryCode')?.valueChanges.subscribe((categoryCode) => {
+      if (categoryCode) {
+        this.loadTransactionFeatures(categoryCode);
+        // Reset transaction feature when category changes
+        this.editForm.patchValue({
+          transactionFeatureCode: null,
+          transactionFeatureName: null,
+        });
+      }
+    });
 
     // Listen for transaction feature changes
-    this.editForm
-      .get('transactionFeatureCode')
-      ?.valueChanges.subscribe((featureCode) => {
-        if (featureCode) {
-          this.selectedFeature = this.transactionFeatures.find(
-            (f) => f.transactionFeatureCode === featureCode
-          );
-          if (this.selectedFeature) {
-            this.editForm.patchValue({
-              transactionFeatureName:
-                this.selectedFeature.transactionFeatureName,
-            });
-          }
+    this.editForm.get('transactionFeatureCode')?.valueChanges.subscribe((featureCode) => {
+      if (featureCode) {
+        this.selectedFeature = this.transactionFeatures.find((f) => f.transactionFeatureCode === featureCode);
+        if (this.selectedFeature) {
+          this.editForm.patchValue({
+            transactionFeatureName: this.selectedFeature.transactionFeatureName,
+          });
         }
-      });
+      }
+    });
   }
 
   loadTransactionCategories(): void {
@@ -132,16 +113,14 @@ export class AutoPayPolicyFormComponent {
   }
 
   loadTransactionFeatures(categoryCode: string): void {
-    this.transactionFeatureService
-      .query({ transactionCategoryCode: categoryCode } as any)
-      .subscribe({
-        next: (res: any) => {
-          this.transactionFeatures = res.data?.data || res.data || res;
-        },
-        error: (err: any) => {
-          this.alertService.showErrorMessage(err);
-        },
-      });
+    this.transactionFeatureService.query({ transactionCategoryCode: categoryCode } as any).subscribe({
+      next: (res: any) => {
+        this.transactionFeatures = res.data?.data || res.data || res;
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   loadData() {
@@ -151,8 +130,7 @@ export class AutoPayPolicyFormComponent {
       transactionFeatureName: this.autoPayPolicy?.transactionFeatureName,
       isAutoPayEnabled: this.autoPayPolicy?.isAutoPayEnabled,
       maxUsersAllowedToAutoPay: this.autoPayPolicy?.maxUsersAllowedToAutoPay,
-      isLowBalanceNotificationEnabled:
-        this.autoPayPolicy?.isLowBalanceNotificationEnabled,
+      isLowBalanceNotificationEnabled: this.autoPayPolicy?.isLowBalanceNotificationEnabled,
       notifyBeforeMinutes: this.autoPayPolicy?.notifyBeforeMinutes,
     };
 
@@ -162,8 +140,7 @@ export class AutoPayPolicyFormComponent {
       transactionFeatureName: this.editForm?.value.transactionFeatureName,
       isAutoPayEnabled: this.editForm?.value.isAutoPayEnabled,
       maxUsersAllowedToAutoPay: this.editForm?.value.maxUsersAllowedToAutoPay,
-      isLowBalanceNotificationEnabled:
-        this.editForm?.value.isLowBalanceNotificationEnabled,
+      isLowBalanceNotificationEnabled: this.editForm?.value.isLowBalanceNotificationEnabled,
       notifyBeforeMinutes: this.editForm?.value.notifyBeforeMinutes,
     };
   }
@@ -175,32 +152,19 @@ export class AutoPayPolicyFormComponent {
 
     const autoPayPolicy = this.getAutoPayPolicy(this.editForm);
     if (this.isEditMode) {
-      this.remarksDetails = this.tempRequestService.compareChanges(
-        this.previousData,
-        this.updatedData
-      );
+      this.remarksDetails = this.tempRequestService.compareChanges(this.previousData, this.updatedData);
       if (this.remarksDetails.startsWith('F')) {
         this.subscribeToSaveResponse(
-          this.autoPayPolicyService.update(
-            autoPayPolicy,
-            this.displayData,
-            this.remarksDetails
-          )
+          this.autoPayPolicyService.update(autoPayPolicy, this.displayData, this.remarksDetails)
         );
       } else {
         this.isSaving = false;
-        this.alertService.showCommonAlertMessage(
-          "You haven't made any changes"
-        );
+        this.alertService.showCommonAlertMessage("You haven't made any changes");
       }
     } else {
       this.remarksDetails = 'New data has been created';
       this.subscribeToSaveResponse(
-        this.autoPayPolicyService.create(
-          autoPayPolicy,
-          this.displayData,
-          this.remarksDetails
-        )
+        this.autoPayPolicyService.create(autoPayPolicy, this.displayData, this.remarksDetails)
       );
     }
   }
@@ -212,15 +176,11 @@ export class AutoPayPolicyFormComponent {
         this.updateForm(this.autoPayPolicy as any);
         // Load features for the selected category
         if (this.autoPayPolicy?.transactionCategoryCode) {
-          this.loadTransactionFeatures(
-            this.autoPayPolicy.transactionCategoryCode
-          );
+          this.loadTransactionFeatures(this.autoPayPolicy.transactionCategoryCode);
           // Set selected feature after features are loaded
           setTimeout(() => {
             this.selectedFeature = this.transactionFeatures.find(
-              (f) =>
-                f.transactionFeatureCode ===
-                this.autoPayPolicy?.transactionFeatureCode
+              (f) => f.transactionFeatureCode === this.autoPayPolicy?.transactionFeatureCode
             );
           }, 500);
         }
@@ -231,14 +191,10 @@ export class AutoPayPolicyFormComponent {
     });
   }
 
-  protected subscribeToSaveResponse(
-    result: Observable<HttpResponse<IAutoPayPolicy>>
-  ): void {
+  protected subscribeToSaveResponse(result: Observable<HttpResponse<IAutoPayPolicy>>): void {
     result.pipe(finalize(() => this.onSaveFinalize())).subscribe({
-      next: (res: any) =>
-        this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
-      error: (err) =>
-        this.onSaveError(err.error.responseMessage, err.error.responseCode),
+      next: (res: any) => this.onSaveSuccess(res.body.responseMessage, res.body.responseCode),
+      error: (err) => this.onSaveError(err.error.responseMessage, err.error.responseCode),
     });
   }
 
@@ -255,48 +211,37 @@ export class AutoPayPolicyFormComponent {
     this.isSaving = false;
   }
 
-  createAutoPayPolicyFormGroup(
-    autoPayPolicy: AutoPayPolicyFormGroupInput = { id: null }
-  ): AutoPayPolicyFormGroup {
+  createAutoPayPolicyFormGroup(autoPayPolicy: AutoPayPolicyFormGroupInput = { id: null }): AutoPayPolicyFormGroup {
     const autoPayPolicyRawValue = {
       ...this.getFormDefaults(),
       ...autoPayPolicy,
     };
     return new FormGroup<AutoPayPolicyFormGroupContent>({
-      transactionCategoryCode: new FormControl(
-        autoPayPolicyRawValue.transactionCategoryCode,
-        { validators: [Validators.required] }
-      ),
-      transactionFeatureCode: new FormControl(
-        autoPayPolicyRawValue.transactionFeatureCode,
-        { validators: [Validators.required] }
-      ),
-      transactionFeatureName: new FormControl(
-        autoPayPolicyRawValue.transactionFeatureName,
-        { validators: [Validators.required] }
-      ),
-      isAutoPayEnabled: new FormControl(
-        autoPayPolicyRawValue.isAutoPayEnabled ?? false,
-        { validators: [Validators.required] }
-      ),
-      maxUsersAllowedToAutoPay: new FormControl(
-        autoPayPolicyRawValue.maxUsersAllowedToAutoPay,
-        { validators: [Validators.required, Validators.min(0)] }
-      ),
-      isLowBalanceNotificationEnabled: new FormControl(
-        autoPayPolicyRawValue.isLowBalanceNotificationEnabled ?? false,
-        { validators: [Validators.required] }
-      ),
-      notifyBeforeMinutes: new FormControl(
-        autoPayPolicyRawValue.notifyBeforeMinutes,
-        { validators: [Validators.required, Validators.min(0)] }
-      ),
+      transactionCategoryCode: new FormControl(autoPayPolicyRawValue.transactionCategoryCode, {
+        validators: [Validators.required],
+      }),
+      transactionFeatureCode: new FormControl(autoPayPolicyRawValue.transactionFeatureCode, {
+        validators: [Validators.required],
+      }),
+      transactionFeatureName: new FormControl(autoPayPolicyRawValue.transactionFeatureName, {
+        validators: [Validators.required],
+      }),
+      isAutoPayEnabled: new FormControl(autoPayPolicyRawValue.isAutoPayEnabled ?? false, {
+        validators: [Validators.required],
+      }),
+      maxUsersAllowedToAutoPay: new FormControl(autoPayPolicyRawValue.maxUsersAllowedToAutoPay, {
+        validators: [Validators.required, Validators.min(0)],
+      }),
+      isLowBalanceNotificationEnabled: new FormControl(autoPayPolicyRawValue.isLowBalanceNotificationEnabled ?? false, {
+        validators: [Validators.required],
+      }),
+      notifyBeforeMinutes: new FormControl(autoPayPolicyRawValue.notifyBeforeMinutes, {
+        validators: [Validators.required, Validators.min(0)],
+      }),
     });
   }
 
-  getAutoPayPolicy(
-    form: AutoPayPolicyFormGroup
-  ): IAutoPayPolicy | NewAutoPayPolicy {
+  getAutoPayPolicy(form: AutoPayPolicyFormGroup): IAutoPayPolicy | NewAutoPayPolicy {
     const formValue = form.getRawValue();
     if (this.isEditMode && this.autoPayPolicy?.id) {
       return { ...formValue, id: this.autoPayPolicy.id } as IAutoPayPolicy;
@@ -304,10 +249,7 @@ export class AutoPayPolicyFormComponent {
     return formValue as NewAutoPayPolicy;
   }
 
-  resetForm(
-    form: AutoPayPolicyFormGroup,
-    autoPayPolicy: AutoPayPolicyFormGroupInput
-  ): void {
+  resetForm(form: AutoPayPolicyFormGroup, autoPayPolicy: AutoPayPolicyFormGroupInput): void {
     const autoPayPolicyRawValue = {
       ...this.getFormDefaults(),
       ...autoPayPolicy,

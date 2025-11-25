@@ -1,15 +1,17 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { format, addDays } from 'date-fns';
+import { ConfirmationService } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
-import { ICategoryFilter } from '../category.model';
-import { CategoryService } from '../category.service';
-import { CategoryFormComponent } from '../category-form/category-form.component';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { format, addDays } from 'date-fns';
+
+import { CategoryFormComponent } from '../category-form/category-form.component';
+import { ICategoryFilter } from '../category.model';
+import { CategoryService } from '../category.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -17,6 +19,7 @@ const ITEMS_PER_PAGE = 10;
   selector: 'app-category-list',
   templateUrl: './category-list.component.html',
   styleUrls: ['./category-list.component.scss'],
+  standalone: false,
 })
 export class CategoryListComponent implements OnInit, OnDestroy {
   queryModel: ICategoryFilter = new ICategoryFilter(0, ITEMS_PER_PAGE);
@@ -85,7 +88,7 @@ export class CategoryListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -93,9 +96,7 @@ export class CategoryListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.categoryName ||
-      this.queryModel.categoryCode) {
+    if (this.queryModel.categoryName || this.queryModel.categoryCode) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -116,7 +117,7 @@ export class CategoryListComponent implements OnInit, OnDestroy {
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
       maximizable: false,
-      data: {}
+      data: {},
     });
 
     this.ref.onClose.subscribe((result: any) => {
@@ -134,8 +135,8 @@ export class CategoryListComponent implements OnInit, OnDestroy {
       baseZIndex: 10000,
       maximizable: false,
       data: {
-        category
-      }
+        category,
+      },
     });
 
     this.ref.onClose.subscribe((result: any) => {

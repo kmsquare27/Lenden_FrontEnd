@@ -1,20 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService, LazyLoadEvent } from 'primeng/api';
+import { ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { IAutoPayPolicy, IAutoPayPolicyFilter } from '../auto-pay-policy.model';
 import { AutoPayPolicyService } from '../auto-pay-policy.service';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-auto-pay-policy-list',
   templateUrl: './auto-pay-policy-list.component.html',
   styleUrls: ['./auto-pay-policy-list.component.scss'],
+  standalone: false,
 })
-export class AutoPayPolicyListComponent {
+export class AutoPayPolicyListComponent implements OnInit {
   queryModel: IAutoPayPolicyFilter = new IAutoPayPolicyFilter(0, 10);
   autoPayPolicies: IAutoPayPolicy[] | any[] = [];
   isLoading = false;
@@ -67,7 +70,7 @@ export class AutoPayPolicyListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -79,12 +82,8 @@ export class AutoPayPolicyListComponent {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
+      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : '';
+      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : '';
     }
 
     if (

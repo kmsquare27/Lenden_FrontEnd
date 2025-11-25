@@ -26,6 +26,7 @@ import { InputNumberModule } from 'primeng/inputnumber';
 import { InputSwitchModule, InputSwitchModule as PInputSwitchModule } from 'primeng/inputswitch';
 import { InputTextModule } from 'primeng/inputtext';
 import { MenuModule } from 'primeng/menu';
+import { MessageModule } from 'primeng/message';
 import { MultiSelectModule } from 'primeng/multiselect';
 import { OverlayBadgeModule } from 'primeng/overlaybadge';
 import { OverlayPanelModule } from 'primeng/overlaypanel';
@@ -75,6 +76,7 @@ import { TooltipModule } from 'primeng/tooltip';
     InputSwitchModule,
     InputTextModule,
     MenuModule,
+    MessageModule,
     MultiSelectModule,
     OverlayBadgeModule,
     OverlayPanelModule,
@@ -122,7 +124,7 @@ import { TooltipModule } from 'primeng/tooltip';
     InputSwitchModule,
     InputTextModule,
     MenuModule,
-    MultiSelectModule,
+    MessageModule,
     MultiSelectModule,
     OverlayBadgeModule,
     OverlayPanelModule,

@@ -1,22 +1,14 @@
-import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { GenerateQrRoutingModule } from './generate-qr-routing.module';
-import { UIComponentModule } from '../../../uicomponent/uicomponent.module';
-import { DynamicDialogModule } from 'primeng/dynamicdialog';
+import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { SharedModule } from '../../../shared/shared.module';
+import { DynamicDialogModule } from 'primeng/dynamicdialog';
+
 import { GenerateQrListComponent } from './generate-qr-list/generate-qr-list.component';
+import { GenerateQrRoutingModule } from './generate-qr-routing.module';
+import { SharedModule } from '../../../shared/shared.module';
 
 @NgModule({
   declarations: [GenerateQrListComponent],
-  imports: [
-    CommonModule,
-    GenerateQrRoutingModule,
-    UIComponentModule,
-    DynamicDialogModule,
-    ReactiveFormsModule,
-    FormsModule,
-    SharedModule,
-  ],
+  imports: [CommonModule, GenerateQrRoutingModule, DynamicDialogModule, ReactiveFormsModule, FormsModule, SharedModule],
 })
 export class GenerateQrModule {}

@@ -1,12 +1,13 @@
 import { Component, Input, OnInit, OnDestroy, ViewChild, ChangeDetectorRef } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
-import { CustomerCareService } from '../../customer-care.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Table } from 'primeng/table';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { Subject, takeUntil } from 'rxjs';
 import { QueryModel } from 'src/app/shared/common/query.model';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+import { CustomerCareService } from '../../customer-care.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -47,7 +48,8 @@ interface MappedOperatorActivity {
 @Component({
   selector: 'app-operator-activity-tab',
   templateUrl: './operator-activity-tab.component.html',
-  styleUrls: ['./operator-activity-tab.component.scss']
+  styleUrls: ['./operator-activity-tab.component.scss'],
+  standalone: false,
 })
 export class OperatorActivityTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
@@ -84,7 +86,7 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
     { label: 'Status Change', value: 'STATUS_CHANGE' },
     { label: 'Limit Update', value: 'LIMIT_UPDATE' },
     { label: 'Block/Unblock', value: 'BLOCK_UNBLOCK' },
-    { label: 'PIN Reset', value: 'PIN_RESET' }
+    { label: 'PIN Reset', value: 'PIN_RESET' },
   ];
 
   private unsubscribe$ = new Subject<boolean>();
@@ -94,7 +96,7 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
     private alertService: AlertService,
     private commonService: CommonService,
     private cdr: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.userIdentity) {
@@ -147,15 +149,17 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
           this.totalRecords = 0;
           console.error('Failed to load operator activities:', err);
           this.alertService.showErrorMessage(this.errorMessage);
-        }
+        },
       });
   }
 
   private hasFilterValues(): boolean {
-    return !!(this.queryModel.action ||
-              this.queryModel.actor?.toString().trim() ||
-              this.queryModel.fromDate ||
-              this.queryModel.toDate);
+    return !!(
+      this.queryModel.action ||
+      this.queryModel.actor?.toString().trim() ||
+      this.queryModel.fromDate ||
+      this.queryModel.toDate
+    );
   }
 
   onFieldChange(event: string, field: keyof OperatorActivityFilter) {
@@ -171,7 +175,7 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
       pageNumber: this.queryModel.pageNumber,
       pageSize: this.queryModel.pageSize,
       sortBy: this.queryModel.sortBy,
-      sortOrder: this.queryModel.sortOrder
+      sortOrder: this.queryModel.sortOrder,
     };
 
     if (this.queryModel.action) {
@@ -204,12 +208,8 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : null;
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : null;
+      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : null;
+      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : null;
     }
 
     // Reset pagination when filtering
@@ -248,7 +248,7 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     // Skip if we're in the middle of a reset operation
     if (this.isResetting) {
       return;
@@ -264,22 +264,22 @@ export class OperatorActivityTabComponent implements OnInit, OnDestroy {
   mapActionToActivityType(action: string): string {
     // Map specific actions to more user-friendly names
     const actionMappings: { [key: string]: string } = {
-      'VIEW_USER_AUDIT_LOG': 'User Audit Log View',
-      'VIEW_TRANSACTION_HISTORY': 'Transaction History View',
-      'VIEW_DEVICE_DETAILS': 'Device Details View',
-      'VIEW_CUSTOMER_PROFILE_LIMITS': 'Profile Limits View',
-      'VIEW_CUSTOMER_PROFILE': 'Customer Profile View',
-      'VIEW_ACCOUNT_STATUS_HISTORY': 'Account Status History View',
-      'VIEW_COMPLAIN_LIST': 'Complain List View',
-      'PROFILE_UPDATE': 'Profile Update',
-      'STATUS_CHANGE': 'Status Change',
-      'LIMIT_UPDATE': 'Limit Update',
-      'BLOCK_UNBLOCK': 'Block/Unblock',
-      'PIN_RESET': 'PIN Reset'
+      VIEW_USER_AUDIT_LOG: 'User Audit Log View',
+      VIEW_TRANSACTION_HISTORY: 'Transaction History View',
+      VIEW_DEVICE_DETAILS: 'Device Details View',
+      VIEW_CUSTOMER_PROFILE_LIMITS: 'Profile Limits View',
+      VIEW_CUSTOMER_PROFILE: 'Customer Profile View',
+      VIEW_ACCOUNT_STATUS_HISTORY: 'Account Status History View',
+      VIEW_COMPLAIN_LIST: 'Complain List View',
+      PROFILE_UPDATE: 'Profile Update',
+      STATUS_CHANGE: 'Status Change',
+      LIMIT_UPDATE: 'Limit Update',
+      BLOCK_UNBLOCK: 'Block/Unblock',
+      PIN_RESET: 'PIN Reset',
     };
 
     // Return mapped name if available, otherwise format the original action
-    return actionMappings[action] || action.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    return actionMappings[action] || action.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase());
   }
 
   viewActivityDetails(activity: OperatorActivityApiResponse): void {

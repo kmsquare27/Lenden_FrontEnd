@@ -12,6 +12,7 @@ import { UserType, USER_TYPE_LIST } from 'src/app/shared/common/common.constant'
 @Component({
   selector: 'app-group-permission-form',
   templateUrl: './group-permission-form.component.html',
+  standalone: false,
 })
 export class GroupPermissionFormComponent implements OnInit, OnDestroy {
   permissionForm: FormGroup;
@@ -224,9 +225,12 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
       };
 
       // Create display data with concatenated feature strings
-      const featuresDisplayString = features.map((f: any) =>
-        `Name: ${f.transactionFeatureName}, Code: ${f.transactionFeatureCode}, Allowed: ${f.allowed ? 'Yes' : 'No'}`
-      ).join(' | ');
+      const featuresDisplayString = features
+        .map(
+          (f: any) =>
+            `Name: ${f.transactionFeatureName}, Code: ${f.transactionFeatureCode}, Allowed: ${f.allowed ? 'Yes' : 'No'}`
+        )
+        .join(' | ');
 
       const payloadDisplayData = {
         group: formValue.group,
@@ -294,12 +298,10 @@ export class GroupPermissionFormComponent implements OnInit, OnDestroy {
   }
 
   get filteredFeatures(): ITransactionFeature[] {
-    return this.features.filter(f =>
-      f.transactionFeatureName.toLowerCase().includes(this.searchTerm.toLowerCase())
-    );
+    return this.features.filter((f) => f.transactionFeatureName.toLowerCase().includes(this.searchTerm.toLowerCase()));
   }
 
   getActualFeatureIndex(feature: ITransactionFeature): number {
-    return this.features.findIndex(f => f.transactionFeatureCode === feature.transactionFeatureCode);
+    return this.features.findIndex((f) => f.transactionFeatureCode === feature.transactionFeatureCode);
   }
 }

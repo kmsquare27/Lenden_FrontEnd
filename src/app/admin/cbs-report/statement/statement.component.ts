@@ -1,26 +1,26 @@
-import { Component, NgZone, OnDestroy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DatePipe } from '@angular/common';
-import { forkJoin, Subject, takeUntil } from 'rxjs';
-import { DynamicDialogRef } from 'primeng/dynamicdialog';
-import { LazyLoadEvent } from 'primeng/api';
-import { TableLazyLoadEvent } from 'primeng/table';
+import { Component, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { differenceInDays, isAfter, startOfDay, isSameDay, endOfDay } from 'date-fns';
+import { DynamicDialogRef } from 'primeng/dynamicdialog';
+import { TableLazyLoadEvent } from 'primeng/table';
+import { forkJoin, Subject, takeUntil } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { QueryModel } from './../../../shared/common/query.model';
-import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
-import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
-import { formatNumberWithFourDecimals } from '../../../shared/common/common.constant';
-import { CbsReportService } from '../cbs-report.service';
 import { CommonService } from 'src/app/shared/services/common.service';
 
+import { formatNumberWithFourDecimals } from '../../../shared/common/common.constant';
+import { ErrorMessage } from '../../../shared/Entity/error-message.enum';
+import { ResponseCodeEnum } from '../../../shared/Entity/response.enum';
+import { CbsReportService } from '../cbs-report.service';
+import { QueryModel } from './../../../shared/common/query.model';
+
 @Component({
-    selector: 'app-statement',
-    templateUrl: './statement.component.html',
-    styleUrls: ['./statement.component.scss'],
-    standalone: false
+  selector: 'app-statement',
+  templateUrl: './statement.component.html',
+  styleUrls: ['./statement.component.scss'],
+  standalone: false,
 })
-export class StatementComponent implements OnDestroy {
+export class StatementComponent implements OnDestroy, OnInit {
   private destroy$ = new Subject<void>();
 
   maxFromDate: any = new Date();
@@ -103,15 +103,10 @@ export class StatementComponent implements OnDestroy {
     const endDate = this.statementForm.get('endDate').value;
 
     if (startDate && endDate && startDate > endDate) {
-      this.statementForm
-        .get('startDate')
-        .setErrors({ greaterThanEndDate: true });
+      this.statementForm.get('startDate').setErrors({ greaterThanEndDate: true });
       this.statementForm.get('endDate').setErrors({ lessThanStartDate: true });
 
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.GREATER_THAN_END_DATE,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.alertService.showCommonAlertMessage(ErrorMessage.GREATER_THAN_END_DATE, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.statementForm.get('startDate').setErrors(null);
       this.statementForm.get('endDate').setErrors(null);
@@ -119,20 +114,14 @@ export class StatementComponent implements OnDestroy {
 
     if (startDate && startDate > this.today) {
       this.statementForm.get('startDate').setErrors({ greaterThanToday: true });
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.START_DATE_GREATER_THAN_TODAY,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.alertService.showCommonAlertMessage(ErrorMessage.START_DATE_GREATER_THAN_TODAY, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.statementForm.get('startDate').setErrors(null);
     }
 
     if (endDate && endDate > this.today) {
       this.statementForm.get('endDate').setErrors({ greaterThanToday: true });
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.END_DATE_GREATER_THAN_TODAY,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.alertService.showCommonAlertMessage(ErrorMessage.END_DATE_GREATER_THAN_TODAY, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.statementForm.get('endDate').setErrors(null);
     }
@@ -176,13 +165,8 @@ export class StatementComponent implements OnDestroy {
     }
 
     const userIdentity = this.statementForm.value.userIdentity;
-    const startDate = this.formatDateWithTime(
-      this.statementForm.value.startDate,
-      '00:00:00'
-    );
-    const endDate = this.formatEndDateWithConditionalTime(
-      this.statementForm.value.endDate
-    );
+    const startDate = this.formatDateWithTime(this.statementForm.value.startDate, '00:00:00');
+    const endDate = this.formatEndDateWithConditionalTime(this.statementForm.value.endDate);
 
     this.cbsReportService
       .exportStatementReport(userIdentity, {
@@ -235,13 +219,8 @@ export class StatementComponent implements OnDestroy {
     this.query = new QueryModel(0, this.pageSize);
 
     const userIdentity = this.statementForm.value.userIdentity;
-    const startDate = this.formatDateWithTime(
-      this.statementForm.value.startDate,
-      '00:00:00'
-    );
-    const endDate = this.formatEndDateWithConditionalTime(
-      this.statementForm.value.endDate
-    );
+    const startDate = this.formatDateWithTime(this.statementForm.value.startDate, '00:00:00');
+    const endDate = this.formatEndDateWithConditionalTime(this.statementForm.value.endDate);
 
     this.searchParams = {
       userIdentity,
@@ -252,24 +231,16 @@ export class StatementComponent implements OnDestroy {
     const initialPaginationQuery = new QueryModel(0, this.pageSize);
 
     forkJoin({
-      accountStatement: this.cbsReportService.getAccountStatementSummary(
-        userIdentity,
-        {
-          startDate,
-          endDate,
-        }
-      ),
-      transactionHistory: this.cbsReportService.getUserTransactionHistory(
-        userIdentity,
+      accountStatement: this.cbsReportService.getAccountStatementSummary(userIdentity, {
         startDate,
         endDate,
-        {
-          page: initialPaginationQuery.pageNumber,
-          size: initialPaginationQuery.pageSize,
-          sortBy: initialPaginationQuery.sortBy,
-          sortOrder: initialPaginationQuery.sortOrder,
-        }
-      ),
+      }),
+      transactionHistory: this.cbsReportService.getUserTransactionHistory(userIdentity, startDate, endDate, {
+        page: initialPaginationQuery.pageNumber,
+        size: initialPaginationQuery.pageSize,
+        sortBy: initialPaginationQuery.sortBy,
+        sortOrder: initialPaginationQuery.sortOrder,
+      }),
     })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
@@ -285,11 +256,7 @@ export class StatementComponent implements OnDestroy {
           }
 
           // Handle transaction history
-          if (
-            results.transactionHistory &&
-            results.transactionHistory.data &&
-            results.transactionHistory.data.data
-          ) {
+          if (results.transactionHistory && results.transactionHistory.data && results.transactionHistory.data.data) {
             const data = results.transactionHistory.data;
             this.transactionHistory = data.data;
             this.totalRecords = data.totalItems || 0;

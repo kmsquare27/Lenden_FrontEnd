@@ -5,6 +5,7 @@ import { DynamicDialogConfig } from 'primeng/dynamicdialog';
   selector: 'app-settlement-config-rate-card-details',
   templateUrl: './settlement-config-rate-card-details.component.html',
   styleUrls: ['./settlement-config-rate-card-details.component.scss'],
+  standalone: false,
 })
 export class SettlementConfigRateCardDetailsComponent implements OnInit {
   rateCard!: any;
@@ -24,12 +25,10 @@ export class SettlementConfigRateCardDetailsComponent implements OnInit {
 
     // Process preSettlement section
     if (this.rateCard.preSettlement) {
-      const preSettlementData = Object.keys(this.rateCard.preSettlement).map(
-        (key) => ({
-          name: this.formatKeyName(key),
-          ...this.rateCard.preSettlement[key],
-        })
-      );
+      const preSettlementData = Object.keys(this.rateCard.preSettlement).map((key) => ({
+        name: this.formatKeyName(key),
+        ...this.rateCard.preSettlement[key],
+      }));
       this.rateCardSections.push({
         title: 'Pre Settlement',
         data: preSettlementData,
@@ -38,12 +37,10 @@ export class SettlementConfigRateCardDetailsComponent implements OnInit {
 
     // Process postSettlement section
     if (this.rateCard.postSettlement) {
-      const postSettlementData = Object.keys(this.rateCard.postSettlement).map(
-        (key) => ({
-          name: this.formatKeyName(key),
-          ...this.rateCard.postSettlement[key],
-        })
-      );
+      const postSettlementData = Object.keys(this.rateCard.postSettlement).map((key) => ({
+        name: this.formatKeyName(key),
+        ...this.rateCard.postSettlement[key],
+      }));
       this.rateCardSections.push({
         title: 'Post Settlement',
         data: postSettlementData,

@@ -1,21 +1,24 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
+import { ConfirmationService } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
-import { IGroupPermissionFilter } from '../group-permission.model';
-import { GroupPermissionService } from '../group-permission.service';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+
 import { GroupService } from '../../group/group.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { IGroupPermissionFilter } from '../group-permission.model';
+import { GroupPermissionService } from '../group-permission.service';
 
 const ITEMS_PER_PAGE = 10;
 
 @Component({
   selector: 'app-group-permission-list',
   templateUrl: './group-permission-list.component.html',
+  standalone: false,
 })
 export class GroupPermissionListComponent implements OnInit, OnDestroy {
   queryModel: IGroupPermissionFilter = new IGroupPermissionFilter(0, ITEMS_PER_PAGE);
@@ -76,7 +79,6 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
       });
   }
 
-
   protected getList(): void {
     this.isLoading = true;
 
@@ -100,7 +102,7 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -132,7 +134,7 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
       accept: () => {
         // Note: Implement delete API endpoint if available
         this.alertService.showErrorMessage('Delete functionality to be implemented');
-      }
+      },
     });
   }
 
@@ -143,9 +145,7 @@ export class GroupPermissionListComponent implements OnInit, OnDestroy {
   }
 
   private mapUserTypeToNumeric(userTypeString: string): number {
-    const userType = USER_TYPE_LIST.find(
-      (u: any) => u.label.toLowerCase() === userTypeString?.toLowerCase()
-    );
+    const userType = USER_TYPE_LIST.find((u: any) => u.label.toLowerCase() === userTypeString?.toLowerCase());
     return userType ? Number(userType.value) : 0;
   }
 }

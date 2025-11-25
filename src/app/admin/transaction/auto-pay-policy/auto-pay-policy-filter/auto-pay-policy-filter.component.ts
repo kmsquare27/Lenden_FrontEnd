@@ -8,6 +8,7 @@ import { AlertService } from 'src/app/shared/services/alert.service';
   selector: 'app-auto-pay-policy-filter',
   templateUrl: './auto-pay-policy-filter.component.html',
   styleUrls: ['./auto-pay-policy-filter.component.scss'],
+  standalone: false,
 })
 export class AutoPayPolicyFilterComponent {
   filterForm: FormGroup | null = null;
@@ -41,24 +42,22 @@ export class AutoPayPolicyFilterComponent {
   }
 
   private setupCategoryListener() {
-    this.filterForm
-      ?.get('transactionCategoryCode')
-      ?.valueChanges.subscribe((categoryCode) => {
-        if (categoryCode) {
-          this.loadTransactionFeatures(categoryCode);
-          // Reset transaction feature when category changes
-          this.filterForm?.patchValue({
-            transactionFeatureCode: null,
-            transactionFeatureName: null,
-          });
-        } else {
-          this.transactionFeatures = [];
-          this.filterForm?.patchValue({
-            transactionFeatureCode: null,
-            transactionFeatureName: null,
-          });
-        }
-      });
+    this.filterForm?.get('transactionCategoryCode')?.valueChanges.subscribe((categoryCode) => {
+      if (categoryCode) {
+        this.loadTransactionFeatures(categoryCode);
+        // Reset transaction feature when category changes
+        this.filterForm?.patchValue({
+          transactionFeatureCode: null,
+          transactionFeatureName: null,
+        });
+      } else {
+        this.transactionFeatures = [];
+        this.filterForm?.patchValue({
+          transactionFeatureCode: null,
+          transactionFeatureName: null,
+        });
+      }
+    });
   }
 
   loadTransactionCategories(): void {
@@ -73,16 +72,14 @@ export class AutoPayPolicyFilterComponent {
   }
 
   loadTransactionFeatures(categoryCode: string): void {
-    this.transactionFeatureService
-      .query({ transactionCategoryCode: categoryCode } as any)
-      .subscribe({
-        next: (res: any) => {
-          this.transactionFeatures = res.data?.data || res.data || res;
-        },
-        error: (err: any) => {
-          this.alertService.showErrorMessage(err);
-        },
-      });
+    this.transactionFeatureService.query({ transactionCategoryCode: categoryCode } as any).subscribe({
+      next: (res: any) => {
+        this.transactionFeatures = res.data?.data || res.data || res;
+      },
+      error: (err: any) => {
+        this.alertService.showErrorMessage(err);
+      },
+    });
   }
 
   onSubmit() {

@@ -1,13 +1,9 @@
 import { Component, OnInit } from '@angular/core';
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import * as saveAs from 'file-saver';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import saveAs from 'file-saver';
 import JSZip from 'jszip';
 import { AlertService } from 'src/app/shared/services/alert.service';
+
 import { BulkUploadResponse, QrData } from '../../../merchant/merchant.model';
 import { GenerateQrService } from '../generate-qr.service';
 
@@ -16,6 +12,7 @@ import { GenerateQrService } from '../generate-qr.service';
   templateUrl: './generate-qr.component.html',
   styleUrls: ['./generate-qr-list.component.scss'],
   providers: [ReactiveFormsModule],
+  standalone: false,
 })
 export class GenerateQrListComponent implements OnInit {
   qrDataList: QrData[] = [];
@@ -72,17 +69,11 @@ export class GenerateQrListComponent implements OnInit {
       next: (res: any) => {
         this.downloadFile(res);
         if (res.body.responseCode !== 'S100000') {
-          this.alertService.showCommonAlertMessage(
-            res.body.responseMessage,
-            res.body.responseCode
-          );
+          this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         }
       },
       error: (err: any) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -102,10 +93,7 @@ export class GenerateQrListComponent implements OnInit {
 
     // Validate file type
     if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-      this.alertService.showWarningMessage(
-        'Please upload only Excel files (.xlsx or .xls)',
-        'ERROR'
-      );
+      this.alertService.showWarningMessage('Please upload only Excel files (.xlsx or .xls)', 'ERROR');
       return;
     }
 
@@ -122,17 +110,11 @@ export class GenerateQrListComponent implements OnInit {
           // Clear the file input
           event.target.value = '';
         } else {
-          this.alertService.showCommonAlertMessage(
-            response.responseMessage,
-            response.responseCode
-          );
+          this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
         }
       },
       error: (error) => {
-        this.alertService.showCommonAlertMessage(
-          'An error occurred while processing the file.',
-          'ERROR'
-        );
+        this.alertService.showCommonAlertMessage('An error occurred while processing the file.', 'ERROR');
       },
     });
   }
@@ -142,10 +124,7 @@ export class GenerateQrListComponent implements OnInit {
       return;
     }
 
-    const base64Data = qrData.qrImageBase64.replace(
-      /^data:image\/png;base64,/,
-      ''
-    ); // Remove prefix
+    const base64Data = qrData.qrImageBase64.replace(/^data:image\/png;base64,/, ''); // Remove prefix
     const byteCharacters = atob(base64Data); // Decode base64
     const byteNumbers = new Array(byteCharacters.length);
     for (let i = 0; i < byteCharacters.length; i++) {
@@ -161,15 +140,10 @@ export class GenerateQrListComponent implements OnInit {
   // Function to download all QR codes as a ZIP file
   async downloadBulkQRCode(): Promise<void> {
     // Filter out entries with valid QR images
-    const validQrDataList = this.qrDataList.filter(
-      (qrData) => qrData?.qrImageBase64
-    );
+    const validQrDataList = this.qrDataList.filter((qrData) => qrData?.qrImageBase64);
 
     if (validQrDataList.length === 0) {
-      this.alertService.showWarningMessage(
-        'No valid QR codes available to download.',
-        'WARNING'
-      );
+      this.alertService.showWarningMessage('No valid QR codes available to download.', 'WARNING');
       return;
     }
 
@@ -177,10 +151,7 @@ export class GenerateQrListComponent implements OnInit {
 
     // Add each valid QR code image to the ZIP file
     validQrDataList.forEach((qrData: QrData, index: number) => {
-      const base64Data = qrData.qrImageBase64!.replace(
-        /^data:image\/png;base64,/,
-        ''
-      );
+      const base64Data = qrData.qrImageBase64!.replace(/^data:image\/png;base64,/, '');
 
       const byteCharacters = atob(base64Data);
       const byteNumbers = new Array(byteCharacters.length);
@@ -203,40 +174,23 @@ export class GenerateQrListComponent implements OnInit {
       this.merchantService.singleQRCode(formData).subscribe({
         next: (res: any) => {
           if (res.responseCode !== 'S100000') {
-            this.alertService.showCommonAlertMessage(
-              res.responseMessage,
-              res.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
           }
 
           const downloadPromises: Promise<void>[] = [];
 
           // Download qrImage if available
           if (res.data?.qrImage) {
-            const base64Data = res.data.qrImage.replace(
-              /^data:image\/png;base64,/,
-              ''
-            );
+            const base64Data = res.data.qrImage.replace(/^data:image\/png;base64,/, '');
             downloadPromises.push(
-              this.downloadBase64ImageAsync(
-                base64Data,
-                `qr_photocard_${formData.userIdentity}.png`
-              )
+              this.downloadBase64ImageAsync(base64Data, `qr_photocard_${formData.userIdentity}.png`)
             );
           }
 
           // Download qrImageBase64 if available
           if (res.data?.qrImageBase64) {
-            const base64Data = res.data.qrImageBase64.replace(
-              /^data:image\/png;base64,/,
-              ''
-            );
-            downloadPromises.push(
-              this.downloadBase64ImageAsync(
-                base64Data,
-                `qr_image_${formData.userIdentity}.png`
-              )
-            );
+            const base64Data = res.data.qrImageBase64.replace(/^data:image\/png;base64,/, '');
+            downloadPromises.push(this.downloadBase64ImageAsync(base64Data, `qr_image_${formData.userIdentity}.png`));
           }
 
           // Reset form after all downloads are complete
@@ -255,10 +209,7 @@ export class GenerateQrListComponent implements OnInit {
   }
 
   // Modified helper method to return a Promise
-  private downloadBase64ImageAsync(
-    base64Data: string,
-    fileName: string
-  ): Promise<void> {
+  private downloadBase64ImageAsync(base64Data: string, fileName: string): Promise<void> {
     return new Promise((resolve) => {
       const byteCharacters = atob(base64Data);
       const byteNumbers = new Array(byteCharacters.length);
@@ -279,10 +230,7 @@ export class GenerateQrListComponent implements OnInit {
     const validQrDataList = this.qrDataList.filter((qrData) => qrData?.qrImage);
 
     if (validQrDataList.length === 0) {
-      this.alertService.showWarningMessage(
-        'No valid QR codes available to download.',
-        'WARNING'
-      );
+      this.alertService.showWarningMessage('No valid QR codes available to download.', 'WARNING');
       return;
     }
 

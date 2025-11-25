@@ -4,7 +4,8 @@ import { environment } from 'src/environments/environment';
 @Component({
   selector: 'app-complaint-details-modal',
   templateUrl: './complaint-details-modal.component.html',
-  styleUrls: ['./complaint-details-modal.component.scss']
+  styleUrls: ['./complaint-details-modal.component.scss'],
+  standalone: false,
 })
 export class ComplaintDetailsModalComponent {
   @Input() visible: boolean = false;
@@ -18,10 +19,10 @@ export class ComplaintDetailsModalComponent {
 
   getStatusClasses(status: number): string {
     const statusMap: { [key: number]: string } = {
-      0: 'bg-blue-100 text-blue-800',      // Initiated
-      1: 'bg-yellow-100 text-yellow-800',  // In Progress
-      2: 'bg-green-100 text-green-800',    // Resolved
-      3: 'bg-gray-100 text-gray-800'       // Closed
+      0: 'bg-blue-100 text-blue-800', // Initiated
+      1: 'bg-yellow-100 text-yellow-800', // In Progress
+      2: 'bg-green-100 text-green-800', // Resolved
+      3: 'bg-gray-100 text-gray-800', // Closed
     };
     return statusMap[status] || 'bg-gray-100 text-gray-800';
   }
@@ -34,7 +35,7 @@ export class ComplaintDetailsModalComponent {
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   }
 

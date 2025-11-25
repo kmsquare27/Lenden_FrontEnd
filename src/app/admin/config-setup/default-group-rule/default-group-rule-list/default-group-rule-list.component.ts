@@ -1,22 +1,25 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { ConfirmationService } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
-import { IDefaultGroupRuleFilter } from '../default-group-rule.model';
-import { DefaultGroupRuleService } from '../default-group-rule.service';
-import { DefaultGroupRuleFormComponent } from '../default-group-rule-form/default-group-rule-form.component';
+import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
+
+import { DefaultGroupRuleFormComponent } from '../default-group-rule-form/default-group-rule-form.component';
+import { IDefaultGroupRuleFilter } from '../default-group-rule.model';
+import { DefaultGroupRuleService } from '../default-group-rule.service';
 
 const ITEMS_PER_PAGE = 100;
 
 @Component({
   selector: 'app-default-group-rule-list',
   templateUrl: './default-group-rule-list.component.html',
+  standalone: false,
 })
 export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
   queryModel: IDefaultGroupRuleFilter = new IDefaultGroupRuleFilter(0, ITEMS_PER_PAGE);
@@ -82,7 +85,7 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -137,7 +140,7 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
               this.alertService.showErrorMessage('Failed to delete default group rule');
             },
           });
-      }
+      },
     });
   }
 
@@ -148,7 +151,7 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
       maximizable: false,
-      data: {}
+      data: {},
     });
 
     this.ref.onClose.subscribe((result: any) => {
@@ -166,8 +169,8 @@ export class DefaultGroupRuleListComponent implements OnInit, OnDestroy {
       baseZIndex: 10000,
       maximizable: false,
       data: {
-        rule
-      }
+        rule,
+      },
     });
 
     this.ref.onClose.subscribe((result: any) => {

@@ -1,19 +1,20 @@
 import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
-import { CustomerCareService } from '../../customer-care.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
+import { ConfirmationService } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Table } from 'primeng/table';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { Subject, takeUntil } from 'rxjs';
 import { QueryModel } from 'src/app/shared/common/query.model';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+import { CustomerCareService } from '../../customer-care.service';
 
 const ITEMS_PER_PAGE = 10;
 
 class ResetPinHistoryFilter extends QueryModel {
   passwordChangeBy?: string | null = null;
   firstName?: string | null = null;
-
 
   constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE) {
     super(pageNo, size);
@@ -24,6 +25,7 @@ class ResetPinHistoryFilter extends QueryModel {
   selector: 'app-reset-pin-history-tab',
   templateUrl: './reset-pin-history-tab.component.html',
   styleUrls: ['./reset-pin-history-tab.component.scss'],
+  standalone: false,
 })
 export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
   @ViewChild('dataTable') dataTable!: Table;
@@ -78,7 +80,7 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
     this.customerCareService
       .getPinResetHistory({
         userIdentity: this.userIdentity,
-        ...queryParams
+        ...queryParams,
       })
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
@@ -104,7 +106,7 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
           this.totalRecords = 0;
           console.error('PIN reset history error:', error);
           this.alertService.showErrorMessage(this.errorMessage);
-        }
+        },
       });
   }
 
@@ -114,7 +116,7 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
       pageNumber: this.queryModel.pageNumber,
       pageSize: this.queryModel.pageSize,
       sortBy: this.queryModel.sortBy,
-      sortOrder: this.queryModel.sortOrder
+      sortOrder: this.queryModel.sortOrder,
     };
 
     if (this.queryModel.passwordChangeBy?.trim()) {
@@ -143,9 +145,7 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
 
   resetUserPin(): void {
     if (!this.userIdentity) {
-      this.alertService.showErrorMessage(
-        'User identity is required to reset PIN'
-      );
+      this.alertService.showErrorMessage('User identity is required to reset PIN');
       return;
     }
 
@@ -159,7 +159,7 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
       rejectLabel: 'Cancel',
       accept: () => {
         this.performPinReset();
-      }
+      },
     });
   }
 
@@ -172,34 +172,24 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           this.isResettingPin = false;
-          if (
-            response &&
-            response.responseCode === 'S100000'
-          ) {
-            this.alertService.showSuccessMessage(
-              'PIN reset request submitted successfully'
-            );
+          if (response && response.responseCode === 'S100000') {
+            this.alertService.showSuccessMessage('PIN reset request submitted successfully');
             // Reload the history to show the new reset record
             this.loadPinResetHistoryData();
           } else {
-            this.alertService.showErrorMessage(
-              response?.responseMessage || 'Failed to reset PIN'
-            );
+            this.alertService.showErrorMessage(response?.responseMessage || 'Failed to reset PIN');
           }
         },
         error: (error) => {
           this.isResettingPin = false;
           console.error('PIN reset error:', error);
-          this.alertService.showErrorMessage(
-            'An error occurred while resetting PIN'
-          );
+          this.alertService.showErrorMessage('An error occurred while resetting PIN');
         },
       });
   }
 
   private hasFilterValues(): boolean {
-    return !!(this.queryModel.firstName?.trim() ||
-              this.queryModel.passwordChangeBy?.trim());
+    return !!(this.queryModel.firstName?.trim() || this.queryModel.passwordChangeBy?.trim());
   }
 
   // Filter Method - following transaction history pattern
@@ -240,8 +230,8 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
 
     this.isResetting = false;
     op.hide();
-  }  // Load Data Method - following transaction history pattern
-  protected loadData(event: LazyLoadEvent): void {
+  } // Load Data Method - following transaction history pattern
+  protected loadData(event: TableLazyLoadEvent): void {
     // Skip if we're in the middle of a reset operation
     if (this.isResetting) {
       return;
@@ -252,4 +242,5 @@ export class ResetPinHistoryTabComponent implements OnInit, OnDestroy {
     };
 
     this.loadPinResetHistoryData();
-  }}
+  }
+}

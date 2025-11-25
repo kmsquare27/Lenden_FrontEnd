@@ -1,14 +1,15 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
-import { OverlayPanel } from 'primeng/overlaypanel';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
-import { ISanctionScreeningConfigFilter } from '../sanction-screening-config.model';
-import { SanctionScreeningConfigService } from '../sanction-screening-config.service';
-import { SanctionScreeningConfigFormComponent } from '../sanction-screening-config-form/sanction-screening-config-form.component';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+
+import { SanctionScreeningConfigFormComponent } from '../sanction-screening-config-form/sanction-screening-config-form.component';
+import { ISanctionScreeningConfigFilter } from '../sanction-screening-config.model';
+import { SanctionScreeningConfigService } from '../sanction-screening-config.service';
 
 const ITEMS_PER_PAGE = 100;
 
@@ -16,6 +17,7 @@ const ITEMS_PER_PAGE = 100;
   selector: 'app-sanction-screening-config-list',
   templateUrl: './sanction-screening-config-list.component.html',
   styleUrls: ['./sanction-screening-config-list.component.scss'],
+  standalone: false,
 })
 export class SanctionScreeningConfigListComponent implements OnInit, OnDestroy {
   configList: any[] = [];
@@ -62,11 +64,7 @@ export class SanctionScreeningConfigListComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (res: any) => {
           this.isLoading = false;
-          if (
-            res &&
-            res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL &&
-            res.data
-          ) {
+          if (res && res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL && res.data) {
             this.configList = Array.isArray(res.data) ? res.data : [];
             this.totalSize = this.configList.length;
           } else {
@@ -76,16 +74,14 @@ export class SanctionScreeningConfigListComponent implements OnInit, OnDestroy {
         },
         error: (err: any) => {
           this.isLoading = false;
-          this.alertService.showErrorMessage(
-            'Failed to load sanction screening config'
-          );
+          this.alertService.showErrorMessage('Failed to load sanction screening config');
           this.configList = [];
           this.totalSize = 0;
         },
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     // Reload all configs from the list endpoint
     this.getLatestConfig();
   }

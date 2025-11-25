@@ -4,18 +4,35 @@
       <h3>Sanction Screening Config</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-plus" label="Create Config" class="p-button-primary p-button-sm"
-        (click)="openCreateDialog()"></button>
+      <button
+        pButton
+        icon="pi pi-plus"
+        label="Create Config"
+        class="p-button-primary p-button-sm"
+        (click)="openCreateDialog()"
+      ></button>
     </div>
   </section>
 
   <!-- Data Table -->
-  <p-table [value]="isLoading ? [] : configList" [lazy]="true" [lazyLoadOnInit]="false" [loading]="isLoading"
-    [showLoader]="false" (onLazyLoad)="loadData($event)" [paginator]="true" [rows]="itemsPerPage"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]" [totalRecords]="totalSize" [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true" [scrollable]="true" scrollHeight="flex"
+  <p-table
+    [value]="isLoading ? [] : configList"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    [loading]="isLoading"
+    [showLoader]="false"
+    (onLazyLoad)="loadData($event)"
+    [paginator]="true"
+    [rows]="itemsPerPage"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [totalRecords]="totalSize"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    [scrollable]="true"
+    scrollHeight="flex"
     class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries">
+    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -53,16 +70,21 @@
           </span>
         </td>
         <td class="min-w-[150px]">
-          {{ config?.createdDate | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">{{
-            config?.createdDate | date : "h:mm a" : "Asia/Dhaka"
-            }}</small>
+          {{ config?.createdDate | date: 'MMM d, y' : 'Asia/Dhaka' }}
+          <small class="text-muted d-block">{{ config?.createdDate | date: 'h:mm a' : 'Asia/Dhaka' }}</small>
         </td>
         <td class="min-w-[150px]">
           <div class="flex justify-center items-center gap-2">
-            <button pButton pRipple type="button" icon="pi pi-pencil" pTooltip="Edit Config" tooltipPosition="top"
+            <button
+              pButton
+              pRipple
+              type="button"
+              icon="pi pi-pencil"
+              pTooltip="Edit Config"
+              tooltipPosition="top"
               class="p-button-rounded p-button-secondary p-button-text p-button-raised leading-[0]"
-              (click)="openEditDialog(config)"></button>
+              (click)="openEditDialog(config)"
+            ></button>
           </div>
         </td>
       </tr>
@@ -70,8 +92,8 @@
 
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
-      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7,8,9]">
+      <tr *ngFor="let i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]">
+        <td *ngFor="let j of [1, 2, 3, 4, 5, 6, 7, 8, 9]">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -81,8 +103,13 @@
     <ng-template pTemplate="emptymessage">
       <tr>
         <td colspan="9">
-          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-inbox" emptyTitle="No Config Found"
-            emptyMessage="There are currently no sanction screening configurations available. Create your first configuration to get started.">
+          <app-empty-state
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-inbox"
+            emptyTitle="No Config Found"
+            emptyMessage="There are currently no sanction screening configurations available. Create your first configuration to get started."
+          >
           </app-empty-state>
         </td>
       </tr>

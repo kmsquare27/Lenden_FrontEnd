@@ -11,6 +11,7 @@ import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 @Component({
   selector: 'app-group-form',
   templateUrl: './group-form.component.html',
+  standalone: false,
 })
 export class GroupFormComponent implements OnInit, OnDestroy {
   groupForm: FormGroup;
@@ -75,10 +76,7 @@ export class GroupFormComponent implements OnInit, OnDestroy {
           userType: this.groupForm.value.userType,
         };
 
-        const remarksDetails = this.tempRequestService.compareChanges(
-          this.originalGroup,
-          updatedGroup
-        );
+        const remarksDetails = this.tempRequestService.compareChanges(this.originalGroup, updatedGroup);
 
         const displayData = JSON.stringify(updatedGroup);
         operation = this.groupService.makeRequestUpdateGroup(updatedGroup, displayData, remarksDetails);
@@ -96,9 +94,7 @@ export class GroupFormComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.isSubmitting = false;
           if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            const message = this.isEditMode
-              ? 'Group updated successfully'
-              : 'Group created successfully';
+            const message = this.isEditMode ? 'Group updated successfully' : 'Group created successfully';
             this.alertService.showSuccessMessage(message);
             this.ref.close(res);
             return;

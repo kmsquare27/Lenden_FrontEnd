@@ -1,19 +1,20 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
+import { format } from 'date-fns';
 import { DynamicDialogRef, DialogService } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
-import { PrefundRequestFilter } from '../prefund.model';
-import { PrefundService } from '../prefund.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
 import { SettlementConfigurationService } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
 import { ReconciliationService } from '../../reconciliation/reconciliation.service';
 import { SettlementConfigRateCardDetailsComponent } from '../../transaction/settlement-configuration/settlement-config-rate-card-details/settlement-config-rate-card-details.component';
-import { format } from 'date-fns';
+import { PrefundRequestFilter } from '../prefund.model';
+import { PrefundService } from '../prefund.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -24,12 +25,10 @@ type RouteType = 'all' | 'first-level' | 'second-level';
   templateUrl: './prefund-list.component.html',
   styleUrls: ['./prefund-list.component.scss'],
   providers: [DialogService, DynamicDialogRef],
+  standalone: false,
 })
 export class PrefundListComponent implements OnInit, OnDestroy {
-  queryModel: PrefundRequestFilter = new PrefundRequestFilter(
-    0,
-    ITEMS_PER_PAGE
-  );
+  queryModel: PrefundRequestFilter = new PrefundRequestFilter(0, ITEMS_PER_PAGE);
   requestList: any[] = [];
   isLoading = false;
   glConfigOptions: { label: string; value: number }[] = [];
@@ -169,10 +168,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
         this.isLoading = false;
 
         if (res.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            'ERROR'
-          );
+          this.alertService.showCommonAlertMessage(res.responseMessage, 'ERROR');
           this.requestList = [];
           this.totalSize = 0;
           return;
@@ -193,7 +189,7 @@ export class PrefundListComponent implements OnInit, OnDestroy {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -275,27 +271,19 @@ export class PrefundListComponent implements OnInit, OnDestroy {
 
       let serviceCall;
       if (this.routeType === 'first-level') {
-        serviceCall =
-          this.prefundService.updatePrefundFirstLevelStatus(payload);
+        serviceCall = this.prefundService.updatePrefundFirstLevelStatus(payload);
       } else if (this.routeType === 'second-level') {
-        serviceCall =
-          this.prefundService.updatePrefundSecondLevelStatus(payload);
+        serviceCall = this.prefundService.updatePrefundSecondLevelStatus(payload);
       } else {
         // For 'all' route type, no approval action should be available
-        this.alertService.showCommonAlertMessage(
-          'Approval action not available for this view',
-          'ERROR'
-        );
+        this.alertService.showCommonAlertMessage('Approval action not available for this view', 'ERROR');
         return;
       }
 
       serviceCall.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res) => {
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(
-              res.responseMessage,
-              res.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
             this.queryModel.pageNumber = 0;
             this.queryModel.pageSize = ITEMS_PER_PAGE;
             this.getList();
@@ -320,33 +308,24 @@ export class PrefundListComponent implements OnInit, OnDestroy {
 
       let serviceCall;
       if (this.routeType === 'first-level') {
-        serviceCall =
-          this.prefundService.updatePrefundFirstLevelStatus(payload);
+        serviceCall = this.prefundService.updatePrefundFirstLevelStatus(payload);
       } else if (this.routeType === 'second-level') {
-        serviceCall =
-          this.prefundService.updatePrefundSecondLevelStatus(payload);
+        serviceCall = this.prefundService.updatePrefundSecondLevelStatus(payload);
       } else {
         // For 'all' route type, no rejection action should be available
-        this.alertService.showErrorMessage(
-          'Rejection action not available for this view'
-        );
+        this.alertService.showErrorMessage('Rejection action not available for this view');
         return;
       }
 
       serviceCall.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res) => {
           if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(
-              res.responseMessage,
-              res.responseCode
-            );
+            this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
             this.queryModel.pageNumber = 0;
             this.queryModel.pageSize = ITEMS_PER_PAGE;
             this.getList();
           } else {
-            this.alertService.showErrorMessage(
-              res.responseMessage || 'Failed to reject request'
-            );
+            this.alertService.showErrorMessage(res.responseMessage || 'Failed to reject request');
           }
         },
         error: (err) => {},
@@ -410,35 +389,24 @@ export class PrefundListComponent implements OnInit, OnDestroy {
         });
       }
     } catch (e) {
-      this.alertService.showCommonAlertMessage(
-        'Invalid rate card format',
-        'ERROR'
-      );
+      this.alertService.showCommonAlertMessage('Invalid rate card format', 'ERROR');
     }
   }
 
   private mapRateCardAccountNames(rateCard: any): void {
     const mapAccountName = (obj: any) => {
       if (obj && obj.account) {
-        const account = this.glAccounts.find(
-          (acc: any) => acc.id === +obj.account
-        );
+        const account = this.glAccounts.find((acc: any) => acc.id === +obj.account);
         obj.accountName = account?.name || '-';
       }
     };
     if (rateCard.preSettlement) {
-      Object.keys(rateCard.preSettlement).forEach((k) =>
-        mapAccountName(rateCard.preSettlement[k])
-      );
+      Object.keys(rateCard.preSettlement).forEach((k) => mapAccountName(rateCard.preSettlement[k]));
     }
     if (rateCard.postSettlement) {
-      Object.keys(rateCard.postSettlement).forEach((k) =>
-        mapAccountName(rateCard.postSettlement[k])
-      );
+      Object.keys(rateCard.postSettlement).forEach((k) => mapAccountName(rateCard.postSettlement[k]));
     }
-    if (rateCard.debitFromLiabilityAccount)
-      mapAccountName(rateCard.debitFromLiabilityAccount);
-    if (rateCard.creditToTCSAccount)
-      mapAccountName(rateCard.creditToTCSAccount);
+    if (rateCard.debitFromLiabilityAccount) mapAccountName(rateCard.debitFromLiabilityAccount);
+    if (rateCard.creditToTCSAccount) mapAccountName(rateCard.creditToTCSAccount);
   }
 }

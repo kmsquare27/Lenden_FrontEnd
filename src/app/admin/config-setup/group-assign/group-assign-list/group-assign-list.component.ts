@@ -1,22 +1,25 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { ConfirmationService } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
-import { IGroupAssignFilter } from '../group-assign.model';
-import { GroupAssignService } from '../group-assign.service';
-import { GroupAssignFormComponent } from '../group-assign-form/group-assign-form.component';
+import { UserType } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { UserType } from 'src/app/shared/common/common.constant';
+
+import { GroupAssignFormComponent } from '../group-assign-form/group-assign-form.component';
+import { IGroupAssignFilter } from '../group-assign.model';
+import { GroupAssignService } from '../group-assign.service';
 
 const ITEMS_PER_PAGE = 100;
 
 @Component({
   selector: 'app-group-assign-list',
   templateUrl: './group-assign-list.component.html',
+  standalone: false,
 })
 export class GroupAssignListComponent implements OnInit, OnDestroy {
   queryModel: IGroupAssignFilter = new IGroupAssignFilter(0, ITEMS_PER_PAGE);
@@ -83,7 +86,7 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -91,11 +94,7 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.userId ||
-      this.queryModel.groupCode ||
-      this.queryModel.active !== undefined
-    ) {
+    if (this.queryModel.userId || this.queryModel.groupCode || this.queryModel.active !== undefined) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -136,7 +135,7 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
               this.alertService.showErrorMessage('Failed to delete group assignment');
             },
           });
-      }
+      },
     });
   }
 
@@ -147,7 +146,7 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
       maximizable: false,
-      data: {}
+      data: {},
     });
 
     this.ref.onClose.subscribe((result: any) => {
@@ -165,8 +164,8 @@ export class GroupAssignListComponent implements OnInit, OnDestroy {
       baseZIndex: 10000,
       maximizable: false,
       data: {
-        groupAssign
-      }
+        groupAssign,
+      },
     });
 
     this.ref.onClose.subscribe((result: any) => {

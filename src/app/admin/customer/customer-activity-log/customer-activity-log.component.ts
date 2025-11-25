@@ -1,26 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
+import { format } from 'date-fns';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { ICustomerActivityLogFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
-import { format } from 'date-fns';
-import { LazyLoadEvent } from 'primeng/api';
 
 @Component({
   selector: 'app-customer-activity-log',
   templateUrl: './customer-activity-log.component.html',
   styleUrls: ['./customer-activity-log.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class CustomerActivityLogComponent {
-  queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(
-    0,
-    10
-  );
+export class CustomerActivityLogComponent implements OnInit {
+  queryModel: ICustomerActivityLogFilter = new ICustomerActivityLogFilter(0, 10);
   activityLogs: any[] = [];
   isLoading = false;
 
@@ -105,9 +102,7 @@ export class CustomerActivityLogComponent {
     this.customerService.getDynamicReportAll('R-USER-ACTIVITY-LOG').subscribe({
       next: (res) => {
         const defs = Array.isArray(res?.data) ? res.data : [];
-        const def = defs.find(
-          (d: any) => d.reportCode === 'R-USER-ACTIVITY-LOG'
-        );
+        const def = defs.find((d: any) => d.reportCode === 'R-USER-ACTIVITY-LOG');
         if (def?.dynamicParameterDtoList) {
           this.applyDynamicParameters(def.dynamicParameterDtoList);
         }
@@ -122,36 +117,25 @@ export class CustomerActivityLogComponent {
   }
 
   private applyDynamicParameters(params: any[]) {
-    const findParam = (key: string) =>
-      params.find((p) => p.parameterKey === key);
+    const findParam = (key: string) => params.find((p) => p.parameterKey === key);
 
     const statusParam = findParam('status');
-    if (
-      statusParam?.hasDropdown &&
-      Array.isArray(statusParam.dropdownOptionDtoList)
-    ) {
-      this.activityStatusList = statusParam.dropdownOptionDtoList.map(
-        (opt: any) => ({
-          name: opt.displayText,
-          value: opt.value,
-        })
-      );
+    if (statusParam?.hasDropdown && Array.isArray(statusParam.dropdownOptionDtoList)) {
+      this.activityStatusList = statusParam.dropdownOptionDtoList.map((opt: any) => ({
+        name: opt.displayText,
+        value: opt.value,
+      }));
     }
     if (statusParam?.parameterDisplayName) {
       this.activityStatusLabel = statusParam.parameterDisplayName;
     }
 
     const typeParam = findParam('activityType');
-    if (
-      typeParam?.hasDropdown &&
-      Array.isArray(typeParam.dropdownOptionDtoList)
-    ) {
-      this.activityTypeList = typeParam.dropdownOptionDtoList.map(
-        (opt: any) => ({
-          name: opt.displayText,
-          value: opt.value,
-        })
-      );
+    if (typeParam?.hasDropdown && Array.isArray(typeParam.dropdownOptionDtoList)) {
+      this.activityTypeList = typeParam.dropdownOptionDtoList.map((opt: any) => ({
+        name: opt.displayText,
+        value: opt.value,
+      }));
     }
     if (typeParam?.parameterDisplayName) {
       this.activityTypeLabel = typeParam.parameterDisplayName;
@@ -181,18 +165,17 @@ export class CustomerActivityLogComponent {
   }
 
   protected getList() {
-    this.customerService.activityLog(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          this.queryModel.pageNumber = res.body.data.currentPage;
-          this.queryModel.pageSize = res.body.data.pageSize;
-          this.totalSize = res.body.data.totalItems;
-          this.activityLogs = [...res.body.data.data];
-        },
-        error: (err: any) => {
-          console.log(err);
-        }
-      });
+    this.customerService.activityLog(this.queryModel).subscribe({
+      next: (res: any) => {
+        this.queryModel.pageNumber = res.body.data.currentPage;
+        this.queryModel.pageSize = res.body.data.pageSize;
+        this.totalSize = res.body.data.totalItems;
+        this.activityLogs = [...res.body.data.data];
+      },
+      error: (err: any) => {
+        console.log(err);
+      },
+    });
   }
 
   protected loadData(event: TableLazyLoadEvent): void {
@@ -336,9 +319,7 @@ export class CustomerActivityLogComponent {
 
       this.downloadDateRangeText = `${from.toLocaleDateString()} to ${to.toLocaleDateString()}`;
     } else if (this.queryModel.fromDate || this.queryModel.toDate) {
-      this.alertService.showErrorMessage(
-        'Please select both From Date and To Date for download request.'
-      );
+      this.alertService.showErrorMessage('Please select both From Date and To Date for download request.');
       return;
     } else {
       // Default to today
@@ -382,13 +363,9 @@ export class CustomerActivityLogComponent {
       next: (res) => {
         this.showDownloadConfirmModal = false;
         if (res?.responseCode === 'S100000') {
-          this.alertService.showSuccessMessage(
-            res.responseMessage || 'Report generation requested successfully'
-          );
+          this.alertService.showSuccessMessage(res.responseMessage || 'Report generation requested successfully');
         } else {
-          this.alertService.showErrorMessage(
-            res?.responseMessage || 'Failed to request report generation'
-          );
+          this.alertService.showErrorMessage(res?.responseMessage || 'Failed to request report generation');
         }
       },
       error: (err) => {

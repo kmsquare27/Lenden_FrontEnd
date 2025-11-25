@@ -1,12 +1,12 @@
 import { Component, Input, OnInit, OnDestroy, ViewChild, ChangeDetectorRef } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
-import { CustomerCareService } from '../../customer-care.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { Table } from 'primeng/table';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { Table, TableLazyLoadEvent } from 'primeng/table';
+import { Subject, takeUntil } from 'rxjs';
 import { QueryModel } from 'src/app/shared/common/query.model';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+import { CustomerCareService } from '../../customer-care.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -39,7 +39,8 @@ interface AuditLogItem {
 @Component({
   selector: 'app-audit-log-tab',
   templateUrl: './audit-log-tab.component.html',
-  styleUrls: ['./audit-log-tab.component.scss']
+  styleUrls: ['./audit-log-tab.component.scss'],
+  standalone: false,
 })
 export class AuditLogTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
@@ -71,7 +72,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     { label: 'Cash Out', value: 'CASH_OUT' },
     { label: 'Send Money', value: 'SEND_MONEY' },
     { label: 'Mobile Recharge', value: 'MOBILE_RECHARGE' },
-    { label: 'Bill Payment', value: 'BILL_PAYMENT' }
+    { label: 'Bill Payment', value: 'BILL_PAYMENT' },
   ];
 
   // Activity status options for filter (activityStatus - text values)
@@ -79,7 +80,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     { label: 'All Status', value: null },
     { label: 'Initiate', value: 'Initiate' },
     { label: 'Success', value: 'Success' },
-    { label: 'Failed', value: 'Failed' }
+    { label: 'Failed', value: 'Failed' },
   ];
 
   // Activity status code options for filter (activityStatusCode - numeric codes)
@@ -87,7 +88,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     { label: 'All Status Code', value: null },
     { label: 'Initiate', value: '1' },
     { label: 'Success', value: '2' },
-    { label: 'Failed', value: '4' }
+    { label: 'Failed', value: '4' },
   ];
 
   private unsubscribe$ = new Subject<boolean>();
@@ -97,7 +98,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     private alertService: AlertService,
     private commonService: CommonService,
     private cdr: ChangeDetectorRef
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.userIdentity) {
@@ -148,7 +149,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
           this.totalRecords = 0;
           console.error('Audit log history error:', error);
           this.alertService.showErrorMessage(this.errorMessage);
-        }
+        },
       });
   }
 
@@ -157,7 +158,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
       pageNumber: queryModel.pageNumber,
       pageSize: queryModel.pageSize,
       sortBy: queryModel.sortBy,
-      sortOrder: queryModel.sortOrder
+      sortOrder: queryModel.sortOrder,
     };
 
     if (queryModel.fromDate) {
@@ -187,7 +188,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     return cleaned;
   }
 
-  loadData(event: LazyLoadEvent): void {
+  loadData(event: TableLazyLoadEvent): void {
     // Skip if we're in the middle of a reset operation
     if (this.isResetting) {
       return;
@@ -273,12 +274,14 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
   }
 
   private hasAdvanceFilterValues(): boolean {
-    return !!(this.queryModel.fromDate ||
-              this.queryModel.toDate ||
-              this.queryModel.activityStatus ||
-              this.queryModel.activityStatusCode ||
-              this.queryModel.activityTypeName?.trim() ||
-              this.queryModel.activityTypeCode);
+    return !!(
+      this.queryModel.fromDate ||
+      this.queryModel.toDate ||
+      this.queryModel.activityStatus ||
+      this.queryModel.activityStatusCode ||
+      this.queryModel.activityTypeName?.trim() ||
+      this.queryModel.activityTypeCode
+    );
   }
 
   viewActivityDetails(activity: AuditLogItem): void {
@@ -311,7 +314,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  parseJsonToKeyValue(jsonString?: string): Array<{key: string, value: any}> {
+  parseJsonToKeyValue(jsonString?: string): Array<{ key: string; value: any }> {
     if (!jsonString) return [];
 
     // Trim whitespace
@@ -319,7 +322,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
 
     // Check if it's a simple string (not starting with { or [)
     if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) {
-      return [{key: 'Data', value: trimmed}];
+      return [{ key: 'Data', value: trimmed }];
     }
 
     try {
@@ -327,22 +330,22 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
 
       // If parsed result is not an object, treat as simple value
       if (typeof parsed !== 'object' || parsed === null) {
-        return [{key: 'Value', value: parsed}];
+        return [{ key: 'Value', value: parsed }];
       }
 
       // If it's an array, show as array data
       if (Array.isArray(parsed)) {
-        return [{key: 'Array Data', value: parsed}];
+        return [{ key: 'Array Data', value: parsed }];
       }
 
       // Convert object to key-value pairs
-      return Object.keys(parsed).map(key => ({
+      return Object.keys(parsed).map((key) => ({
         key: key,
-        value: parsed[key]
+        value: parsed[key],
       }));
     } catch (e) {
       // If JSON parsing fails, treat as plain text
-      return [{key: 'Text Data', value: trimmed}];
+      return [{ key: 'Text Data', value: trimmed }];
     }
   }
 
@@ -360,7 +363,7 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
     const keyValuePairs = this.parseJsonToKeyValue(jsonString);
     let textToCopy = '';
 
-    keyValuePairs.forEach(item => {
+    keyValuePairs.forEach((item) => {
       textToCopy += `${item.key}: ${this.formatValue(item.value)}\n`;
     });
 
@@ -368,10 +371,13 @@ export class AuditLogTabComponent implements OnInit, OnDestroy {
   }
 
   copyToClipboard(text: string): void {
-    navigator.clipboard.writeText(text).then(() => {
-      this.alertService.showSuccessMessage('Copied to clipboard');
-    }).catch(() => {
-      this.alertService.showErrorMessage('Failed to copy to clipboard');
-    });
+    navigator.clipboard
+      .writeText(text)
+      .then(() => {
+        this.alertService.showSuccessMessage('Copied to clipboard');
+      })
+      .catch(() => {
+        this.alertService.showErrorMessage('Failed to copy to clipboard');
+      });
   }
 }

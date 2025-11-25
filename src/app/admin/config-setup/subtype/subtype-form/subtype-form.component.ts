@@ -12,6 +12,7 @@ import { TypeService } from '../../type/type.service';
   selector: 'app-subtype-form',
   templateUrl: './subtype-form.component.html',
   styleUrls: ['./subtype-form.component.scss'],
+  standalone: false,
 })
 export class SubTypeFormComponent implements OnInit, OnDestroy {
   subTypeForm: FormGroup;
@@ -76,9 +77,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
             this.typesList = res.data;
 
             if (this.isEditMode) {
-              this.subTypeForm.get('typeId')?.setValue(
-                this.config.data?.subType?.typeId || null
-              );
+              this.subTypeForm.get('typeId')?.setValue(this.config.data?.subType?.typeId || null);
             }
           }
         },
@@ -98,10 +97,7 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
       if (this.isEditMode) {
         const updatedSubType = formData;
 
-        const remarksDetails = this.tempRequestService.compareChanges(
-          this.originalSubType,
-          updatedSubType
-        );
+        const remarksDetails = this.tempRequestService.compareChanges(this.originalSubType, updatedSubType);
 
         const displayData = JSON.stringify(updatedSubType);
         operation = this.subTypeService.makeRequestUpdateType(
@@ -113,37 +109,21 @@ export class SubTypeFormComponent implements OnInit, OnDestroy {
         const remarksDetails = 'New data has been created';
         const displayData = JSON.stringify(formData);
 
-        operation = this.subTypeService.makeRequestCreateType(
-          formData,
-          displayData,
-          remarksDetails
-        );
+        operation = this.subTypeService.makeRequestCreateType(formData, displayData, remarksDetails);
       }
 
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          if (
-            res &&
-            res.body &&
-            res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
-            const message = this.isEditMode
-              ? 'Sub type updated successfully'
-              : 'Sub type created successfully';
+          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const message = this.isEditMode ? 'Sub type updated successfully' : 'Sub type created successfully';
             this.alertService.showSuccessMessage(message);
             this.ref.close(res);
             return;
           }
 
-          if (
-            res &&
-            res.body &&
-            res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
-            this.alertService.showErrorMessage(
-              res.body.responseMessage || 'Operation failed'
-            );
+          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
           }
         },
         error: (err: any) => {

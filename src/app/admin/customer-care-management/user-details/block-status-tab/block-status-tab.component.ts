@@ -1,13 +1,13 @@
 import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { Table } from 'primeng/table';
-import { CustomerCareService } from '../../customer-care.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { QueryModel } from 'src/app/shared/common/query.model';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { Table, TableLazyLoadEvent } from 'primeng/table';
+import { Subject, takeUntil } from 'rxjs';
 import { USER_STATUS } from 'src/app/shared/common/common.constant';
+import { QueryModel } from 'src/app/shared/common/query.model';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+import { CustomerCareService } from '../../customer-care.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -39,7 +39,8 @@ interface AccountStatusItem {
 @Component({
   selector: 'app-block-status-tab',
   templateUrl: './block-status-tab.component.html',
-  styleUrls: ['./block-status-tab.component.scss']
+  styleUrls: ['./block-status-tab.component.scss'],
+  standalone: false,
 })
 export class BlockStatusTabComponent implements OnInit, OnDestroy {
   @Input() userDetails: any = {};
@@ -67,7 +68,7 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
     private customerCareService: CustomerCareService,
     private alertService: AlertService,
     private commonService: CommonService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.userIdentity) {
@@ -114,11 +115,11 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
           this.totalRecords = 0;
           console.error('Account status history error:', error);
           this.alertService.showErrorMessage(this.errorMessage);
-        }
+        },
       });
   }
 
-  loadData(event: LazyLoadEvent): void {
+  loadData(event: TableLazyLoadEvent): void {
     if (event) {
       this.queryModel = { ...this.commonService.getPaginationQuery(event, this.queryModel) };
     }
@@ -151,12 +152,8 @@ export class BlockStatusTabComponent implements OnInit, OnDestroy {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : null;
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : null;
+      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : null;
+      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : null;
     }
 
     this.queryModel.pageNumber = 0;

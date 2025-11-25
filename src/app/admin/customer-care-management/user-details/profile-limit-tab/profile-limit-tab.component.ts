@@ -1,8 +1,9 @@
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { Component, Input, OnInit, OnDestroy } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
-import { CustomerCareService } from '../../customer-care.service';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
+
+import { CustomerCareService } from '../../customer-care.service';
 
 interface DailyLimit {
   transactionFeatureCode: string;
@@ -36,7 +37,8 @@ interface ProfileLimitData {
 @Component({
   selector: 'app-profile-limit-tab',
   templateUrl: './profile-limit-tab.component.html',
-  styleUrls: ['./profile-limit-tab.component.scss']
+  styleUrls: ['./profile-limit-tab.component.scss'],
+  standalone: false,
 })
 export class ProfileLimitTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
@@ -56,7 +58,7 @@ export class ProfileLimitTabComponent implements OnInit, OnDestroy {
   constructor(
     private customerCareService: CustomerCareService,
     private alertService: AlertService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.userIdentity) {
@@ -115,7 +117,7 @@ export class ProfileLimitTabComponent implements OnInit, OnDestroy {
           this.currentLimits = [];
           // console.error('Profile limits error:', error);
           // this.alertService.showErrorMessage(this.errorMessage);
-        }
+        },
       });
   }
 

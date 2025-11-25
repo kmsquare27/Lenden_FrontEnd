@@ -12,6 +12,7 @@ import { USER_TYPE_LIST } from 'src/app/shared/common/common.constant';
 @Component({
   selector: 'app-group-assign-form',
   templateUrl: './group-assign-form.component.html',
+  standalone: false,
 })
 export class GroupAssignFormComponent implements OnInit, OnDestroy {
   groupAssignForm: FormGroup;
@@ -82,9 +83,7 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
       this.users = [
         {
           label: `${this.config.data.groupAssign.userId} (${
-            this.userTypes.find(
-              (ut) => ut.value === this.config.data.groupAssign.userType
-            )?.label || 'N/A'
+            this.userTypes.find((ut) => ut.value === this.config.data.groupAssign.userType)?.label || 'N/A'
           })`,
           value: this.config.data.groupAssign.userId,
         },
@@ -159,10 +158,7 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
           active: this.groupAssignForm.value.active,
         };
 
-        const remarksDetails = this.tempRequestService.compareChanges(
-          this.originalGroupAssign,
-          updatedGroupAssign
-        );
+        const remarksDetails = this.tempRequestService.compareChanges(this.originalGroupAssign, updatedGroupAssign);
 
         const displayData = JSON.stringify(updatedGroupAssign);
         operation = this.groupAssignService.makeRequestUpdateGroupAssign(
@@ -178,21 +174,13 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
           active: formData.active,
         });
 
-        operation = this.groupAssignService.makeRequestCreateGroupAssign(
-          formData,
-          displayData,
-          remarksDetails
-        );
+        operation = this.groupAssignService.makeRequestCreateGroupAssign(formData, displayData, remarksDetails);
       }
 
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          if (
-            res &&
-            res.body &&
-            res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
+          if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
             const message = this.isEditMode
               ? 'Group assignment updated successfully'
               : 'Group assignment created successfully';
@@ -201,14 +189,8 @@ export class GroupAssignFormComponent implements OnInit, OnDestroy {
             return;
           }
 
-          if (
-            res &&
-            res.body &&
-            res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
-            this.alertService.showErrorMessage(
-              res.body.responseMessage || 'Operation failed'
-            );
+          if (res && res.body && res.body.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showErrorMessage(res.body.responseMessage || 'Operation failed');
           }
         },
         error: (err: any) => {

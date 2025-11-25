@@ -1,21 +1,16 @@
 import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
-import { CustomerCareService } from '../../customer-care.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { environment } from 'src/environments/environment';
-import { MenuItem, LazyLoadEvent } from 'primeng/api';
+import { MenuItem } from 'primeng/api';
 import { Menu } from 'primeng/menu';
-import { Table } from 'primeng/table';
-import { CommonService } from 'src/app/shared/services/common.service';
+import { Table, TableLazyLoadEvent } from 'primeng/table';
+import { Subject, takeUntil } from 'rxjs';
 import { QueryModel } from 'src/app/shared/common/query.model';
-import {
-  EkycData,
-  KycRequest,
-  KycRequestResponse,
-  KycDetailsData,
-  KycInfoData,
-} from './kyc-info-tab.interfaces';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+import { environment } from 'src/environments/environment';
+
+import { EkycData, KycRequest, KycRequestResponse, KycDetailsData, KycInfoData } from './kyc-info-tab.interfaces';
 import { KYC_STATUS_MAP, KycStatus } from '../../../customer/customer.model';
+import { CustomerCareService } from '../../customer-care.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -29,6 +24,7 @@ class KycFilter extends QueryModel {
   selector: 'app-kyc-info-tab',
   templateUrl: './kyc-info-tab.component.html',
   styleUrls: ['./kyc-info-tab.component.scss'],
+  standalone: false,
 })
 export class KycInfoTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
@@ -96,8 +92,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
           if (response && response.responseCode === 'S100000') {
             this.kycData = response.data || {};
             this.kycRequests = this.kycData.kycRequestResponse?.data || [];
-            this.totalRecords =
-              this.kycData.kycRequestResponse?.totalItems || 0;
+            this.totalRecords = this.kycData.kycRequestResponse?.totalItems || 0;
 
             // Cache the successful data
             this.cachedKycData = { ...this.kycData };
@@ -108,12 +103,10 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
             if (this.hasCachedData) {
               this.kycData = { ...this.cachedKycData };
               this.kycRequests = [...this.cachedKycRequests];
-              this.totalRecords =
-                this.cachedKycData.kycRequestResponse?.totalItems || 0;
+              this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
             } else {
               // Only show error alert if we have no fallback data
-              const errorMessage =
-                response?.responseMessage || 'Failed to load KYC information';
+              const errorMessage = response?.responseMessage || 'Failed to load KYC information';
               this.alertService.showErrorMessage(errorMessage);
             }
           }
@@ -125,14 +118,12 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
           if (this.hasCachedData) {
             this.kycData = { ...this.cachedKycData };
             this.kycRequests = [...this.cachedKycRequests];
-            this.totalRecords =
-              this.cachedKycData.kycRequestResponse?.totalItems || 0;
+            this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
           } else {
             this.kycData = {};
             this.kycRequests = [];
             // Only show error alert if we have no fallback data
-            const errorMessage =
-              'An error occurred while loading KYC information';
+            const errorMessage = 'An error occurred while loading KYC information';
             this.alertService.showErrorMessage(errorMessage);
           }
 
@@ -142,11 +133,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
   }
 
   hasKycInfo(): boolean {
-    return !!(
-      this.kycData &&
-      this.kycData.ekycData &&
-      Object.keys(this.kycData.ekycData).length > 0
-    );
+    return !!(this.kycData && this.kycData.ekycData && Object.keys(this.kycData.ekycData).length > 0);
   }
 
   getKycStatusClass(userLevel: number): string {
@@ -168,9 +155,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
 
   getKycStatusText(userLevel: number): string {
     // Find the corresponding KYC status from the map based on userLevel code
-    const kycStatusEntry = Object.values(KYC_STATUS_MAP).find(
-      (entry) => entry.code === userLevel
-    );
+    const kycStatusEntry = Object.values(KYC_STATUS_MAP).find((entry) => entry.code === userLevel);
 
     if (kycStatusEntry) {
       switch (kycStatusEntry.status) {
@@ -265,7 +250,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
     );
   }
 
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     // Skip if we're in the middle of a reset operation
     if (this.isResetting) {
       return;
@@ -379,10 +364,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
       const imageType = this.getImageTypeDisplayName(this.currentImageType);
       const urlType = this.getUrlType(this.currentImageUrl);
 
-      this.alertService.showSuccessMessage(
-        `Type: ${imageType}\nSource: ${urlType}`,
-        'Image Information'
-      );
+      this.alertService.showSuccessMessage(`Type: ${imageType}\nSource: ${urlType}`, 'Image Information');
     }
   }
   private getFilenameForImageType(imageType: string): string {
@@ -410,8 +392,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
 
   private getUrlType(url: string): string {
     if (url.startsWith('data:')) return 'Base64 Data';
-    if (url.startsWith('http://') || url.startsWith('https://'))
-      return 'External URL';
+    if (url.startsWith('http://') || url.startsWith('https://')) return 'External URL';
     return 'Relative Path';
   }
 
@@ -431,17 +412,12 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
         next: (response) => {
           this.isDetailsLoading = false;
 
-          if (
-            response &&
-            response.responseCode === 'S100000' &&
-            response.data
-          ) {
+          if (response && response.responseCode === 'S100000' && response.data) {
             this.kycDetailsData = response.data;
             this.isViewingTableDetails = true;
           } else {
             // Failed to load details - show error alert since there's no fallback for details view
-            const errorMessage =
-              response?.responseMessage || 'Failed to load KYC details';
+            const errorMessage = response?.responseMessage || 'Failed to load KYC details';
             this.alertService.showErrorMessage(errorMessage);
           }
         },
@@ -449,9 +425,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
           this.isDetailsLoading = false;
           console.error('KYC details error:', error);
           // Failed to load details - show error alert since there's no fallback for details view
-          this.alertService.showErrorMessage(
-            'An error occurred while loading KYC details'
-          );
+          this.alertService.showErrorMessage('An error occurred while loading KYC details');
         },
       });
   }
@@ -471,8 +445,7 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
       this.isDetailsLoading = false;
       this.kycData = { ...this.cachedKycData };
       this.kycRequests = [...this.cachedKycRequests];
-      this.totalRecords =
-        this.cachedKycData.kycRequestResponse?.totalItems || 0;
+      this.totalRecords = this.cachedKycData.kycRequestResponse?.totalItems || 0;
     }
   }
 
@@ -494,8 +467,6 @@ export class KycInfoTabComponent implements OnInit, OnDestroy {
   }
 
   hasKycDetailsInfo(): boolean {
-    return !!(
-      this.kycDetailsData && Object.keys(this.kycDetailsData).length > 0
-    );
+    return !!(this.kycDetailsData && Object.keys(this.kycDetailsData).length > 0);
   }
 }

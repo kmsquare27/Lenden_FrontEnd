@@ -2,14 +2,16 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { Subject, takeUntil } from 'rxjs';
-import { SanctionScreeningConfigService } from '../sanction-screening-config.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+
+import { SanctionScreeningConfigService } from '../sanction-screening-config.service';
 
 @Component({
   selector: 'app-sanction-screening-config-form',
   templateUrl: './sanction-screening-config-form.component.html',
   styleUrls: ['./sanction-screening-config-form.component.scss'],
+  standalone: false,
 })
 export class SanctionScreeningConfigFormComponent implements OnInit, OnDestroy {
   configForm: FormGroup;
@@ -70,10 +72,7 @@ export class SanctionScreeningConfigFormComponent implements OnInit, OnDestroy {
           apiKey: formData.apiKey,
         };
         // Only include optional fields if they have values
-        if (
-          formData.defaultMatchingPct !== null &&
-          formData.defaultMatchingPct !== undefined
-        ) {
+        if (formData.defaultMatchingPct !== null && formData.defaultMatchingPct !== undefined) {
           updateData.defaultMatchingPct = formData.defaultMatchingPct;
         }
         operation = this.configService.updateVersion(updateData);
@@ -92,10 +91,7 @@ export class SanctionScreeningConfigFormComponent implements OnInit, OnDestroy {
         if (formData.defaultNationality) {
           createData.defaultNationality = formData.defaultNationality;
         }
-        if (
-          formData.defaultMatchingPct !== null &&
-          formData.defaultMatchingPct !== undefined
-        ) {
+        if (formData.defaultMatchingPct !== null && formData.defaultMatchingPct !== undefined) {
           createData.defaultMatchingPct = formData.defaultMatchingPct;
         }
         if (formData.description) {
@@ -107,31 +103,20 @@ export class SanctionScreeningConfigFormComponent implements OnInit, OnDestroy {
       operation.pipe(takeUntil(this.unsubscribe$)).subscribe({
         next: (res: any) => {
           this.isSubmitting = false;
-          if (
-            res &&
-            res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
-            const message = this.isEditMode
-              ? 'Config updated successfully'
-              : 'Config created successfully';
+          if (res && res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            const message = this.isEditMode ? 'Config updated successfully' : 'Config created successfully';
             this.alertService.showSuccessMessage(message);
             this.ref.close(res);
             return;
           }
 
-          if (
-            res &&
-            res.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL
-          ) {
-            this.alertService.showErrorMessage(
-              res.responseMessage || 'Operation failed'
-            );
+          if (res && res.responseCode !== ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+            this.alertService.showErrorMessage(res.responseMessage || 'Operation failed');
           }
         },
         error: (err: any) => {
           this.isSubmitting = false;
-          const errorMessage =
-            err?.error?.responseMessage || err?.message || 'Operation failed';
+          const errorMessage = err?.error?.responseMessage || err?.message || 'Operation failed';
           this.alertService.showErrorMessage(errorMessage);
         },
       });
@@ -158,14 +143,10 @@ export class SanctionScreeningConfigFormComponent implements OnInit, OnDestroy {
         return `${this.getFieldLabel(fieldName)} exceeds maximum length`;
       }
       if (control.errors['min']) {
-        return `${this.getFieldLabel(fieldName)} must be at least ${
-          control.errors['min'].min
-        }`;
+        return `${this.getFieldLabel(fieldName)} must be at least ${control.errors['min'].min}`;
       }
       if (control.errors['max']) {
-        return `${this.getFieldLabel(fieldName)} must be at most ${
-          control.errors['max'].max
-        }`;
+        return `${this.getFieldLabel(fieldName)} must be at most ${control.errors['max'].max}`;
       }
     }
     return '';

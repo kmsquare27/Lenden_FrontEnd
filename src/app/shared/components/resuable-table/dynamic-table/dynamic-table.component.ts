@@ -11,8 +11,12 @@ import {
   AfterContentInit,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
+
+import { DyanmicTableService } from '../dyanmic-table.service';
+import { StatusUtils } from '../status.constants';
 import {
   TableConfig,
   TableColumn,
@@ -21,11 +25,6 @@ import {
   FilterConfig,
   HeaderButton,
 } from '../table-config.interface';
-
-import { DyanmicTableService } from '../dyanmic-table.service';
-import { StatusUtils } from '../status.constants';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { TableLazyLoadEvent } from 'primeng/table';
 
 @Component({
   selector: 'app-dynamic-table',
@@ -115,9 +114,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     if (!this.config.headerButtons) {
       return [];
     }
-    return this.config.headerButtons.filter(
-      (button) => button.visible !== false
-    );
+    return this.config.headerButtons.filter((button) => button.visible !== false);
   }
 
   // New method to get default button class
@@ -141,10 +138,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
           button.callback();
         }
         if (button.routerLink) {
-          const link =
-            typeof button.routerLink === 'function'
-              ? button.routerLink()
-              : button.routerLink;
+          const link = typeof button.routerLink === 'function' ? button.routerLink() : button.routerLink;
           this.router.navigate(link);
         }
         break;
@@ -176,10 +170,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
   }
 
   handleLazyLoad(event: TableLazyLoadEvent): void {
-    const queryParams = this.tableService.getPaginationQuery(
-      event,
-      this.filterModel
-    );
+    const queryParams = this.tableService.getPaginationQuery(event, this.filterModel);
     this.first = event.first || 0;
     this.rows = event.rows || 10;
 
@@ -202,9 +193,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
   resetFilter(): void {
     if (this.config.filters) {
       this.config.filters.forEach((filter) => {
-        this.filterModel[filter.field] = this.getDefaultFilterValue(
-          filter.type
-        );
+        this.filterModel[filter.field] = this.getDefaultFilterValue(filter.type);
       });
     }
 
@@ -244,9 +233,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
       }
     });
 
-    const hasDateRange = !!(
-      this.filterModel.fromDate && this.filterModel.toDate
-    );
+    const hasDateRange = !!(this.filterModel.fromDate && this.filterModel.toDate);
 
     return hasFilterValues || hasDateRange;
   }
@@ -255,14 +242,10 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     const preparedFilter = { ...this.filterModel };
 
     if (preparedFilter.fromDate) {
-      preparedFilter.fromDate = this.tableService.formatDateForApi(
-        preparedFilter.fromDate
-      );
+      preparedFilter.fromDate = this.tableService.formatDateForApi(preparedFilter.fromDate);
     }
     if (preparedFilter.toDate) {
-      preparedFilter.toDate = this.tableService.formatDateForApi(
-        preparedFilter.toDate
-      );
+      preparedFilter.toDate = this.tableService.formatDateForApi(preparedFilter.toDate);
     }
 
     Object.keys(preparedFilter).forEach((key) => {
@@ -306,9 +289,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
 
   exportData(): void {
     if (this.config.exportable && this.data.length > 0) {
-      const filename = `${this.tableTitle || 'table-data'}_${
-        new Date().toISOString().split('T')[0]
-      }`;
+      const filename = `${this.tableTitle || 'table-data'}_${new Date().toISOString().split('T')[0]}`;
       this.tableService.exportToCSV(this.data, filename, this.config.columns);
     }
     this.onExport.emit();
@@ -325,10 +306,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
 
     switch (column.type) {
       case 'status':
-        return StatusUtils.getStatusLabel(
-          column.statusType || 'general',
-          value
-        );
+        return StatusUtils.getStatusLabel(column.statusType || 'general', value);
       case 'currency':
         return this.formatCurrency(value);
       case 'date':
@@ -349,11 +327,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
   }
 
   shouldTruncate(text: string, column: TableColumn): boolean {
-    return !!(
-      column.truncateLength &&
-      text &&
-      text.length > column.truncateLength
-    );
+    return !!(column.truncateLength && text && text.length > column.truncateLength);
   }
 
   getTruncatedText(text: string, column: TableColumn): string {
@@ -390,10 +364,7 @@ export class DynamicTableComponent implements OnInit, AfterContentInit {
     }
 
     if (action.routerLink) {
-      const link =
-        typeof action.routerLink === 'function'
-          ? action.routerLink(rowData)
-          : action.routerLink;
+      const link = typeof action.routerLink === 'function' ? action.routerLink(rowData) : action.routerLink;
 
       const extras: any = {};
       if (action.routerState) {

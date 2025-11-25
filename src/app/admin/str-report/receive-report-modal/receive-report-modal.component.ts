@@ -1,26 +1,20 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { DropdownModule } from 'primeng/dropdown';
-import { InputTextareaModule } from 'primeng/inputtextarea';
-import { ButtonModule } from 'primeng/button';
-import { STRReportService } from '../str-report.service';
+import { TextareaModule } from 'primeng/textarea';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+
+import { STRReportService } from '../str-report.service';
 
 @Component({
   selector: 'app-receive-report-modal',
   templateUrl: './receive-report-modal.component.html',
   styleUrls: ['./receive-report-modal.component.scss'],
   standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    DialogModule,
-    DropdownModule,
-    InputTextareaModule,
-    ButtonModule,
-  ],
+  imports: [CommonModule, FormsModule, DialogModule, DropdownModule, TextareaModule, ButtonModule],
 })
 export class ReceiveReportModalComponent implements OnInit {
   @Input() visible: boolean = false;
@@ -49,9 +43,7 @@ export class ReceiveReportModalComponent implements OnInit {
         if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
           this.loggedInUsername = response.data.username || 'Myself';
           this.assignedTo = this.loggedInUsername;
-          this.assignedToOptions = [
-            { label: this.loggedInUsername, value: this.loggedInUsername },
-          ];
+          this.assignedToOptions = [{ label: this.loggedInUsername, value: this.loggedInUsername }];
         }
       },
       error: (error) => {

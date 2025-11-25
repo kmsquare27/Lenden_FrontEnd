@@ -1,18 +1,20 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { PrefundService } from '../prefund.service';
+import { format } from 'date-fns';
 import { Subject, takeUntil } from 'rxjs';
 import { SettlementConfigurationService } from 'src/app/admin/transaction/settlement-configuration/settlement-configuration.service';
 import { AuthService } from 'src/app/auth/auth.service';
-import { format } from 'date-fns';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+
+import { PrefundService } from '../prefund.service';
 
 @Component({
   selector: 'app-create-prefund',
   templateUrl: './create-prefund.component.html',
   styleUrls: ['./create-prefund.component.scss'],
+  standalone: false,
 })
 export class CreatePrefundComponent implements OnInit, OnDestroy {
   prefundForm!: FormGroup;
@@ -44,14 +46,7 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
   initializeForm() {
     this.prefundForm = this.fb.group({
       glToGlTransferConfigurationId: ['', [Validators.required]],
-      amount: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(50),
-          Validators.pattern(/^\d+$/),
-        ],
-      ],
+      amount: ['', [Validators.required, Validators.maxLength(50), Validators.pattern(/^\d+$/)]],
       description: ['', [Validators.maxLength(300)]],
     });
   }
@@ -85,16 +80,12 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
     }
 
     // Find the full configuration from stored data
-    const selectedOption = this.glConfigOptions.find(
-      (opt) => opt.value === selectedId
-    );
+    const selectedOption = this.glConfigOptions.find((opt) => opt.value === selectedId);
     if (selectedOption && selectedOption.data) {
       const configData = selectedOption.data;
 
       // Parse GL account strings (format: "code(name)")
-      const fromGlParts = this.parseGlAccountString(
-        configData.fromGlAccountIdStr
-      );
+      const fromGlParts = this.parseGlAccountString(configData.fromGlAccountIdStr);
       const toGlParts = this.parseGlAccountString(configData.toGlAccountIdStr);
 
       this.selectedConfigDetails = {
@@ -161,10 +152,7 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
   onSubmit() {
     if (this.prefundForm.invalid) {
       this.markFormGroupTouched(this.prefundForm);
-      this.alertService.showCommonAlertMessage(
-        'Please fill all required fields correctly',
-        'ERROR'
-      );
+      this.alertService.showCommonAlertMessage('Please fill all required fields correctly', 'ERROR');
       return;
     }
 
@@ -189,17 +177,11 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
           this.isSubmitting = false;
 
           if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.alertService.showCommonAlertMessage(
-              response.responseMessage,
-              response.responseCode
-            );
+            this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
             // Navigate to all requests list after successful creation
             this.router.navigate(['/admin/prefund/all-requests']);
           } else {
-            this.alertService.showCommonAlertMessage(
-              response.responseMessage,
-              'ERROR'
-            );
+            this.alertService.showCommonAlertMessage(response.responseMessage, 'ERROR');
           }
         },
         error: (error: any) => {
@@ -238,8 +220,7 @@ export class CreatePrefundComponent implements OnInit, OnDestroy {
       if (field.errors['required']) return 'This field is required';
       if (field.errors['pattern']) return 'Invalid format';
       if (field.errors['min']) return 'Amount must be greater than 0';
-      if (field.errors['maxlength'])
-        return `Maximum ${field.errors['maxlength'].requiredLength} characters allowed`;
+      if (field.errors['maxlength']) return `Maximum ${field.errors['maxlength'].requiredLength} characters allowed`;
     }
     return '';
   }

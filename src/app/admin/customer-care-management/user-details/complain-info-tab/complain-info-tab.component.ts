@@ -2,7 +2,7 @@ import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -30,7 +30,8 @@ class ComplainInfoFilter extends QueryModel {
 @Component({
   selector: 'app-complain-info-tab',
   templateUrl: './complain-info-tab.component.html',
-  styleUrls: ['./complain-info-tab.component.scss']
+  styleUrls: ['./complain-info-tab.component.scss'],
+  standalone: false,
 })
 export class ComplainInfoTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
@@ -59,18 +60,12 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     { name: 'All', value: null },
     { name: 'Initiated', value: '0' },
     { name: 'Pending', value: '1' },
-    { name: 'Resolved', value: '2' }
+    { name: 'Resolved', value: '2' },
   ];
 
-  complainTypeOptions: any[] = [
-    { name: 'All', value: null }
-  ];
+  complainTypeOptions: any[] = [{ name: 'All', value: null }];
 
-  transactionFeatureOptions: any[] = [
-    { name: 'All', value: null }
-  ];
-
-
+  transactionFeatureOptions: any[] = [{ name: 'All', value: null }];
 
   private unsubscribe$ = new Subject<boolean>();
 
@@ -78,7 +73,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     private customerCareService: CustomerCareService,
     private alertService: AlertService,
     private commonService: CommonService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.userIdentity) {
@@ -107,7 +102,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
       .getComplains({
         userIdentity: this.userIdentity,
         role: 1,
-        ...queryParams
+        ...queryParams,
       })
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
@@ -133,7 +128,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
           this.totalRecords = 0;
           console.error('Complain history error:', error);
           this.alertService.showErrorMessage(this.errorMessage);
-        }
+        },
       });
   }
 
@@ -142,7 +137,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
       pageNumber: this.queryModel.pageNumber,
       pageSize: this.queryModel.pageSize,
       sortBy: this.queryModel.sortBy,
-      sortOrder: this.queryModel.sortOrder
+      sortOrder: this.queryModel.sortOrder,
     };
 
     if (this.queryModel.fromDate) {
@@ -191,12 +186,8 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
       this.queryModel.fromDate = new Date(this.queryModel.fromDate);
       this.queryModel.toDate = new Date(this.queryModel.toDate);
 
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : null;
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : null;
+      this.queryModel.fromDate = this.queryModel.fromDate ? this.queryModel.fromDate.toISOString().split('T')[0] : null;
+      this.queryModel.toDate = this.queryModel.toDate ? this.queryModel.toDate.toISOString().split('T')[0] : null;
     }
 
     // Reset pagination when filtering
@@ -235,7 +226,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     // Skip if we're in the middle of a reset operation
     if (this.isResetting) {
       return;
@@ -244,7 +235,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
     this.queryModel = {
       ...this.queryModel,
       pageNumber: event.first! / event.rows!,
-      pageSize: event.rows!
+      pageSize: event.rows!,
     };
 
     this.loadComplainHistory();
@@ -259,22 +250,24 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
   }
 
   private hasAdvanceFilterValues(): boolean {
-    return !!(this.queryModel.fromDate ||
-              this.queryModel.toDate ||
-              this.queryModel.complainStatus ||
-              this.queryModel.complainType ||
-              this.queryModel.transactionFeatureName ||
-              this.queryModel.complainRefNo?.toString().trim() ||
-              this.queryModel.transactionRefNo?.toString().trim() ||
-              this.queryModel.createdBy?.toString().trim());
+    return !!(
+      this.queryModel.fromDate ||
+      this.queryModel.toDate ||
+      this.queryModel.complainStatus ||
+      this.queryModel.complainType ||
+      this.queryModel.transactionFeatureName ||
+      this.queryModel.complainRefNo?.toString().trim() ||
+      this.queryModel.transactionRefNo?.toString().trim() ||
+      this.queryModel.createdBy?.toString().trim()
+    );
   }
 
   getStatusClasses(status: number): string {
     const statusMap: { [key: number]: string } = {
-      0: 'bg-blue-100 text-blue-800',      // Initiated
-      1: 'bg-yellow-100 text-yellow-800',  // In Progress
-      2: 'bg-green-100 text-green-800',    // Resolved
-      3: 'bg-gray-100 text-gray-800'       // Closed
+      0: 'bg-blue-100 text-blue-800', // Initiated
+      1: 'bg-yellow-100 text-yellow-800', // In Progress
+      2: 'bg-green-100 text-green-800', // Resolved
+      3: 'bg-gray-100 text-gray-800', // Closed
     };
     return statusMap[status] || '';
   }
@@ -297,7 +290,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   }
 
@@ -306,7 +299,7 @@ export class ComplainInfoTabComponent implements OnInit, OnDestroy {
       0: 'Initiated',
       1: 'In Progress',
       2: 'Resolved',
-      3: 'Closed'
+      3: 'Closed',
     };
     return statusMap[status] || 'Unknown';
   }

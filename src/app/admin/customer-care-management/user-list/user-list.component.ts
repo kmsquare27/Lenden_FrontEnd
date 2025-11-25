@@ -1,14 +1,16 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
-import { UserListItem } from './user-list.interface';
-import { KYC_STATUS_MAP, KycStatus } from '../../customer/customer.model';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { Table } from 'primeng/table';
+
+import { UserListItem } from './user-list.interface';
+import { KycStatus } from '../../customer/customer.model';
 
 @Component({
   selector: 'app-user-list',
   templateUrl: './user-list.component.html',
-  styleUrls: ['./user-list.component.scss']
+  styleUrls: ['./user-list.component.scss'],
+  standalone: false,
 })
-export class UserListComponent implements OnInit {
+export class UserListComponent {
   @ViewChild('dataTable') dataTable!: Table;
 
   @Input() userList: UserListItem[] = [];
@@ -17,9 +19,6 @@ export class UserListComponent implements OnInit {
   @Output() onLoadData = new EventEmitter<any>();
 
   @Output() viewDetails = new EventEmitter<any>();
-
-  ngOnInit() {
-  }
 
   loadData(event: any) {
     this.onLoadData.emit(event);
@@ -36,26 +35,26 @@ export class UserListComponent implements OnInit {
     }
   }
 
-    getKycStatusText(userLevel: string): string {
-      if (userLevel) {
-        switch (userLevel) {
-          case KycStatus.KYC_NOT_SUBMITTED:
-            return 'Not Submitted';
-          case KycStatus.KYC_SUBMITTED:
-            return 'Submitted';
-          case KycStatus.KYC_APPROVED:
-            return 'Approved';
-          case KycStatus.KYC_REJECTED:
-            return 'Rejected';
-          case KycStatus.KYC_REVERTED:
-            return 'Reverted';
-          default:
-            return '--';
-        }
+  getKycStatusText(userLevel: string): string {
+    if (userLevel) {
+      switch (userLevel) {
+        case KycStatus.KYC_NOT_SUBMITTED:
+          return 'Not Submitted';
+        case KycStatus.KYC_SUBMITTED:
+          return 'Submitted';
+        case KycStatus.KYC_APPROVED:
+          return 'Approved';
+        case KycStatus.KYC_REJECTED:
+          return 'Rejected';
+        case KycStatus.KYC_REVERTED:
+          return 'Reverted';
+        default:
+          return '--';
       }
-
-      return '--';
     }
+
+    return '--';
+  }
 
   getKycStatusClasses(userLevel: string): string {
     switch (userLevel) {
@@ -77,5 +76,4 @@ export class UserListComponent implements OnInit {
         return 'bg-gray-100 text-gray-800';
     }
   }
-
 }

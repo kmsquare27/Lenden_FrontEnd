@@ -264,18 +264,10 @@
 
       <!-- Info Box -->
       <div class="mt-6">
-        <p-messages
-          [value]="[
-            {
-              severity: 'info',
-              summary: '',
-              detail:
-                'Configure transaction limits carefully. These settings control the maximum amounts and counts allowed.',
-            },
-          ]"
-          [enableService]="false"
-          [closable]="false"
-        ></p-messages>
+        <p-message
+          severity="info"
+          text="Configure transaction limits carefully. These settings control the maximum amounts and counts allowed."
+        ></p-message>
       </div>
 
       <!-- Action Buttons -->

@@ -4,23 +4,38 @@
       <h3>Audit Log History</h3>
     </div>
     <div class="flex flex-col sm:flex-row gap-2 text-right">
-      <button pButton icon="pi pi-sliders-h" label="Advance Filter"
-        class="p-button-primary p-button-outlined p-button-sm !rounded-lg" type="button"
-        (click)="op.toggle($event)">
-      </button>
+      <button
+        pButton
+        icon="pi pi-sliders-h"
+        label="Advance Filter"
+        class="p-button-primary p-button-outlined p-button-sm !rounded-lg"
+        type="button"
+        (click)="op.toggle($event)"
+      ></button>
     </div>
   </section>
 
   <!-- Data Table with custom loading and empty states -->
-  <p-table #dataTable [value]="isDataLoading ? [] : auditLogs" [lazy]="true"
-    [lazyLoadOnInit]="false" (onLazyLoad)="loadData($event)" [loading]="isDataLoading"
-    [showLoader]="false" [loadingIcon]="''" [paginator]="true" [rows]="queryModel.pageSize"
-    [totalRecords]="totalRecords" [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [tableStyle]="{ 'min-width': '50rem' }" [showCurrentPageReport]="true" [scrollable]="true"
+  <p-table
+    #dataTable
+    [value]="isDataLoading ? [] : auditLogs"
+    [lazy]="true"
+    [lazyLoadOnInit]="false"
+    (onLazyLoad)="loadData($event)"
+    [loading]="isDataLoading"
+    [showLoader]="false"
+    [loadingIcon]="''"
+    [paginator]="true"
+    [rows]="queryModel.pageSize"
+    [totalRecords]="totalRecords"
+    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
+    [tableStyle]="{ 'min-width': '50rem' }"
+    [showCurrentPageReport]="true"
+    [scrollable]="true"
     scrollHeight="flex"
     currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]">
-
+    class="md:h-[calc(100vh-125px)] h-[calc(100vh-100px)]"
+  >
     <ng-template pTemplate="header">
       <tr>
         <th>SL</th>
@@ -42,8 +57,10 @@
           <div class="text-xs text-gray-700">{{ activity?.activityTypeCode || '--' }}</div>
         </td>
         <td class="min-w-[100px]">
-          <span [ngClass]="getStatusBadgeClass(activity?.activityStatus)"
-            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+          <span
+            [ngClass]="getStatusBadgeClass(activity?.activityStatus)"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+          >
             {{ activity?.activityStatus || '--' }}
           </span>
         </td>
@@ -60,18 +77,21 @@
           <span class="text-sm">{{ getPlatform(activity?.metaData) }}</span>
         </td>
         <td class="min-w-[80px]">
-          <p-button icon="pi pi-eye"
+          <p-button
+            icon="pi pi-eye"
             styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-            pTooltip="View Details" tooltipPosition="top"
-            (click)="viewActivityDetails(activity)"></p-button>
+            pTooltip="View Details"
+            tooltipPosition="top"
+            (click)="viewActivityDetails(activity)"
+          ></p-button>
         </td>
       </tr>
     </ng-template>
 
     <!-- Loading template -->
     <ng-template pTemplate="loadingbody">
-      <tr *ngFor="let i of [1,2,3,4,5,6,7,8,9,10]">
-        <td *ngFor="let j of [1,2,3,4,5,6,7]" [class.min-w-[150px]]="j > 1">
+      <tr *ngFor="let i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]">
+        <td *ngFor="let j of [1, 2, 3, 4, 5, 6, 7]" [class.min-w-[150px]]="j > 1">
           <p-skeleton height="2rem"></p-skeleton>
         </td>
       </tr>
@@ -79,17 +99,19 @@
 
     <!-- Empty state template -->
     <ng-template pTemplate="emptymessage">
-
       <tr>
         <td colspan="7">
-          <app-empty-state [isLoading]="false" [isEmpty]="true" emptyIcon="pi pi-history"
+          <app-empty-state
+            [isLoading]="false"
+            [isEmpty]="true"
+            emptyIcon="pi pi-history"
             emptyTitle="No Audit Log Records Found"
-            emptyMessage="No audit log history available for this user.">
+            emptyMessage="No audit log history available for this user."
+          >
           </app-empty-state>
         </td>
       </tr>
     </ng-template>
-
   </p-table>
 </div>
 
@@ -99,79 +121,130 @@
     <div class="flex flex-col gap-2">
       <div class="flex flex-col">
         <label>Activity Type Code</label>
-        <p-dropdown [options]="activityTypeOptions" [(ngModel)]="queryModel.activityTypeCode"
-          placeholder="Select Activity Type" [filter]="true" filterBy="label" optionLabel="label"
-          optionValue="value" styleClass="w-full">
+        <p-dropdown
+          [options]="activityTypeOptions"
+          [(ngModel)]="queryModel.activityTypeCode"
+          placeholder="Select Activity Type"
+          [filter]="true"
+          filterBy="label"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        >
         </p-dropdown>
       </div>
 
       <div class="flex flex-col">
         <label>Activity Type Name</label>
-        <input pInputText placeholder="Enter Activity Type Name" type="text" maxlength="100"
+        <input
+          pInputText
+          placeholder="Enter Activity Type Name"
+          type="text"
+          maxlength="100"
           [(ngModel)]="queryModel.activityTypeName"
-          (ngModelChange)="onFieldChange($event, 'activityTypeName')" class="w-100">
+          (ngModelChange)="onFieldChange($event, 'activityTypeName')"
+          class="w-100"
+        />
       </div>
 
       <div class="flex flex-col">
         <label>Activity Status</label>
-        <p-dropdown [options]="activityStatusOptions" [(ngModel)]="queryModel.activityStatus"
-          placeholder="Select Status" [filter]="true" filterBy="label" optionLabel="label"
-          optionValue="value" styleClass="w-full">
+        <p-dropdown
+          [options]="activityStatusOptions"
+          [(ngModel)]="queryModel.activityStatus"
+          placeholder="Select Status"
+          [filter]="true"
+          filterBy="label"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        >
         </p-dropdown>
       </div>
 
       <div class="flex flex-col">
         <label>Activity Status Code</label>
-        <p-dropdown [options]="activityStatusCodeOptions"
-          [(ngModel)]="queryModel.activityStatusCode" placeholder="Select Status Code"
-          [filter]="true" filterBy="label" optionLabel="label" optionValue="value"
-          styleClass="w-full">
+        <p-dropdown
+          [options]="activityStatusCodeOptions"
+          [(ngModel)]="queryModel.activityStatusCode"
+          placeholder="Select Status Code"
+          [filter]="true"
+          filterBy="label"
+          optionLabel="label"
+          optionValue="value"
+          styleClass="w-full"
+        >
         </p-dropdown>
       </div>
 
       <div class="flex gap-2 items-center">
         <div class="flex flex-col">
           <label htmlFor="fromDate">From Date</label>
-          <p-calendar [(ngModel)]="queryModel.fromDate" [showIcon]="true" appendTo="body"
-            dateFormat="dd-mm-yy" placeholder="From date">
+          <p-calendar
+            [(ngModel)]="queryModel.fromDate"
+            [showIcon]="true"
+            appendTo="body"
+            dateFormat="dd-mm-yy"
+            placeholder="From date"
+          >
           </p-calendar>
         </div>
         <div class="flex flex-col">
           <label htmlFor="toDate">To Date</label>
-          <p-calendar [(ngModel)]="queryModel.toDate" [showIcon]="true" appendTo="body"
-            dateFormat="dd-mm-yy" placeholder="To date">
+          <p-calendar
+            [(ngModel)]="queryModel.toDate"
+            [showIcon]="true"
+            appendTo="body"
+            dateFormat="dd-mm-yy"
+            placeholder="To date"
+          >
           </p-calendar>
         </div>
       </div>
 
       <div class="m-1 w-100 flex justify-end items-center">
-        <button pButton class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2"
-          label="Reset" (click)="onReset(op, $event)">
-        </button>
-        <button pButton class="p-button-primary p-button-sm !rounded-lg" label="Apply"
-          (click)="onFilter(op, $event)">
-        </button>
+        <button
+          pButton
+          class="p-button-outlined p-button-secondary p-button-sm !rounded-lg mr-2"
+          label="Reset"
+          (click)="onReset(op, $event)"
+        ></button>
+        <button
+          pButton
+          class="p-button-primary p-button-sm !rounded-lg"
+          label="Apply"
+          (click)="onFilter(op, $event)"
+        ></button>
       </div>
     </div>
   </ng-template>
 </p-overlayPanel>
 
 <!-- Activity Details Modal -->
-<p-dialog [(visible)]="showActivityDetailsModal" [header]="'Activity Details'" [modal]="true"
-  [closable]="true" [draggable]="false" [resizable]="true" [maximizable]="true"
-  [style]="{width: '900px'}" [baseZIndex]="10000" (onHide)="closeActivityDetails()">
-
+<p-dialog
+  [(visible)]="showActivityDetailsModal"
+  [header]="'Activity Details'"
+  [modal]="true"
+  [closable]="true"
+  [draggable]="false"
+  [resizable]="true"
+  [maximizable]="true"
+  [style]="{ width: '900px' }"
+  [baseZIndex]="10000"
+  (onHide)="closeActivityDetails()"
+>
   <div *ngIf="selectedActivity" class="activity-details-modal">
     <!-- Activity Header -->
     <div class="flex items-center justify-between gap-2 mb-3 pb-3 border-b">
       <div class="flex flex-col gap-2 flex-1">
-        <h4 class="text-lg font-semibold text-gray-900">{{ selectedActivity.activityTypeName || '--'
-          }}</h4>
+        <h4 class="text-lg font-semibold text-gray-900">{{ selectedActivity.activityTypeName || '--' }}</h4>
         <p class="text-sm text-gray-700">{{ selectedActivity.activityTypeCode || '--' }}</p>
       </div>
       <div>
-        <span [ngClass]="getStatusBadgeClass(selectedActivity.activityStatus || '')"
-          class="px-3 py-1 text-xs font-medium rounded-full inline-block">
+        <span
+          [ngClass]="getStatusBadgeClass(selectedActivity.activityStatus || '')"
+          class="px-3 py-1 text-xs font-medium rounded-full inline-block"
+        >
           {{ selectedActivity.activityStatus || '--' }}
         </span>
       </div>
@@ -211,8 +284,10 @@
 
         <div class="activity-info-item">
           <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-          <span [ngClass]="getStatusBadgeClass(selectedActivity.activityStatus || '')"
-            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+          <span
+            [ngClass]="getStatusBadgeClass(selectedActivity.activityStatus || '')"
+            class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+          >
             {{ selectedActivity.activityStatus || '--' }}
           </span>
         </div>
@@ -228,13 +303,11 @@
         </div>
         <div class="bg-white rounded border">
           <div class="key-value-container grid grid-cols-1 divide-y divide-gray-100 py-2">
-            <div *ngFor="let item of parseJsonToKeyValue(selectedActivity.request)"
-              class="key-value-row px-3 py-2">
+            <div *ngFor="let item of parseJsonToKeyValue(selectedActivity.request)" class="key-value-row px-3 py-2">
               <div class="grid grid-cols-3 gap-4">
                 <div class="key-column">{{ item.key | cameltoTitleCase }}</div>
                 <div class="col-span-2 value-column">
-                  <span *ngIf="formatValue(item.value).length <= 100">{{ formatValue(item.value)
-                    }}</span>
+                  <span *ngIf="formatValue(item.value).length <= 100">{{ formatValue(item.value) }}</span>
                   <div *ngIf="formatValue(item.value).length > 100">
                     <pre class="whitespace-pre-wrap text-xs">{{ formatValue(item.value) }}</pre>
                   </div>
@@ -253,21 +326,27 @@
         <div class="bg-white rounded border">
           <!-- Handle simple string responses -->
           <div
-            *ngIf="parseJsonToKeyValue(selectedActivity.response).length === 1 && parseJsonToKeyValue(selectedActivity.response)[0].key === 'Raw Data'"
-            class="px-3 py-2">
+            *ngIf="
+              parseJsonToKeyValue(selectedActivity.response).length === 1 &&
+              parseJsonToKeyValue(selectedActivity.response)[0].key === 'Raw Data'
+            "
+            class="px-3 py-2"
+          >
             <div class="text-gray-900 text-sm">{{ selectedActivity.response }}</div>
           </div>
           <!-- Handle JSON object responses -->
           <div
-            *ngIf="parseJsonToKeyValue(selectedActivity.response).length > 1 || parseJsonToKeyValue(selectedActivity.response)[0].key !== 'Raw Data'"
-            class="key-value-container grid grid-cols-1 divide-y divide-gray-100 py-2">
-            <div *ngFor="let item of parseJsonToKeyValue(selectedActivity.response)"
-              class="key-value-row px-3 py-2">
+            *ngIf="
+              parseJsonToKeyValue(selectedActivity.response).length > 1 ||
+              parseJsonToKeyValue(selectedActivity.response)[0].key !== 'Raw Data'
+            "
+            class="key-value-container grid grid-cols-1 divide-y divide-gray-100 py-2"
+          >
+            <div *ngFor="let item of parseJsonToKeyValue(selectedActivity.response)" class="key-value-row px-3 py-2">
               <div class="grid grid-cols-3 gap-4">
                 <div class="key-column">{{ item.key | cameltoTitleCase }}</div>
                 <div class="col-span-2 value-column">
-                  <span *ngIf="formatValue(item.value).length <= 100">{{ formatValue(item.value)
-                    }}</span>
+                  <span *ngIf="formatValue(item.value).length <= 100">{{ formatValue(item.value) }}</span>
                   <div *ngIf="formatValue(item.value).length > 100">
                     <pre class="whitespace-pre-wrap text-xs">{{ formatValue(item.value) }}</pre>
                   </div>
@@ -285,13 +364,11 @@
         </div>
         <div class="bg-white rounded border">
           <div class="key-value-container grid grid-cols-1 divide-y divide-gray-100 py-2">
-            <div *ngFor="let item of parseJsonToKeyValue(selectedActivity.metaData)"
-              class="key-value-row px-3 py-2">
+            <div *ngFor="let item of parseJsonToKeyValue(selectedActivity.metaData)" class="key-value-row px-3 py-2">
               <div class="grid grid-cols-3 gap-4">
                 <div class="key-column">{{ item.key | cameltoTitleCase }}</div>
                 <div class="col-span-2 value-column">
-                  <span *ngIf="formatValue(item.value).length <= 100">{{ formatValue(item.value)
-                    }}</span>
+                  <span *ngIf="formatValue(item.value).length <= 100">{{ formatValue(item.value) }}</span>
                   <div *ngIf="formatValue(item.value).length > 100">
                     <pre class="whitespace-pre-wrap text-xs">{{ formatValue(item.value) }}</pre>
                   </div>
@@ -310,21 +387,27 @@
         <div class="bg-white rounded border">
           <!-- Handle simple string errors -->
           <div
-            *ngIf="parseJsonToKeyValue(selectedActivity.error).length === 1 && parseJsonToKeyValue(selectedActivity.error)[0].key === 'Raw Data'"
-            class="px-3 py-2">
+            *ngIf="
+              parseJsonToKeyValue(selectedActivity.error).length === 1 &&
+              parseJsonToKeyValue(selectedActivity.error)[0].key === 'Raw Data'
+            "
+            class="px-3 py-2"
+          >
             <div class="text-gray-900 text-sm">{{ selectedActivity.error }}</div>
           </div>
           <!-- Handle JSON object errors -->
           <div
-            *ngIf="parseJsonToKeyValue(selectedActivity.error).length > 1 || parseJsonToKeyValue(selectedActivity.error)[0].key !== 'Raw Data'"
-            class="key-value-container grid grid-cols-1 divide-y divide-gray-100 py-2">
-            <div *ngFor="let item of parseJsonToKeyValue(selectedActivity.error)"
-              class="key-value-row px-3 py-2">
+            *ngIf="
+              parseJsonToKeyValue(selectedActivity.error).length > 1 ||
+              parseJsonToKeyValue(selectedActivity.error)[0].key !== 'Raw Data'
+            "
+            class="key-value-container grid grid-cols-1 divide-y divide-gray-100 py-2"
+          >
+            <div *ngFor="let item of parseJsonToKeyValue(selectedActivity.error)" class="key-value-row px-3 py-2">
               <div class="grid grid-cols-3 gap-4">
                 <div class="key-column">{{ item.key | cameltoTitleCase }}</div>
                 <div class="col-span-2 value-column">
-                  <span *ngIf="formatValue(item.value).length <= 100">{{ formatValue(item.value)
-                    }}</span>
+                  <span *ngIf="formatValue(item.value).length <= 100">{{ formatValue(item.value) }}</span>
                   <div *ngIf="formatValue(item.value).length > 100">
                     <pre class="whitespace-pre-wrap text-xs">{{ formatValue(item.value) }}</pre>
                   </div>

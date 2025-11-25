@@ -1,15 +1,17 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
+import { ConfirmationService } from 'primeng/api';
+import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
-import { ISubTypeFilter } from '../subtype.model';
-import { SubTypeService } from '../subtype.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
-import { SubTypeFormComponent } from '../subtype-form/subtype-form.component';
+
 import { TypeService } from '../../type/type.service';
+import { SubTypeFormComponent } from '../subtype-form/subtype-form.component';
+import { ISubTypeFilter } from '../subtype.model';
+import { SubTypeService } from '../subtype.service';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -17,6 +19,7 @@ const ITEMS_PER_PAGE = 10;
   selector: 'app-subtype-list',
   templateUrl: './subtype-list.component.html',
   styleUrls: ['./subtype-list.component.scss'],
+  standalone: false,
 })
 export class SubTypeListComponent implements OnInit, OnDestroy {
   queryModel: ISubTypeFilter = new ISubTypeFilter(0, ITEMS_PER_PAGE);
@@ -72,7 +75,7 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
       maximizable: false,
-      data: {}
+      data: {},
     });
 
     this.ref.onClose.subscribe((result: any) => {
@@ -90,8 +93,8 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
       baseZIndex: 10000,
       maximizable: false,
       data: {
-        subType
-      }
+        subType,
+      },
     });
 
     this.ref.onClose.subscribe((result: any) => {
@@ -141,7 +144,7 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -149,11 +152,7 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.subtypeName ||
-      this.queryModel.subtypeCode ||
-      this.queryModel.typeId
-    ) {
+    if (this.queryModel.subtypeName || this.queryModel.subtypeCode || this.queryModel.typeId) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -169,11 +168,6 @@ export class SubTypeListComponent implements OnInit, OnDestroy {
   }
 
   protected hasActiveFilters(): boolean {
-    return !!(
-      this.queryModel.subtypeName ||
-      this.queryModel.subtypeCode ||
-      this.queryModel.typeId
-    );
+    return !!(this.queryModel.subtypeName || this.queryModel.subtypeCode || this.queryModel.typeId);
   }
-
 }

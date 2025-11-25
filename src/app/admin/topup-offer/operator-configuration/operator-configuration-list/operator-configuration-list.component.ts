@@ -1,25 +1,23 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import {
-  IOperatorConfigurationFilter,
-  IOperatorConfigurationFilterByOperator,
-} from '../operator-configuration.model';
-import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
-import { OperatorConfigurationService } from '../operator-configuration.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
+import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { OperatorTypeEnum } from 'src/app/shared/Entity/operator-type.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+import { IOperatorConfigurationFilter, IOperatorConfigurationFilterByOperator } from '../operator-configuration.model';
+import { OperatorConfigurationService } from '../operator-configuration.service';
 
 @Component({
   selector: 'app-operator-configuration-list',
   templateUrl: './operator-configuration-list.component.html',
   styleUrls: ['./operator-configuration-list.component.css'],
+  standalone: false,
 })
 export class OperatorConfigurationListComponent implements OnInit, OnDestroy {
-  queryModel: IOperatorConfigurationFilterByOperator =
-    new IOperatorConfigurationFilterByOperator(0, 10);
+  queryModel: IOperatorConfigurationFilterByOperator = new IOperatorConfigurationFilterByOperator(0, 10);
   operatorConfigurationList: any[] = [];
   operatorTypes: string[] = [];
   isLoading = false;
@@ -71,10 +69,7 @@ export class OperatorConfigurationListComponent implements OnInit, OnDestroy {
     console.log('Initial queryModel:', this.queryModel);
     console.log('Router URL:', this.router.url);
     console.log('Route params:', this.activatedRoute.snapshot.params);
-    console.log(
-      'Route query params:',
-      this.activatedRoute.snapshot.queryParams
-    );
+    console.log('Route query params:', this.activatedRoute.snapshot.queryParams);
 
     // Don't call getAllList() here - let PrimeNG lazy loading handle the initial load
     console.log('Waiting for PrimeNG table to trigger lazy load...');
@@ -104,67 +99,58 @@ export class OperatorConfigurationListComponent implements OnInit, OnDestroy {
       }
     }, 30000); // 30 second timeout
 
-    this.operatorConfigurationService
-      .findAllOperatorConfigurations(this.queryModel)
-      .subscribe({
-        next: (res: any) => {
-          clearTimeout(timeoutId);
-          console.log('API Response:', res);
-          this.isLoading = false;
-          this.isApiCalling = false;
-          console.log('Response body:', res);
-          // Handle different response structures
-          if (res?.body?.data) {
-            this.queryModel.pageNumber = res.body.data.currentPage || 0;
-            this.queryModel.pageSize = res.body.data.pageSize || 10;
-            this.totalSize = res.body.data.totalItems || 0;
-            this.operatorConfigurationList = res.body.data || [];
-          } else if (res?.body) {
-            this.operatorConfigurationList = Array.isArray(res.body)
-              ? res.body
-              : [];
-            this.totalSize = this.operatorConfigurationList.length;
-          } else {
-            this.operatorConfigurationList = [];
-            this.totalSize = 0;
-          }
-
-          console.log(
-            'operatorConfigurationList:',
-            this.operatorConfigurationList
-          );
-          console.log('totalSize:', this.totalSize);
-        },
-        error: (err: any) => {
-          clearTimeout(timeoutId);
-          console.error('API Error:', err);
-          console.error('Error status:', err.status);
-          console.error('Error message:', err.message);
-          this.isLoading = false;
-          this.isApiCalling = false;
+    this.operatorConfigurationService.findAllOperatorConfigurations(this.queryModel).subscribe({
+      next: (res: any) => {
+        clearTimeout(timeoutId);
+        console.log('API Response:', res);
+        this.isLoading = false;
+        this.isApiCalling = false;
+        console.log('Response body:', res);
+        // Handle different response structures
+        if (res?.body?.data) {
+          this.queryModel.pageNumber = res.body.data.currentPage || 0;
+          this.queryModel.pageSize = res.body.data.pageSize || 10;
+          this.totalSize = res.body.data.totalItems || 0;
+          this.operatorConfigurationList = res.body.data || [];
+        } else if (res?.body) {
+          this.operatorConfigurationList = Array.isArray(res.body) ? res.body : [];
+          this.totalSize = this.operatorConfigurationList.length;
+        } else {
           this.operatorConfigurationList = [];
           this.totalSize = 0;
+        }
 
-          // Prevent duplicate error messages using debounce
-          const currentTime = Date.now();
-          if (currentTime - this.lastErrorTime > this.ERROR_DEBOUNCE_TIME) {
-            this.lastErrorTime = currentTime;
+        console.log('operatorConfigurationList:', this.operatorConfigurationList);
+        console.log('totalSize:', this.totalSize);
+      },
+      error: (err: any) => {
+        clearTimeout(timeoutId);
+        console.error('API Error:', err);
+        console.error('Error status:', err.status);
+        console.error('Error message:', err.message);
+        this.isLoading = false;
+        this.isApiCalling = false;
+        this.operatorConfigurationList = [];
+        this.totalSize = 0;
 
-            // Show user-friendly error message only once within debounce period
-            const errorMessage =
-              err.error?.responseMessage ||
-              err.message ||
-              'Failed to load operator configurations. Please try again.';
+        // Prevent duplicate error messages using debounce
+        const currentTime = Date.now();
+        if (currentTime - this.lastErrorTime > this.ERROR_DEBOUNCE_TIME) {
+          this.lastErrorTime = currentTime;
 
-            this.alertService.showCommonAlertMessage(errorMessage, 'ERROR');
-          } else {
-            console.log('Error message skipped due to debounce protection');
-          }
-        },
-      });
+          // Show user-friendly error message only once within debounce period
+          const errorMessage =
+            err.error?.responseMessage || err.message || 'Failed to load operator configurations. Please try again.';
+
+          this.alertService.showCommonAlertMessage(errorMessage, 'ERROR');
+        } else {
+          console.log('Error message skipped due to debounce protection');
+        }
+      },
+    });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     console.log('=== loadData called by PrimeNG table ===');
     console.log('LazyLoadEvent:', event);
 
@@ -178,17 +164,11 @@ export class OperatorConfigurationListComponent implements OnInit, OnDestroy {
   }
 
   getOperatorName(value: any) {
-    return (
-      this.operators.find((operator) => operator.value === value)?.name ||
-      'Unknown'
-    );
+    return this.operators.find((operator) => operator.value === value)?.name || 'Unknown';
   }
 
   getGatewayName(value: any) {
-    return (
-      this.gateways.find((gateway) => gateway.value === value)?.name ||
-      'Unknown'
-    );
+    return this.gateways.find((gateway) => gateway.value === value)?.name || 'Unknown';
   }
 
   ngOnDestroy() {

@@ -8,7 +8,8 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
 @Component({
   selector: 'app-create-complaint-modal',
   templateUrl: './create-complaint-modal.component.html',
-  styleUrls: ['./create-complaint-modal.component.scss']
+  styleUrls: ['./create-complaint-modal.component.scss'],
+  standalone: false,
 })
 export class CreateComplaintModalComponent implements OnInit, OnDestroy {
   @Input() visible: boolean = false;
@@ -54,8 +55,9 @@ export class CreateComplaintModalComponent implements OnInit, OnDestroy {
 
   private setupFormListeners(): void {
     // Problem type change listener
-    this.complainForm.get('problemType')?.valueChanges
-      .pipe(takeUntil(this.unsubscribe$))
+    this.complainForm
+      .get('problemType')
+      ?.valueChanges.pipe(takeUntil(this.unsubscribe$))
       .subscribe((value) => {
         this.showDetailsField = value === 'Other';
         const problemDetailsControl = this.complainForm.get('problemDetails');
@@ -70,15 +72,17 @@ export class CreateComplaintModalComponent implements OnInit, OnDestroy {
       });
 
     // Problem details change listener for word count
-    this.complainForm.get('problemDetails')?.valueChanges
-      .pipe(takeUntil(this.unsubscribe$))
+    this.complainForm
+      .get('problemDetails')
+      ?.valueChanges.pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => {
         this.updateWordCount();
       });
   }
 
   private loadServiceCategories(): void {
-    this.customerCareService.getServiceCategories()
+    this.customerCareService
+      .getServiceCategories()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
@@ -95,16 +99,15 @@ export class CreateComplaintModalComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          this.alertService.showCommonAlertMessage(
-            error.error?.responseMessage || 'Failed to load service categories'
-          );
+          this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Failed to load service categories');
           console.error('Error loading service categories:', error);
         },
       });
   }
 
   private loadProblemCategories(): void {
-    this.customerCareService.getProblemCategories()
+    this.customerCareService
+      .getProblemCategories()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (response) => {
@@ -115,9 +118,7 @@ export class CreateComplaintModalComponent implements OnInit, OnDestroy {
           }
         },
         error: (error) => {
-          this.alertService.showCommonAlertMessage(
-            error.error?.responseMessage || 'Failed to load problem categories'
-          );
+          this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Failed to load problem categories');
           console.error('Error loading problem categories:', error);
         },
       });
@@ -160,9 +161,7 @@ export class CreateComplaintModalComponent implements OnInit, OnDestroy {
 
       // Get selected service details
       const selectedServiceName = this.complainForm.get('service')?.value;
-      const selectedService = this.services.find(
-        (s) => s.transactionFeatureName === selectedServiceName
-      );
+      const selectedService = this.services.find((s) => s.transactionFeatureName === selectedServiceName);
 
       // Prepare complainData
       const complainData = {
@@ -181,39 +180,29 @@ export class CreateComplaintModalComponent implements OnInit, OnDestroy {
 
       // Append file if present
       if (this.uploadedFile) {
-        formData.append(
-          'complainDocument',
-          this.uploadedFile,
-          this.uploadedFile.name
-        );
+        formData.append('complainDocument', this.uploadedFile, this.uploadedFile.name);
       }
 
       // Submit the form
-      this.customerCareService.createComplaint(formData)
+      this.customerCareService
+        .createComplaint(formData)
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe({
           next: (response) => {
-            this.alertService.showCommonAlertMessage(
-              response.responseMessage,
-              response.responseCode
-            );
+            this.alertService.showCommonAlertMessage(response.responseMessage, response.responseCode);
             if (response.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
               this.closeModal();
               this.complaintCreated.emit();
             }
           },
           error: (error: any) => {
-            this.alertService.showCommonAlertMessage(
-              error.error?.responseMessage || 'Failed to submit complaint'
-            );
+            this.alertService.showCommonAlertMessage(error.error?.responseMessage || 'Failed to submit complaint');
             console.error('Error submitting complaint:', error);
           },
         });
     } else {
       this.complainForm.markAllAsTouched();
-      this.alertService.showCommonAlertMessage(
-        'Please fill all required fields'
-      );
+      this.alertService.showCommonAlertMessage('Please fill all required fields');
     }
   }
 

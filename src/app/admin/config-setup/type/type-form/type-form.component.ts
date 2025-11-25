@@ -11,6 +11,7 @@ import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
   selector: 'app-type-form',
   templateUrl: './type-form.component.html',
   styleUrls: ['./type-form.component.scss'],
+  standalone: false,
 })
 export class TypeFormComponent implements OnInit, OnDestroy {
   typeForm: FormGroup;
@@ -68,10 +69,7 @@ export class TypeFormComponent implements OnInit, OnDestroy {
           typeName: this.typeForm.value.typeName,
         };
 
-        const remarksDetails = this.tempRequestService.compareChanges(
-          this.originalType,
-          updatedType
-        );
+        const remarksDetails = this.tempRequestService.compareChanges(this.originalType, updatedType);
 
         const displayData = JSON.stringify(updatedType);
         operation = this.typeService.makeRequestUpdateType(this.typeForm.getRawValue(), displayData, remarksDetails);
@@ -88,9 +86,7 @@ export class TypeFormComponent implements OnInit, OnDestroy {
         next: (res: any) => {
           this.isSubmitting = false;
           if (res && res.body && res.body.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            const message = this.isEditMode
-              ? 'Type updated successfully'
-              : 'Type created successfully';
+            const message = this.isEditMode ? 'Type updated successfully' : 'Type created successfully';
             this.alertService.showSuccessMessage(message);
             this.ref.close(res);
             return;

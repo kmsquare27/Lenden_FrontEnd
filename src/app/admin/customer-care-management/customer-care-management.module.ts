@@ -4,10 +4,8 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CalendarModule } from 'primeng/calendar';
 import { DropdownModule } from 'primeng/dropdown';
 import { InputTextModule } from 'primeng/inputtext';
-import { InputTextareaModule } from 'primeng/inputtextarea';
 import { ButtonModule } from 'primeng/button';
 import { TooltipModule } from 'primeng/tooltip';
-import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { CustomerCareManagementRoutingModule } from './customer-care-management-routing.module';
 import { CustomerCareManagementComponent } from './customer-care-management.component';
 import { UserListComponent } from './user-list/user-list.component';
@@ -37,7 +35,7 @@ import { ComplaintDetailsModalComponent } from './user-details/complain-info-tab
 import { AuditLogTabComponent } from './user-details/audit-log-tab/audit-log-tab.component';
 
 @NgModule({
-   declarations: [
+  declarations: [
     CustomerCareManagementComponent,
     UserListComponent,
     UserDetailsComponent,
@@ -53,21 +51,20 @@ import { AuditLogTabComponent } from './user-details/audit-log-tab/audit-log-tab
     ComplainInfoTabComponent,
     CreateComplaintModalComponent,
     ComplaintDetailsModalComponent,
-    AuditLogTabComponent
+    AuditLogTabComponent,
   ],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     CustomerCareManagementRoutingModule,
+    SharedModule,
+
     CalendarModule,
     DropdownModule,
     InputTextModule,
-    InputTextareaModule,
     ButtonModule,
     TooltipModule,
-    UIComponentModule,
-    SharedModule,
     KeyFilterModule,
     SkeletonModule,
     DialogModule,
@@ -75,8 +72,8 @@ import { AuditLogTabComponent } from './user-details/audit-log-tab/audit-log-tab
     MenuModule,
     TableModule,
     ConfirmDialogModule,
-    ToastModule
+    ToastModule,
   ],
-  providers: [ConfirmationService, DecimalPipe]
+  providers: [ConfirmationService, DecimalPipe],
 })
-export class CustomerCareManagementModule { }
+export class CustomerCareManagementModule {}

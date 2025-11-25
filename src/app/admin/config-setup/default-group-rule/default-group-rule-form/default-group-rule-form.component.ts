@@ -12,6 +12,7 @@ import { SubTypeService } from '../../subtype/subtype.service';
 @Component({
   selector: 'app-default-group-rule-form',
   templateUrl: './default-group-rule-form.component.html',
+  standalone: false,
 })
 export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   ruleForm: FormGroup;
@@ -55,7 +56,8 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
 
       if (this.config.data?.rule?.userType) {
         // Load groups for selected userType
-        this.ruleService.getGroupsByUserType(this.config.data.rule.userType)
+        this.ruleService
+          .getGroupsByUserType(this.config.data.rule.userType)
           .pipe(takeUntil(this.unsubscribe$))
           .subscribe({
             next: (res: any) => {
@@ -76,13 +78,15 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
     }
 
     // Listen to userType changes
-    this.ruleForm.get('userType')?.valueChanges
-      .pipe(takeUntil(this.unsubscribe$))
+    this.ruleForm
+      .get('userType')
+      ?.valueChanges.pipe(takeUntil(this.unsubscribe$))
       .subscribe(() => this.onUserTypeChange());
 
     // Listen to merchantType changes to load subtypes
-    this.ruleForm.get('merchantTypeId')?.valueChanges
-      .pipe(takeUntil(this.unsubscribe$))
+    this.ruleForm
+      .get('merchantTypeId')
+      ?.valueChanges.pipe(takeUntil(this.unsubscribe$))
       .subscribe((typeId) => {
         if (typeId) {
           this.loadMerchantSubtypes(typeId);
@@ -111,7 +115,8 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
     this.isLoading = true;
 
     // Load merchant categories
-    this.ruleService.getMerchantCategories()
+    this.ruleService
+      .getMerchantCategories()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
@@ -126,7 +131,8 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
       });
 
     // Load merchant types
-    this.ruleService.getMerchantTypes()
+    this.ruleService
+      .getMerchantTypes()
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
@@ -144,7 +150,8 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
   }
 
   private loadMerchantSubtypes(typeId: number): void {
-    this.subtypeService.listByTypeId(typeId)
+    this.subtypeService
+      .listByTypeId(typeId)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe({
         next: (res: any) => {
@@ -196,7 +203,8 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
 
     if (userType) {
       // Load groups for selected userType
-      this.ruleService.getGroupsByUserType(userType)
+      this.ruleService
+        .getGroupsByUserType(userType)
         .pipe(takeUntil(this.unsubscribe$))
         .subscribe({
           next: (res: any) => {
@@ -221,10 +229,7 @@ export class DefaultGroupRuleFormComponent implements OnInit, OnDestroy {
           ...formData,
         };
 
-        const remarksDetails = this.tempRequestService.compareChanges(
-          this.originalRule,
-          updatedRule
-        );
+        const remarksDetails = this.tempRequestService.compareChanges(this.originalRule, updatedRule);
 
         const displayData = JSON.stringify(updatedRule);
         operation = this.ruleService.makeRequestUpdateRule(updatedRule, displayData, remarksDetails);

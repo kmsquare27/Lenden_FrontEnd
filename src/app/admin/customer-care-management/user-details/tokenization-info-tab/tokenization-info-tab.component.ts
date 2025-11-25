@@ -1,18 +1,19 @@
 import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
-import { CustomerCareService } from '../../customer-care.service';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { Table, TableLazyLoadEvent } from 'primeng/table';
+import { Subject, takeUntil } from 'rxjs';
+import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { Table } from 'primeng/table';
+
+import { CustomerCareService } from '../../customer-care.service';
 
 const ITEMS_PER_PAGE = 10;
 
 @Component({
   selector: 'app-tokenization-info-tab',
   templateUrl: './tokenization-info-tab.component.html',
-  styleUrls: ['./tokenization-info-tab.component.scss']
+  styleUrls: ['./tokenization-info-tab.component.scss'],
+  standalone: false,
 })
 export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
   @ViewChild('dataTable') dataTable!: Table;
@@ -35,21 +36,21 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
     tokenStatus: '',
     tokenType: '',
     fromDate: null as any,
-    toDate: null as any
+    toDate: null as any,
   };
 
   tokenStatusOptions = [
     { label: 'All Status', value: '' },
     { label: 'Active', value: 'Active' },
     { label: 'Inactive', value: 'Inactive' },
-    { label: 'Expired', value: 'Expired' }
+    { label: 'Expired', value: 'Expired' },
   ];
 
   tokenTypeOptions = [
     { label: 'All Types', value: '' },
     { label: 'Card Token', value: 'Card Token' },
     { label: 'Account Token', value: 'Account Token' },
-    { label: 'Device Token', value: 'Device Token' }
+    { label: 'Device Token', value: 'Device Token' },
   ];
 
   private unsubscribe$ = new Subject<boolean>();
@@ -58,7 +59,7 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
     private customerCareService: CustomerCareService,
     private alertService: AlertService,
     private commonService: CommonService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.userIdentity) {
@@ -71,7 +72,7 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
     this.unsubscribe$.complete();
   }
 
-  loadTokenizationInfo(event?: LazyLoadEvent): void {
+  loadTokenizationInfo(event?: TableLazyLoadEvent): void {
     if (!this.userIdentity) {
       return;
     }
@@ -90,7 +91,7 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
       userIdentity: this.userIdentity,
       pageNumber: this.pageNumber,
       pageSize: this.pageSize,
-      ...this.filterOptions
+      ...this.filterOptions,
     };
 
     // TODO: Replace with actual service call when API is available
@@ -160,7 +161,7 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
       tokenStatus: '',
       tokenType: '',
       fromDate: null,
-      toDate: null
+      toDate: null,
     };
     this.pageNumber = 0;
 
@@ -173,15 +174,15 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
     op.hide();
   }
 
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     this.loadTokenizationInfo(event);
   }
 
   getTokenStatusClass(status: string): string {
     const statusMap: { [key: string]: string } = {
-      'active': 'bg-green-100 text-green-800',
-      'inactive': 'bg-gray-100 text-gray-800',
-      'expired': 'bg-red-100 text-red-800'
+      active: 'bg-green-100 text-green-800',
+      inactive: 'bg-gray-100 text-gray-800',
+      expired: 'bg-red-100 text-red-800',
     };
     return statusMap[status?.toLowerCase()] || 'bg-gray-100 text-gray-800';
   }
@@ -190,7 +191,7 @@ export class TokenizationInfoTabComponent implements OnInit, OnDestroy {
     const typeMap: { [key: string]: string } = {
       'card token': 'bg-blue-100 text-blue-800',
       'account token': 'bg-purple-100 text-purple-800',
-      'device token': 'bg-indigo-100 text-indigo-800'
+      'device token': 'bg-indigo-100 text-indigo-800',
     };
     return typeMap[type?.toLowerCase()] || 'bg-gray-100 text-gray-800';
   }

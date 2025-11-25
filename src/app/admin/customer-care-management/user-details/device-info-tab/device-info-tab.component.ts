@@ -2,7 +2,7 @@ import { Component, Input, OnInit, OnDestroy, ViewChild } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { CustomerCareService } from '../../customer-care.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { LazyLoadEvent } from 'primeng/api';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
 import { Table } from 'primeng/table';
 import { CommonService } from 'src/app/shared/services/common.service';
@@ -15,7 +15,12 @@ class DeviceFilter extends QueryModel {
   isBlacklisted?: boolean | null = null;
   deviceUniqueId?: string | null = null;
 
-  constructor(pageNo: number = 0, size: number = ITEMS_PER_PAGE, sortBy: string = 'lastOnline', sortOrder: string = 'desc') {
+  constructor(
+    pageNo: number = 0,
+    size: number = ITEMS_PER_PAGE,
+    sortBy: string = 'lastOnline',
+    sortOrder: string = 'desc'
+  ) {
     super(pageNo, size, sortBy, sortOrder);
   }
 }
@@ -23,7 +28,8 @@ class DeviceFilter extends QueryModel {
 @Component({
   selector: 'app-device-info-tab',
   templateUrl: './device-info-tab.component.html',
-  styleUrls: ['./device-info-tab.component.scss']
+  styleUrls: ['./device-info-tab.component.scss'],
+  standalone: false,
 })
 export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   @Input() userIdentity: string = '';
@@ -42,7 +48,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
 
   deviceStatusOptions = [
     { label: 'Not Blacklisted', value: false },
-    { label: 'Blacklisted', value: true }
+    { label: 'Blacklisted', value: true },
   ];
 
   // Modal properties
@@ -58,7 +64,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     private customerCareService: CustomerCareService,
     private alertService: AlertService,
     private commonService: CommonService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     if (this.userIdentity) {
@@ -113,7 +119,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
           this.totalRecords = 0;
           console.error('Device info error:', error);
           // this.alertService.showErrorMessage(this.errorMessage);
-        }
+        },
       });
   }
 
@@ -127,7 +133,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
-      timeZone: 'Asia/Dhaka'
+      timeZone: 'Asia/Dhaka',
     });
   }
 
@@ -137,7 +143,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
-      timeZone: 'Asia/Dhaka'
+      timeZone: 'Asia/Dhaka',
     });
   }
 
@@ -152,7 +158,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     this.selectedDevice = null;
   }
 
-  getOsVersion(deviceOS: string, deviceOsVersion: string){
+  getOsVersion(deviceOS: string, deviceOsVersion: string) {
     if (!deviceOS || !deviceOsVersion) {
       return '-';
     }
@@ -168,7 +174,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
-      timeZone: 'Asia/Dhaka'
+      timeZone: 'Asia/Dhaka',
     });
   }
 
@@ -188,10 +194,12 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
   }
 
   private hasFilterValues(): boolean {
-    return !!(this.queryModel.deviceType ||
-              this.queryModel.isBlacklisted === true ||
-              this.queryModel.isBlacklisted === false ||
-              this.queryModel.deviceUniqueId?.trim());
+    return !!(
+      this.queryModel.deviceType ||
+      this.queryModel.isBlacklisted === true ||
+      this.queryModel.isBlacklisted === false ||
+      this.queryModel.deviceUniqueId?.trim()
+    );
   }
 
   private cleanQueryModel(): any {
@@ -199,7 +207,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
       pageNumber: this.queryModel.pageNumber,
       pageSize: this.queryModel.pageSize,
       sortBy: this.queryModel.sortBy,
-      sortOrder: this.queryModel.sortOrder
+      sortOrder: this.queryModel.sortOrder,
     };
 
     // Only include filter properties if they have values
@@ -256,7 +264,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     op.hide();
   }
 
-  protected loadData(event: LazyLoadEvent): void {
+  protected loadData(event: TableLazyLoadEvent): void {
     // Skip if we're in the middle of a reset operation
     if (this.isResetting) {
       return;
@@ -281,7 +289,7 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
     this.isProcessing = true;
     const payload = {
       deviceUniqueId: this.deviceToToggle.deviceUniqueId,
-      isBlacklisted: !this.deviceToToggle.isDeviceBlacklist
+      isBlacklisted: !this.deviceToToggle.isDeviceBlacklist,
     };
 
     this.customerCareService
@@ -292,24 +300,18 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
           this.isProcessing = false;
           if (response && response.responseCode === 'S100000') {
             const action = payload.isBlacklisted ? 'blocked' : 'unblocked';
-            this.alertService.showSuccessMessage(
-              `Device ${action} successfully`
-            );
+            this.alertService.showSuccessMessage(`Device ${action} successfully`);
             this.closeConfirmation();
             this.loadDeviceInfo(); // Reload the device list
           } else {
-            this.alertService.showErrorMessage(
-              response.responseMessage || 'Failed to update device status'
-            );
+            this.alertService.showErrorMessage(response.responseMessage || 'Failed to update device status');
           }
         },
         error: (error) => {
           this.isProcessing = false;
           console.error('Device blacklist error:', error);
-          this.alertService.showErrorMessage(
-            'An error occurred while updating device status'
-          );
-        }
+          this.alertService.showErrorMessage('An error occurred while updating device status');
+        },
       });
   }
 
@@ -322,8 +324,6 @@ export class DeviceInfoTabComponent implements OnInit, OnDestroy {
 
   getConfirmationTitle(): string {
     if (!this.deviceToToggle) return '';
-    return this.deviceToToggle.isDeviceBlacklist
-      ? 'Unblock Device'
-      : 'Block Device';
+    return this.deviceToToggle.isDeviceBlacklist ? 'Unblock Device' : 'Block Device';
   }
 }

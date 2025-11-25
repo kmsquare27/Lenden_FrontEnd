@@ -1,22 +1,25 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { LazyLoadEvent, ConfirmationService } from 'primeng/api';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { ConfirmationService } from 'primeng/api';
 import { DialogService, DynamicDialogRef } from 'primeng/dynamicdialog';
+import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { Subject, takeUntil } from 'rxjs';
-import { IGroupFilter } from '../group.model';
-import { GroupService } from '../group.service';
-import { GroupFormComponent } from '../group-form/group-form.component';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { CommonService } from 'src/app/shared/services/common.service';
 import { USER_TYPE_LIST, UserType } from 'src/app/shared/common/common.constant';
 import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { CommonService } from 'src/app/shared/services/common.service';
+
+import { GroupFormComponent } from '../group-form/group-form.component';
+import { IGroupFilter } from '../group.model';
+import { GroupService } from '../group.service';
 
 const ITEMS_PER_PAGE = 100;
 
 @Component({
   selector: 'app-group-list',
   templateUrl: './group-list.component.html',
+  standalone: false,
 })
 export class GroupListComponent implements OnInit, OnDestroy {
   queryModel: IGroupFilter = new IGroupFilter(0, ITEMS_PER_PAGE);
@@ -72,9 +75,7 @@ export class GroupListComponent implements OnInit, OnDestroy {
           this.groupList = res.data.data || [];
 
           this.groupList.map((group) => {
-            group.userTypeName = this.commonService.getUserTypeNameById(
-              group.userType
-            );
+            group.userTypeName = this.commonService.getUserTypeNameById(group.userType);
           });
         },
         error: (err: any) => {
@@ -84,7 +85,7 @@ export class GroupListComponent implements OnInit, OnDestroy {
       });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
@@ -92,11 +93,7 @@ export class GroupListComponent implements OnInit, OnDestroy {
   }
 
   protected onFilter(op: OverlayPanel, event: Event) {
-    if (
-      this.queryModel.groupCode ||
-      this.queryModel.groupName ||
-      this.queryModel.userType
-    ) {
+    if (this.queryModel.groupCode || this.queryModel.groupName || this.queryModel.userType) {
       this.queryModel.pageNumber = 0;
       this.queryModel.pageSize = ITEMS_PER_PAGE;
       this.getList();
@@ -137,7 +134,7 @@ export class GroupListComponent implements OnInit, OnDestroy {
               this.alertService.showErrorMessage('Failed to delete group');
             },
           });
-      }
+      },
     });
   }
 
@@ -148,7 +145,7 @@ export class GroupListComponent implements OnInit, OnDestroy {
       contentStyle: { overflow: 'auto' },
       baseZIndex: 10000,
       maximizable: false,
-      data: {}
+      data: {},
     });
 
     this.ref.onClose.subscribe((result: any) => {
@@ -166,8 +163,8 @@ export class GroupListComponent implements OnInit, OnDestroy {
       baseZIndex: 10000,
       maximizable: false,
       data: {
-        group
-      }
+        group,
+      },
     });
 
     this.ref.onClose.subscribe((result: any) => {

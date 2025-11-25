@@ -1,30 +1,27 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { LazyLoadEvent } from 'primeng/api';
-import { STRReportService } from '../str-report.service';
-import { TableModule } from 'primeng/table';
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { AlertService } from 'src/app/shared/services/alert.service';
-import { STRReportFilter } from '../str-report.model';
-import { InputTextModule } from 'primeng/inputtext';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
-import { OverlayPanelModule } from 'primeng/overlaypanel';
-import { DropdownModule } from 'primeng/dropdown';
-import { Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
-import { SharedModule } from 'src/app/shared/shared.module';
+import { format } from 'date-fns';
 import { saveAs } from 'file-saver';
 import { ButtonModule } from 'primeng/button';
+import { DropdownModule } from 'primeng/dropdown';
+import { InputTextModule } from 'primeng/inputtext';
+import { OverlayPanelModule } from 'primeng/overlaypanel';
 import { SelectButtonModule } from 'primeng/selectbutton';
+import { TableModule, TableLazyLoadEvent } from 'primeng/table';
 import { TooltipModule } from 'primeng/tooltip';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, takeUntil } from 'rxjs/operators';
+import { USER_TYPE_LIST, UserType, formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
+import { ResponseCodeEnum } from 'src/app/shared/Entity/response.enum';
+import { AlertService } from 'src/app/shared/services/alert.service';
+import { SharedModule } from 'src/app/shared/shared.module';
+
 import { ReceiveReportModalComponent } from '../receive-report-modal/receive-report-modal.component';
-import { format } from 'date-fns';
-import {
-  USER_TYPE_LIST,
-  UserType,
-  formatNumberWithFourDecimals,
-} from 'src/app/shared/common/common.constant';
+import { STRReportFilter } from '../str-report.model';
+import { STRReportService } from '../str-report.service';
 
 @Component({
   selector: 'app-strreport',
@@ -96,10 +93,7 @@ export class STRReportComponent implements OnInit, OnDestroy {
     this.queryModel.userType = this.currentUserType;
 
     // Set page title based on user type
-    this.pageTitle =
-      this.currentUserType === 2
-        ? 'Merchant STR/SAR Report'
-        : 'Agent STR/SAR Report';
+    this.pageTitle = this.currentUserType === 2 ? 'Merchant STR/SAR Report' : 'Agent STR/SAR Report';
 
     // Initialize queryModel with default sort values
     this.queryModel.sortBy = this.sortField;
@@ -107,11 +101,7 @@ export class STRReportComponent implements OnInit, OnDestroy {
 
     // STR ID search subject
     this.strIdSearchSubject
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged(),
-        takeUntil(this.unsubscribe$)
-      )
+      .pipe(debounceTime(500), distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((query) => {
         this.queryModel.complainRefNo = query.trim() || null;
         this.applyFilter();
@@ -119,11 +109,7 @@ export class STRReportComponent implements OnInit, OnDestroy {
 
     // Transaction ID search subject
     this.transactionIdSearchSubject
-      .pipe(
-        debounceTime(500),
-        distinctUntilChanged(),
-        takeUntil(this.unsubscribe$)
-      )
+      .pipe(debounceTime(500), distinctUntilChanged(), takeUntil(this.unsubscribe$))
       .subscribe((query) => {
         this.queryModel.transactionRefNo = query.trim() || null;
         this.applyFilter();
@@ -217,16 +203,8 @@ export class STRReportComponent implements OnInit, OnDestroy {
     const hasStatus = this.selectedStatus;
     const hasUserType = this.selectedUserType;
 
-    if (
-      !hasUserIdentity &&
-      !hasFromDate &&
-      !hasToDate &&
-      !hasStatus &&
-      !hasUserType
-    ) {
-      this.alertService.showErrorMessage(
-        'Please select at least one filter criteria before applying.'
-      );
+    if (!hasUserIdentity && !hasFromDate && !hasToDate && !hasStatus && !hasUserType) {
+      this.alertService.showErrorMessage('Please select at least one filter criteria before applying.');
       return;
     }
 
@@ -237,8 +215,7 @@ export class STRReportComponent implements OnInit, OnDestroy {
         Received: '1',
         Resolved: '2',
       };
-      this.queryModel.complainStatus =
-        statusMap[this.selectedStatus.name] ?? null;
+      this.queryModel.complainStatus = statusMap[this.selectedStatus.name] ?? null;
     } else {
       this.queryModel.complainStatus = null;
     }
@@ -293,12 +270,9 @@ export class STRReportComponent implements OnInit, OnDestroy {
 
   viewSTRReportDetails(report: any) {
     const userTypePath = this.currentUserType === 2 ? 'merchant' : 'agent';
-    this.router.navigate(
-      ['admin/str-report', userTypePath, 'details', report.complainRefNo],
-      {
-        state: { reportData: report },
-      }
-    );
+    this.router.navigate(['admin/str-report', userTypePath, 'details', report.complainRefNo], {
+      state: { reportData: report },
+    });
   }
 
   export() {
@@ -353,10 +327,11 @@ export class STRReportComponent implements OnInit, OnDestroy {
     return filteredParams;
   }
 
-  loadSTRReportsLazy(event: LazyLoadEvent): void {
-    if (event.first !== undefined && event.rows !== undefined) {
-      this.queryModel.pageNumber = Math.floor(event.first / event.rows);
-      this.queryModel.pageSize = event.rows;
+  loadSTRReportsLazy(event: TableLazyLoadEvent): void {
+    const rows = event.rows ?? 10;
+    if (event.first !== undefined) {
+      this.queryModel.pageNumber = Math.floor(event.first / rows);
+      this.queryModel.pageSize = rows;
     }
 
     this.loadSTRReports();
@@ -422,9 +397,7 @@ export class STRReportComponent implements OnInit, OnDestroy {
   }
 
   getUserTypeLabel(userType: number): string {
-    const userTypeObj = this.userTypeList.find(
-      (type) => type.value === String(userType)
-    );
+    const userTypeObj = this.userTypeList.find((type) => type.value === String(userType));
     return userTypeObj ? userTypeObj.label : 'Unknown';
   }
 
@@ -458,16 +431,11 @@ export class STRReportComponent implements OnInit, OnDestroy {
 
     this.strReportService.updateSTRReport(payload).subscribe({
       next: (res) => {
-        this.alertService.showCommonAlertMessage(
-          res.responseMessage,
-          res.responseCode
-        );
+        this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
         this.loadSTRReports();
       },
       error: (err) => {
-        this.alertService.showCommonAlertMessage(
-          err.error?.responseMessage || 'Failed to receive report'
-        );
+        this.alertService.showCommonAlertMessage(err.error?.responseMessage || 'Failed to receive report');
       },
     });
   }

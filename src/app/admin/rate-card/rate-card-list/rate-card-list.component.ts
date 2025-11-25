@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LazyLoadEvent } from 'primeng/api';
 import { OverlayPanel } from 'primeng/overlaypanel';
+import { TableLazyLoadEvent } from 'primeng/table';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { IRateCardFilter } from '../rate-card.model';
 import { RateCardService } from '../rate-card.service';
 
@@ -12,8 +13,9 @@ import { RateCardService } from '../rate-card.service';
   selector: 'app-rate-card-list',
   templateUrl: './rate-card-list.component.html',
   styleUrls: ['./rate-card-list.component.scss'],
+  standalone: false,
 })
-export class RateCardListComponent {
+export class RateCardListComponent implements OnInit {
   queryModel: IRateCardFilter = new IRateCardFilter(0, 10);
   rateCardList: any[] = [];
   isLoading = false;
@@ -56,7 +58,7 @@ export class RateCardListComponent {
     });
   }
 
-  protected loadData(event: LazyLoadEvent) {
+  protected loadData(event: TableLazyLoadEvent) {
     this.queryModel = {
       ...this.commonService.getPaginationQuery(event, this.queryModel),
     };
