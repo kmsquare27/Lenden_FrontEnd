@@ -1,11 +1,13 @@
+/* eslint-disable no-useless-escape */
 import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Workbook } from 'exceljs';
 import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
-import { Workbook } from 'exceljs';
+
 import { ErrorMessage } from '../../../../shared/Entity/error-message.enum';
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { IIncomeStatement } from '../../cbs-report-response.model';
@@ -13,10 +15,10 @@ import { CbsReportService } from '../../cbs-report.service';
 
 export let data: any;
 @Component({
-    selector: 'app-general-ledger-form',
-    templateUrl: './income-statement-form.component.html',
-    styleUrls: ['./income-statement-form.component.scss'],
-    standalone: false
+  selector: 'app-general-ledger-form',
+  templateUrl: './income-statement-form.component.html',
+  styleUrls: ['./income-statement-form.component.scss'],
+  standalone: false,
 })
 export class IncomeStatementFormComponent implements OnInit {
   queryModel: IIncomeStatement = new IIncomeStatement(0, 10);
@@ -137,50 +139,29 @@ export class IncomeStatementFormComponent implements OnInit {
   }
 
   checkDateValidity() {
-    const startDate = this.normalizeDate(
-      this.incomeStatementForm.get('startDate').value
-    );
-    const endDate = this.normalizeDate(
-      this.incomeStatementForm.get('endDate').value
-    );
+    const startDate = this.normalizeDate(this.incomeStatementForm.get('startDate').value);
+    const endDate = this.normalizeDate(this.incomeStatementForm.get('endDate').value);
     const today = this.normalizeDate(new Date());
 
     if (startDate && endDate && startDate > endDate) {
-      this.incomeStatementForm
-        .get('startDate')
-        .setErrors({ greaterThanEndDate: true });
-      this.incomeStatementForm
-        .get('endDate')
-        .setErrors({ lessThanStartDate: true });
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.GREATER_THAN_END_DATE,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.incomeStatementForm.get('startDate').setErrors({ greaterThanEndDate: true });
+      this.incomeStatementForm.get('endDate').setErrors({ lessThanStartDate: true });
+      this.alertService.showCommonAlertMessage(ErrorMessage.GREATER_THAN_END_DATE, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.incomeStatementForm.get('startDate').setErrors(null);
       this.incomeStatementForm.get('endDate').setErrors(null);
     }
 
     if (startDate && startDate > today) {
-      this.incomeStatementForm
-        .get('startDate')
-        .setErrors({ greaterThanToday: true });
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.START_DATE_GREATER_THAN_TODAY,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.incomeStatementForm.get('startDate').setErrors({ greaterThanToday: true });
+      this.alertService.showCommonAlertMessage(ErrorMessage.START_DATE_GREATER_THAN_TODAY, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.incomeStatementForm.get('startDate').setErrors(null);
     }
 
     if (endDate && endDate > today) {
-      this.incomeStatementForm
-        .get('endDate')
-        .setErrors({ greaterThanToday: true });
-      this.alertService.showCommonAlertMessage(
-        ErrorMessage.END_DATE_GREATER_THAN_TODAY,
-        ResponseCodeEnum.DATE_ERROR
-      );
+      this.incomeStatementForm.get('endDate').setErrors({ greaterThanToday: true });
+      this.alertService.showCommonAlertMessage(ErrorMessage.END_DATE_GREATER_THAN_TODAY, ResponseCodeEnum.DATE_ERROR);
     } else {
       this.incomeStatementForm.get('endDate').setErrors(null);
     }
@@ -198,32 +179,24 @@ export class IncomeStatementFormComponent implements OnInit {
       endDate: this.formattedEndDate,
     });
 
-    this.cbsReportService
-      .getIncomeStatement(this.incomeStatementForm?.value)
-      .subscribe({
-        next: (res: any) => {
-          if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
-            this.isResponse = true;
-            this.data = res;
-            this.listLength = res.data.data.length;
-            this.getDataList();
-            this.incomeStatementForm?.patchValue({
-              startDate: this.selectedStartdate,
-              endDate: this.selectedEndDate,
-            });
-          }
-          this.alertService.showCommonAlertMessage(
-            res.responseMessage,
-            res.responseCode
-          );
-        },
-        error: (err: any) => {
-          this.alertService.showCommonAlertMessage(
-            err.error.responseMessage,
-            err.error.responseCode
-          );
-        },
-      });
+    this.cbsReportService.getIncomeStatement(this.incomeStatementForm?.value).subscribe({
+      next: (res: any) => {
+        if (res.responseCode === ResponseCodeEnum.OPERATION_SUCCESSFUL) {
+          this.isResponse = true;
+          this.data = res;
+          this.listLength = res.data.data.length;
+          this.getDataList();
+          this.incomeStatementForm?.patchValue({
+            startDate: this.selectedStartdate,
+            endDate: this.selectedEndDate,
+          });
+        }
+        this.alertService.showCommonAlertMessage(res.responseMessage, res.responseCode);
+      },
+      error: (err: any) => {
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
+      },
+    });
   }
 
   async downloadXlsx() {
@@ -235,12 +208,12 @@ export class IncomeStatementFormComponent implements OnInit {
       // Extract table data
       const rows = table.querySelectorAll('tr');
       const tableData: any[][] = [];
-      
+
       rows.forEach((row) => {
         const cells = row.querySelectorAll('td, th');
         const rowData: any[] = [];
         cells.forEach((cell) => {
-          let value = cell.textContent?.trim() || '';
+          const value = cell.textContent?.trim() || '';
           // Try to convert to number if it looks like a number
           const numValue = parseFloat(value.replace(/,/g, ''));
           if (!isNaN(numValue) && value.match(/^\d+([,\.]?\d+)*$/)) {
@@ -255,9 +228,10 @@ export class IncomeStatementFormComponent implements OnInit {
       // Add data to worksheet
       tableData.forEach((row, index) => {
         const excelRow = worksheet.addRow(row);
-        
+
         // Format number columns (4th column as mentioned in original code)
-        if (index > 0) { // Skip header row
+        if (index > 0) {
+          // Skip header row
           const cell = excelRow.getCell(4);
           if (cell.value && typeof cell.value === 'number') {
             cell.numFmt = '0.00';
@@ -267,7 +241,7 @@ export class IncomeStatementFormComponent implements OnInit {
 
       // Auto-fit column widths
       worksheet.columns.forEach((column, index) => {
-        const lengths = tableData.map(row => {
+        const lengths = tableData.map((row) => {
           const cellValue = row[index];
           return cellValue ? cellValue.toString().length : 0;
         });
@@ -316,7 +290,7 @@ export class IncomeStatementFormComponent implements OnInit {
       if (value[i].row[2] == 'Income') {
         // incomeorexpense is at index 2
         if (flag) {
-          let data = [];
+          const data = [];
           for (let index = 0; index < value[i].row.length; index++) {
             const element = value[i].row[index];
             // console.log(element);
@@ -327,7 +301,7 @@ export class IncomeStatementFormComponent implements OnInit {
           });
           flag = false;
         } else {
-          let data = [];
+          const data = [];
           for (let index = 0; index < value[i].row.length; index++) {
             const element = value[i].row[index];
             // console.log(element);
@@ -357,7 +331,7 @@ export class IncomeStatementFormComponent implements OnInit {
       if (value[i].row[2] == 'Expense') {
         // incomeorexpense is at index 2
         if (temp) {
-          let data = [];
+          const data = [];
           for (let index = 0; index < value[i].row.length; index++) {
             const element = value[i].row[index];
             // console.log(element);
@@ -368,7 +342,7 @@ export class IncomeStatementFormComponent implements OnInit {
           });
           temp = false;
         } else {
-          let data = [];
+          const data = [];
           for (let index = 0; index < value[i].row.length; index++) {
             const element = value[i].row[index];
             data.push(element);
@@ -396,6 +370,6 @@ export class IncomeStatementFormComponent implements OnInit {
         row: [null, null, null, null, 'Net Profit', profit.row[5]],
       });
     }
-    console.log(this.dataList);
+    // console.log(this.dataList);
   }
 }

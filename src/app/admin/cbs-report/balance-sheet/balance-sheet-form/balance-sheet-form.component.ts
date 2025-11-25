@@ -1,14 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
+import { Workbook } from 'exceljs';
+import { saveAs } from 'file-saver';
+import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 import { AlertService } from 'src/app/shared/services/alert.service';
-import { CommonService } from 'src/app/shared/services/common.service';
-import * as XLSX from 'xlsx';
+
 import { ResponseCodeEnum } from '../../../../shared/Entity/response.enum';
 import { IBalanceSheet } from '../../cbs-report-response.model';
 import { CbsReportService } from '../../cbs-report.service';
-import { formatNumberWithFourDecimals } from 'src/app/shared/common/common.constant';
 
 @Component({
   selector: 'app-general-ledger-form',
@@ -81,9 +82,27 @@ export class BalanceSheetFormComponent implements OnInit {
     // const expenseData = this.data.data.expense.data;
     // const incomeData = this.data.data.income.data;
 
-    const excelData = [];
+    // Build workbook with exceljs replicating the same structure
+    const wb = new Workbook();
+    const ws = wb.addWorksheet('Balance Sheet');
 
-    excelData.push([
+    // Column widths (11 columns including separator at index 6)
+    ws.columns = [
+      { width: 20 },
+      { width: 15 },
+      { width: 30 },
+      { width: 15 },
+      { width: 15 },
+      { width: 5 },
+      { width: 20 },
+      { width: 15 },
+      { width: 30 },
+      { width: 15 },
+      { width: 15 },
+    ];
+
+    // Header row
+    ws.addRow([
       'Balance Type',
       'GL Code',
       'Name',
@@ -97,158 +116,60 @@ export class BalanceSheetFormComponent implements OnInit {
       'Balance',
     ]);
 
-    const maxRows = Math.max(assetData.length, liabilityData.length); // expenseData.length, incomeData.length);
-
+    const maxRows = Math.max(assetData.length, liabilityData.length);
     for (let i = 0; i < maxRows; i++) {
       const assetRow = i < assetData.length ? assetData[i].row : ['', '', '', '', ''];
-      // const expenseRow =
-      //   i < expenseData.length ? expenseData[i].row : ['', '', '', ''];
       const liabilityRow = i < liabilityData.length ? liabilityData[i].row : ['', '', '', '', ''];
-      // const incomeRow =
-      //   i < incomeData.length ? incomeData[i].row : ['', '', '', ''];
 
       const assetBalance = assetRow[3] ? Number(assetRow[3]) : null;
-      // const expenseBalance = expenseRow[3] ? Number(expenseRow[3]) : null;
       const liabilityBalance = liabilityRow[3] ? Number(liabilityRow[3]) : null;
-      // const incomeBalance = incomeRow[3] ? Number(incomeRow[3]) : null;
-
-      // Check if rows are headers and append (Header) to name
-      const isAssetHeader = assetRow[4] === 'Header';
-      const isLiabilityHeader = liabilityRow[4] === 'Header';
 
       const assetName = assetRow[1] || '';
       const liabilityName = liabilityRow[1] || '';
       const assetAccountType = assetRow[4] || '';
       const liabilityAccountType = liabilityRow[4] || '';
 
-      excelData.push([
+      ws.addRow([
         assetRow[2] || '',
         assetRow[0] || '',
         assetName,
         assetAccountType,
         assetBalance,
-        '||', // Separator
+        '||',
         liabilityRow[2] || '',
         liabilityRow[0] || '',
         liabilityName,
         liabilityAccountType,
         liabilityBalance,
-        // '||', // Separator
-        // expenseRow[2] || '',
-        // expenseRow[0] || '',
-        // expenseRow[1] || '',
-        // expenseBalance,
-        // '||', // Separator
-        // incomeRow[2] || '',
-        // incomeRow[0] || '',
-        // incomeRow[1] || '',
-        // incomeBalance
       ]);
     }
 
+    // Totals
     const totalAsset = assetData.reduce(
       (sum: number, row: any) => (row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3])),
       0
     );
-    // const totalExpense = expenseData.reduce(
-    //   (sum: number, row: any) => sum + Number(row.row[3]),
-    //   0
-    // );
     const totalLiability = liabilityData.reduce(
       (sum: number, row: any) => (row?.row?.[4] === 'Header' ? sum : sum + Number(row.row[3])),
       0
     );
-    // const totalIncome = incomeData.reduce(
-    //   (sum: number, row: any) => sum + Number(row.row[3]),
-    //   0
-    // );
 
-    // const totalLiabilityIncome = totalLiability + totalIncome;
-    // const totalAssetsExpense = totalAsset + totalExpense;
+    ws.addRow(['Asset Total', '', '', '', totalAsset, '', 'Liability Total', '', '', '', totalLiability]);
 
-    excelData.push([
-      'Asset Total',
-      '',
-      '',
-      '',
-      totalAsset,
-      '',
-      'Liability Total',
-      '',
-      '',
-      '',
-      totalLiability,
-      // '',
-      // 'Expense Total',
-      // '',
-      // '',
-      // totalExpense,
-      // '',
-      // 'Income Total',
-      // '',
-      // '',
-      // totalIncome,
-    ]);
+    // Apply number format for balance columns (5 and 11)
+    ws.getColumn(5).numFmt = '#,##0.00';
+    ws.getColumn(11).numFmt = '#,##0.00';
 
-    // excelData.push([
-    //   '',
-    //   '',
-    //   '',
-    //   '',
-    //   '',
-    //   "Assets & Expense",
-    //   '',
-    //   '',
-    //   totalAssetsExpense,
-    // ]);
-
-    // excelData.push([
-    //   '',
-    //   '',
-    //   '',
-    //   '',
-    //   '',
-    //   "Liability & Income",
-    //   '',
-    //   '',
-    //   totalLiabilityIncome,
-    // ]);
-
-    const ws: XLSX.WorkSheet = XLSX.utils.aoa_to_sheet(excelData);
-
-    const colWidths = [
-      { wch: 20 }, // Balance Type
-      { wch: 15 }, // GL Code
-      { wch: 30 }, // Name
-      { wch: 15 }, // Type
-      { wch: 15 }, // Balance
-      { wch: 5 }, // Separator
-      { wch: 20 }, // Balance Type
-      { wch: 15 }, // GL Code
-      { wch: 30 }, // Name
-      { wch: 15 }, // Type
-      { wch: 15 }, // Balance
-    ];
-    ws['!cols'] = colWidths;
-
-    const range = XLSX.utils.decode_range(ws['!ref'] || 'A1');
-    for (let rowIdx = 1; rowIdx <= range.e.r; rowIdx++) {
-      const leftBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 4 });
-      if (ws[leftBalanceCell]) {
-        ws[leftBalanceCell].z = '#,##0.00';
-        ws[leftBalanceCell].t = 'n';
-      }
-
-      const rightBalanceCell = XLSX.utils.encode_cell({ r: rowIdx, c: 10 });
-      if (ws[rightBalanceCell]) {
-        ws[rightBalanceCell].z = '#,##0.00';
-        ws[rightBalanceCell].t = 'n';
-      }
-    }
-
-    const wb: XLSX.WorkBook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Balance Sheet');
-    XLSX.writeFile(wb, 'balance-sheet.xlsx');
+    // Export
+    wb.xlsx
+      .writeBuffer()
+      .then((buffer) => {
+        const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        saveAs(blob, 'balance-sheet.xlsx');
+      })
+      .catch(() => {
+        this.alertService.showCommonAlertMessage('Failed to generate the Excel file.');
+      });
   }
 
   initiateForm() {
@@ -274,7 +195,7 @@ export class BalanceSheetFormComponent implements OnInit {
         }
       },
       error: (err: any) => {
-        console.log(err);
+        this.alertService.showErrorMessage(err);
       },
     });
   }
