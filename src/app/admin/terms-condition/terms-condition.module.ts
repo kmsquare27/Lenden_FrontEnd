@@ -7,19 +7,18 @@ import { TermsConditionFormComponent } from './terms-condition-form/terms-condit
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { UIComponentModule } from 'src/app/uicomponent/uicomponent.module';
 import { NgxEditorModule } from 'ngx-editor';
+import { SharedModule } from 'src/app/shared/shared.module';
 
 @NgModule({
-  declarations: [
-    TermsConditionListComponent,
-    TermsConditionFormComponent
-  ],
+  declarations: [TermsConditionListComponent, TermsConditionFormComponent],
   imports: [
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
     UIComponentModule,
     NgxEditorModule,
-    TermsConditionRoutingModule
-  ]
+    SharedModule,
+    TermsConditionRoutingModule,
+  ],
 })
-export class TermsConditionModule { }
+export class TermsConditionModule {}
