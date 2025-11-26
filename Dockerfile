@@ -5,18 +5,17 @@ RUN apt-get update && apt-get install -y git
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm install --legacy-peer-deps
+RUN npm install
 
 COPY . .
-RUN npm run build
+RUN npm run build-uat
 
 
 ### Step 2: Use NGINX image to serve the Angular app ###
 FROM nginx:alpine
 ENV TZ=Asia/Dhaka
 
-COPY --from=build /app/dist/bs-wallet-admin /usr/share/nginx/html
-RUN chmod 777 -R /usr/share/nginx/html/assets
+COPY --from=build /app/dist/abg-admin-alpha/browser /usr/share/nginx/html
 COPY --from=build /app/docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
