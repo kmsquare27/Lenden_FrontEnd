@@ -22,14 +22,14 @@ COPY package.json package-lock.json ./
 RUN npm install --legacy-peer-deps
 
 COPY . .
-RUN npm run build
+RUN npm run build-uat
 
 
 ### Step 2: Use NGINX image to serve the Angular app ###
 FROM nginx:alpine
 ENV TZ=Asia/Dhaka
 
-COPY --from=build /app/dist/bs-wallet-admin /usr/share/nginx/html
+COPY --from=build /app/dist/abg-admin-alpha/browser /usr/share/nginx/html
 COPY --from=build /app/docker/nginx.conf /etc/nginx/conf.d/default.conf
 
 EXPOSE 80
