@@ -1,138 +1,174 @@
-<div class="flex flex-col gap-4">
-  <!-- Meta Information Card -->
-  <p-card styleClass="bg-surface-50">
-    <div class="flex flex-col gap-3">
-      <div class="flex items-center gap-2">
-        <span class="font-semibold text-surface-700">ID:</span>
-        <span class="text-surface-900">{{ requestDetails?.id }}</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="font-semibold text-surface-700">Created By:</span>
-        <span class="text-surface-900">{{
-          requestDetails?.createdByName
-            ? requestDetails?.createdByName + ' (' + requestDetails?.createdBy + ')'
-            : requestDetails?.createdBy
-        }}</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="font-semibold text-surface-700">Created At:</span>
-        <span class="text-surface-900">{{ requestDetails?.createdDate | date: 'MMM d, y h:mm a' }}</span>
+<p-card *ngIf="isRouteNavigation; else dialogContent">
+  <ng-template pTemplate="header">
+    <div class="flex items-center justify-between p-6 pb-0">
+      <h3 class="font-semibold m-0">Maker Checker Request</h3>
+    </div>
+  </ng-template>
+  <ng-container *ngTemplateOutlet="detailsContent"></ng-container>
+</p-card>
+
+<ng-template #dialogContent>
+  <ng-container *ngTemplateOutlet="detailsContent"></ng-container>
+</ng-template>
+
+<ng-template #detailsContent>
+  <div class="flex flex-col gap-6">
+    <!-- Section 1: Meta Information Card -->
+    <div class="bg-surface-50 rounded-lg p-6">
+      <div class="grid grid-cols-2 gap-x-16 gap-y-4">
+        <div>
+          <span class="text-gray-500 block">Feature Code: </span>
+          <span class="text-base font-semibold">{{ requestDetails?.featureCode }}</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Request ID: </span>
+          <span class="text-base font-semibold">{{ requestDetails?.id }}</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Created By: </span>
+          <span class="text-base font-semibold">{{ requestDetails?.createdByName || requestDetails?.createdBy }}</span>
+        </div>
+        <div>
+          <span class="text-gray-500 block">Created At: </span>
+          <span class="text-base font-semibold">{{ requestDetails?.createdDate | date: 'MMM dd, y | h:mm a' }}</span>
+        </div>
       </div>
     </div>
-  </p-card>
 
-  <!-- Details Section -->
-  <div class="flex flex-col gap-3">
-    <div class="flex items-center justify-between">
-      <h3 class="text-xl font-semibold m-0">Details</h3>
-      <p-button
-        [label]="isRawData ? 'Table View' : 'Raw View'"
-        icon="pi pi-sync"
-        [text]="true"
-        size="small"
-        (onClick)="toggleView()"
-      />
-    </div>
+    <p-divider />
 
-    <pre class="bg-surface-50 p-4 rounded text-sm overflow-auto" *ngIf="isRawData">{{ payload | json }}</pre>
-
-    <div *ngIf="isPermissionData(payload) && !isRawData && isNewRoleStructure()" class="flex flex-col gap-2">
-      <div class="flex items-center gap-2">
-        <span class="font-semibold">Role Name:</span>
-        <span>{{ payload.roleName }}</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="font-semibold">Active Status:</span>
-        <p-tag
-          [value]="payload.isActive ? 'Active' : 'Inactive'"
-          [severity]="payload.isActive ? 'success' : 'danger'"
+    <!-- Section 2: Payload Details -->
+    <div class="flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <h4 class="text-lg font-semibold m-0">Payload Details</h4>
+        <p-button
+          [label]="isRawData ? 'Table View' : 'Raw View'"
+          icon="pi pi-sync"
+          [text]="true"
+          size="small"
+          (onClick)="toggleView()"
         />
       </div>
-    </div>
 
-    <!-- Custom table for transaction amount charge slab features -->
-    <div
-      *ngIf="isTransactionAmountChargeSlab() && payload?.wallets && isArray(payload.wallets)"
-      class="flex flex-col gap-3"
-    >
-      <h4 class="text-lg font-semibold m-0">{{ payload.title }}</h4>
-      <div class="flex items-center gap-2">
-        <span class="font-semibold">Mode:</span>
-        <p-tag [value]="payload.mode" severity="info" />
+      <!-- Raw JSON View -->
+      <div *ngIf="isRawData" class="bg-surface-100 p-4 rounded-lg font-mono text-sm overflow-x-auto">
+        <pre class="whitespace-pre-wrap break-words m-0">{{ payload | json }}</pre>
       </div>
 
-      <p-table [value]="payload.wallets" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '100%' }">
-        <ng-template #header>
-          <tr>
-            <th class="font-semibold">#</th>
-            <th class="font-semibold">Wallet Name</th>
-            <th class="font-semibold">Priority</th>
-            <th class="font-semibold">Charge Type</th>
-            <th *ngIf="payload.mode === 'No Slab Mode'" class="font-semibold">Charge Value</th>
-            <th *ngIf="payload.mode === 'Slab Mode'" class="font-semibold">Slab Config(s)</th>
-          </tr>
-        </ng-template>
-        <ng-template #body let-wallet>
-          <tr>
-            <td>{{ wallet.walletNumber }}</td>
-            <td>{{ wallet.walletName }}</td>
-            <td>{{ wallet.priority }}</td>
-            <td>{{ wallet.chargeType }}</td>
-            <td *ngIf="payload.mode === 'No Slab Mode'">
-              {{ wallet.chargeType === 'Percentage' ? wallet.percentageCharge + '%' : wallet.fixedCharge }}
-            </td>
-            <td *ngIf="payload.mode === 'Slab Mode'">
-              <p-table [value]="wallet.slabConfigs" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '100%' }">
-                <ng-template #header>
-                  <tr>
-                    <th class="font-semibold">Slab</th>
-                    <th class="font-semibold">Min Amount</th>
-                    <th class="font-semibold">Max Amount</th>
-                    <th class="font-semibold">Type</th>
-                    <th class="font-semibold">Value</th>
-                  </tr>
-                </ng-template>
-                <ng-template #body let-slab>
-                  <tr>
-                    <td>{{ slab.slabNumber }}</td>
-                    <td>{{ slab.minAmount }}</td>
-                    <td>{{ slab.maxAmount }}</td>
-                    <td>{{ slab.chargeType }}</td>
-                    <td>
-                      {{ slab.chargeType === 'Percentage' ? slab.percentageCharge + '%' : slab.fixedCharge }}
-                    </td>
-                  </tr>
-                </ng-template>
-              </p-table>
-            </td>
-          </tr>
-        </ng-template>
-      </p-table>
-    </div>
+      <!-- Role Permission Data (New Structure) -->
+      <div *ngIf="isPermissionData(payload) && !isRawData && isNewRoleStructure()" class="flex flex-col gap-4 p-2">
+        <div class="grid grid-cols-2 gap-x-16 gap-y-4">
+          <div>
+            <p class="text-gray-500 mb-1">Role Name:</p>
+            <p class="text-base font-semibold">{{ payload.roleName }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 mb-1">Active Status:</p>
+            <app-status-badge [value]="payload.isActive ? 'Active' : 'Inactive'" [rounded]="true" size="normal" />
+          </div>
+        </div>
+      </div>
 
-    <p-table
-      *ngIf="payload && !isRawData && !isPermissionData(payload)"
-      [value]="isArray(payload) ? payload : [payload]"
-      styleClass="p-datatable-sm"
-      [tableStyle]="{ 'min-width': '100%' }"
-    >
-      <ng-template #header>
-        <tr>
-          <th class="font-semibold w-1/3">Key</th>
-          <th class="font-semibold">Value</th>
-        </tr>
-      </ng-template>
-      <ng-template #body let-item>
-        <ng-container *ngFor="let displayData of item | keyvalue; trackBy: trackByKey">
-          <tr>
-            <td class="font-semibold min-w-[200px]">{{ displayData.key | cameltoTitleCase }}</td>
-            <td>{{ displayData.value }}</td>
-          </tr>
-        </ng-container>
-      </ng-template>
-    </p-table>
+      <!-- Transaction Amount Charge Slab Section -->
+      <div
+        *ngIf="isTransactionAmountChargeSlab() && payload?.wallets && isArray(payload.wallets)"
+        class="flex flex-col gap-4 p-2"
+      >
+        <div class="grid grid-cols-2 gap-x-16 gap-y-4">
+          <div>
+            <p class="text-gray-500 mb-1">Title:</p>
+            <p class="text-base font-semibold">{{ payload.title }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 mb-1">Mode:</p>
+            <p-tag [value]="payload.mode" severity="info" />
+          </div>
+        </div>
 
-    <!-- <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData">
+        <p-divider />
+
+        <h5 class="text-base font-semibold m-0">Wallet Configuration</h5>
+        <p-table
+          [value]="payload.wallets"
+          styleClass="p-datatable-sm p-datatable-striped"
+          [tableStyle]="{ 'min-width': '100%' }"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="font-semibold">#</th>
+              <th class="font-semibold">Wallet Name</th>
+              <th class="font-semibold">Priority</th>
+              <th class="font-semibold">Charge Type</th>
+              <th *ngIf="payload.mode === 'No Slab Mode'" class="font-semibold">Charge Value</th>
+              <th *ngIf="payload.mode === 'Slab Mode'" class="font-semibold">Slab Config(s)</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-wallet>
+            <tr>
+              <td>{{ wallet.walletNumber }}</td>
+              <td>{{ wallet.walletName }}</td>
+              <td>{{ wallet.priority }}</td>
+              <td>{{ wallet.chargeType }}</td>
+              <td *ngIf="payload.mode === 'No Slab Mode'">
+                {{ wallet.chargeType === 'Percentage' ? wallet.percentageCharge + '%' : wallet.fixedCharge }}
+              </td>
+              <td *ngIf="payload.mode === 'Slab Mode'">
+                <p-table
+                  [value]="wallet.slabConfigs"
+                  styleClass="p-datatable-sm"
+                  [tableStyle]="{ 'min-width': '100%' }"
+                >
+                  <ng-template pTemplate="header">
+                    <tr>
+                      <th class="font-semibold">Slab</th>
+                      <th class="font-semibold">Min Amount</th>
+                      <th class="font-semibold">Max Amount</th>
+                      <th class="font-semibold">Type</th>
+                      <th class="font-semibold">Value</th>
+                    </tr>
+                  </ng-template>
+                  <ng-template pTemplate="body" let-slab>
+                    <tr>
+                      <td>{{ slab.slabNumber }}</td>
+                      <td>{{ slab.minAmount }}</td>
+                      <td>{{ slab.maxAmount }}</td>
+                      <td>{{ slab.chargeType }}</td>
+                      <td>
+                        {{ slab.chargeType === 'Percentage' ? slab.percentageCharge + '%' : slab.fixedCharge }}
+                      </td>
+                    </tr>
+                  </ng-template>
+                </p-table>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+      <div class="p-2">
+        <!-- Generic Key-Value Table -->
+        <p-table
+          *ngIf="payload && !isRawData && !isPermissionData(payload)"
+          [value]="isArray(payload) ? payload : [payload]"
+          styleClass="p-datatable-sm p-datatable-striped"
+          [tableStyle]="{ 'min-width': '100%' }"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="font-semibold w-1/3">Key</th>
+              <th class="font-semibold">Value</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <ng-container *ngFor="let displayData of item | keyvalue; trackBy: trackByKey">
+              <tr>
+                <td class="font-semibold min-w-[200px]">{{ displayData.key | cameltoTitleCase }}</td>
+                <td>{{ displayData.value }}</td>
+              </tr>
+            </ng-container>
+          </ng-template>
+        </p-table>
+
+        <!-- <table class="table table-sm table-responsive table-bordered my-3" *ngIf="payload && !isRawData">
         <thead>
           <tr>
             <th>Key</th>
@@ -170,7 +206,7 @@
           </ng-container>
         </tbody>
       </table> -->
-    <!-- <table
+        <!-- <table
         class="table table-striped"
         *ngIf="isPermissionData(payload) && !isRawData"
       >
@@ -197,217 +233,258 @@
           </tr>
         </tbody>
       </table> -->
-    <p-table
-      *ngIf="isPermissionData(payload) && !isRawData"
-      [value]="isNewRoleStructure() ? payload.menuPermissions : payload"
-      styleClass="p-datatable-striped p-datatable-sm"
-      [tableStyle]="{ 'min-width': '100%' }"
-    >
-      <ng-template #header>
-        <tr>
-          <th class="font-semibold">Menu Name</th>
-          <th *ngIf="hasSubMenuName()" class="font-semibold">Sub Menu Name</th>
-          <th class="font-semibold">View</th>
-          <th class="font-semibold">Create</th>
-          <th class="font-semibold">Update</th>
-        </tr>
-      </ng-template>
-      <ng-template #body let-item>
-        <tr>
-          <td>{{ item.menuName }}</td>
-          <td *ngIf="hasSubMenuName()">{{ item.subMenuName || '-' }}</td>
-          <td>{{ item.browsePermission }}</td>
-          <td>{{ item.createPermission }}</td>
-          <td>{{ item.modifyPermission }}</td>
-        </tr>
-      </ng-template>
-    </p-table>
+        <!-- Permission Data Table -->
+        <p-table
+          *ngIf="isPermissionData(payload) && !isRawData"
+          [value]="isNewRoleStructure() ? payload.menuPermissions : payload"
+          styleClass="p-datatable-striped p-datatable-sm"
+          [tableStyle]="{ 'min-width': '100%' }"
+        >
+          <ng-template pTemplate="header">
+            <tr>
+              <th class="font-semibold">Menu Name</th>
+              <th *ngIf="hasSubMenuName()" class="font-semibold">Sub Menu Name</th>
+              <th class="font-semibold">View</th>
+              <th class="font-semibold">Create</th>
+              <th class="font-semibold">Update</th>
+            </tr>
+          </ng-template>
+          <ng-template pTemplate="body" let-item>
+            <tr>
+              <td>{{ item.menuName }}</td>
+              <td *ngIf="hasSubMenuName()">{{ item.subMenuName || '-' }}</td>
+              <td>
+                <i
+                  class="pi"
+                  [ngClass]="item.browsePermission ? 'pi-check text-green-600' : 'pi-times text-red-500'"
+                ></i>
+              </td>
+              <td>
+                <i
+                  class="pi"
+                  [ngClass]="item.createPermission ? 'pi-check text-green-600' : 'pi-times text-red-500'"
+                ></i>
+              </td>
+              <td>
+                <i
+                  class="pi"
+                  [ngClass]="item.modifyPermission ? 'pi-check text-green-600' : 'pi-times text-red-500'"
+                ></i>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
 
-    <p-table
-      *ngIf="payload && !isRawData && !monthend_process && !isPermissionData(payload)"
-      [value]="[{}]"
-      styleClass="p-datatable-sm"
-      [tableStyle]="{ 'min-width': '100%' }"
-    >
-      <ng-template #body>
-        <ng-container *ngFor="let displayData of dataKeys; trackBy: trackByIndex">
-          <ng-container *ngIf="isObject(payload[displayData])">
-            <tr *ngFor="let nestedData of payload[displayData] | keyvalue; trackBy: trackByKey">
-              <td class="font-semibold w-1/3">{{ nestedData.key | cameltoTitleCase }}</td>
-              <td>{{ booleanToString(nestedData.value) }}</td>
-            </tr>
-          </ng-container>
-          <ng-container *ngIf="isArray(payload[displayData]) && !isArrayOfObjects(payload[displayData])">
-            <tr>
-              <td class="font-semibold w-1/3">{{ displayData | titlecase }}</td>
-              <td [innerHTML]="payload[displayData]"></td>
-            </tr>
-          </ng-container>
-          <ng-container *ngIf="isArray(payload[displayData]) && isArrayOfObjects(payload[displayData])">
-            <tr>
-              <td colspan="2" class="font-semibold bg-surface-50">{{ displayData | titlecase }}</td>
-            </tr>
-            <ng-container *ngFor="let item of payload[displayData]; trackBy: trackByIndex">
-              <tr *ngFor="let nestedData of item | keyvalue; trackBy: trackByKey">
-                <td class="font-semibold w-1/3 pl-6">{{ nestedData.key }}</td>
-                <td>{{ nestedData.value }}</td>
-              </tr>
+        <!-- Nested Object/Array Data Table -->
+        <p-table
+          *ngIf="payload && !isRawData && !monthend_process && !isPermissionData(payload)"
+          [value]="[{}]"
+          styleClass="p-datatable-sm p-datatable-striped"
+          [tableStyle]="{ 'min-width': '100%' }"
+        >
+          <ng-template pTemplate="body">
+            <ng-container *ngFor="let displayData of dataKeys; trackBy: trackByIndex">
+              <ng-container *ngIf="isObject(payload[displayData])">
+                <tr *ngFor="let nestedData of payload[displayData] | keyvalue; trackBy: trackByKey">
+                  <td class="font-semibold w-1/3">{{ nestedData.key | cameltoTitleCase }}</td>
+                  <td>{{ booleanToString(nestedData.value) }}</td>
+                </tr>
+              </ng-container>
+              <ng-container *ngIf="isArray(payload[displayData]) && !isArrayOfObjects(payload[displayData])">
+                <tr>
+                  <td class="font-semibold w-1/3">{{ displayData | titlecase }}</td>
+                  <td [innerHTML]="payload[displayData]"></td>
+                </tr>
+              </ng-container>
+              <ng-container *ngIf="isArray(payload[displayData]) && isArrayOfObjects(payload[displayData])">
+                <tr>
+                  <td colspan="2" class="font-semibold bg-surface-100">{{ displayData | titlecase }}</td>
+                </tr>
+                <ng-container *ngFor="let item of payload[displayData]; trackBy: trackByIndex">
+                  <tr *ngFor="let nestedData of item | keyvalue; trackBy: trackByKey">
+                    <td class="font-semibold w-1/3 pl-6">{{ nestedData.key }}</td>
+                    <td>{{ nestedData.value }}</td>
+                  </tr>
+                </ng-container>
+              </ng-container>
+              <ng-container *ngIf="!isArray(payload[displayData]) && !isObject(payload[displayData])">
+                <tr>
+                  <td class="font-semibold w-1/3">{{ displayData }}</td>
+                  <td>{{ booleanToString(payload[displayData]) }}</td>
+                </tr>
+              </ng-container>
             </ng-container>
-          </ng-container>
-          <ng-container *ngIf="!isArray(payload[displayData]) && !isObject(payload[displayData])">
-            <tr>
-              <td class="font-semibold w-1/3">{{ displayData }}</td>
-              <td>{{ booleanToString(payload[displayData]) }}</td>
-            </tr>
-          </ng-container>
-        </ng-container>
-      </ng-template>
-    </p-table>
+          </ng-template>
+        </p-table>
 
-    <p-table
-      *ngIf="monthend_process && !isRawData"
-      [value]="payload"
-      styleClass="p-datatable-sm"
-      [tableStyle]="{ 'min-width': '100%' }"
-    >
-      <ng-template #body let-data>
-        <tr>
-          <td class="font-semibold w-1/3">Name</td>
-          <td>{{ data.name }}</td>
-        </tr>
-        <tr>
-          <td class="font-semibold w-1/3">Amount</td>
-          <td>{{ data.amount }}</td>
-        </tr>
-        <tr>
-          <td class="font-semibold w-1/3">Type</td>
-          <td>{{ data.type }}</td>
-        </tr>
-        <tr>
-          <td colspan="2" class="!p-0"></td>
-        </tr>
-      </ng-template>
-    </p-table>
-
-    <!-- Merchant charge configuration -->
-    <div *ngIf="isMerchantChargeConfig && !isRawData" class="flex flex-col gap-4">
-      <h4 class="text-lg font-semibold m-0">Merchant Charge Configuration</h4>
-
-      <!-- Basic Info -->
-      <p-table [value]="[payload]" styleClass="p-datatable-sm" [tableStyle]="{ 'min-width': '100%' }">
-        <ng-template #body let-data>
-          <tr>
-            <td class="font-semibold w-1/3">Transaction Feature Code</td>
-            <td>{{ data.transactionFeatureCode }}</td>
-          </tr>
-          <tr>
-            <td class="font-semibold w-1/3">Configuration Type</td>
-            <td>{{ data.configurationType }}</td>
-          </tr>
-          <tr>
-            <td class="font-semibold w-1/3">Configuration Identity</td>
-            <td>{{ data.configurationIdentity }}</td>
-          </tr>
-        </ng-template>
-      </p-table>
-
-      <!-- New Charges -->
-      <div *ngIf="payload.chargeSlabAddRequestList?.length > 0" class="flex flex-col gap-2">
-        <h5 class="text-base font-semibold m-0">New Charges</h5>
+        <!-- Month End Process Table -->
         <p-table
-          [value]="payload.chargeSlabAddRequestList"
-          styleClass="p-datatable-sm"
+          *ngIf="monthend_process && !isRawData"
+          [value]="payload"
+          styleClass="p-datatable-sm p-datatable-striped"
           [tableStyle]="{ 'min-width': '100%' }"
         >
-          <ng-template #header>
+          <ng-template pTemplate="body" let-data>
             <tr>
-              <th class="font-semibold">ID</th>
-              <th class="font-semibold">Min Amount</th>
-              <th class="font-semibold">Max Amount</th>
-              <th class="font-semibold">Fixed Charge</th>
-              <th class="font-semibold">Percentage Charge</th>
-              <th class="font-semibold">Charge Selector</th>
+              <td class="font-semibold w-1/3">Name</td>
+              <td>{{ data.name }}</td>
             </tr>
-          </ng-template>
-          <ng-template #body let-charge>
             <tr>
-              <td>{{ charge.id }}</td>
-              <td>{{ charge.minAmount }}</td>
-              <td>{{ charge.maxAmount }}</td>
-              <td>{{ charge.fixedChargeValue }}</td>
-              <td>{{ charge.percentageCharge }}</td>
-              <td>{{ charge.chargeSelector }}</td>
+              <td class="font-semibold w-1/3">Amount</td>
+              <td>{{ data.amount }}</td>
+            </tr>
+            <tr>
+              <td class="font-semibold w-1/3">Type</td>
+              <td>{{ data.type }}</td>
+            </tr>
+            <tr>
+              <td colspan="2" class="!p-0"></td>
             </tr>
           </ng-template>
         </p-table>
       </div>
 
-      <!-- Updated Charges -->
-      <div *ngIf="payload.chargeSlabUpdateRequestList?.length > 0" class="flex flex-col gap-2">
-        <h5 class="text-base font-semibold m-0">Updated Charges</h5>
-        <p-table
-          [value]="payload.chargeSlabUpdateRequestList"
-          styleClass="p-datatable-sm"
-          [tableStyle]="{ 'min-width': '100%' }"
-        >
-          <ng-template #header>
-            <tr>
-              <th class="font-semibold">Min Amount</th>
-              <th class="font-semibold">Max Amount</th>
-              <th class="font-semibold">Fixed Charge</th>
-              <th class="font-semibold">Percentage Charge</th>
-              <th class="font-semibold">Charge Selector</th>
-            </tr>
-          </ng-template>
-          <ng-template #body let-charge>
-            <tr>
-              <td>{{ charge.minAmount }}</td>
-              <td>{{ charge.maxAmount }}</td>
-              <td>{{ charge.fixedChargeValue }}</td>
-              <td>{{ charge.percentageCharge }}</td>
-              <td>{{ charge.chargeSelector }}</td>
-            </tr>
-          </ng-template>
-        </p-table>
-      </div>
+      <!-- Merchant Charge Configuration Section -->
+      <div *ngIf="isMerchantChargeConfig && !isRawData" class="flex flex-col gap-4 p-2">
+        <p-divider align="left">
+          <span class="font-semibold text-primary-600">Merchant Charge Configuration</span>
+        </p-divider>
 
-      <!-- Deleted Charges -->
-      <div *ngIf="payload.chargeSlabDeleteList?.length > 0" class="flex flex-col gap-2">
-        <h5 class="text-base font-semibold m-0">Deleted Charge IDs</h5>
-        <div class="p-3 bg-surface-50 rounded">
-          <p-tag [value]="payload.chargeSlabDeleteList.join(', ')" severity="danger" />
+        <!-- Basic Info Grid -->
+        <div class="grid grid-cols-2 gap-x-16 gap-y-4">
+          <div>
+            <p class="text-gray-500 mb-1">Transaction Feature Code:</p>
+            <p class="text-base font-semibold">{{ payload.transactionFeatureCode }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 mb-1">Configuration Type:</p>
+            <p class="text-base font-semibold">{{ payload.configurationType }}</p>
+          </div>
+          <div>
+            <p class="text-gray-500 mb-1">Configuration Identity:</p>
+            <p class="text-base font-semibold">{{ payload.configurationIdentity }}</p>
+          </div>
+        </div>
+
+        <!-- New Charges -->
+        <div *ngIf="payload.chargeSlabAddRequestList?.length > 0" class="flex flex-col gap-3 p-2">
+          <h5 class="text-base font-semibold m-0 text-green-600"><i class="pi pi-plus-circle mr-2"></i>New Charges</h5>
+          <p-table
+            [value]="payload.chargeSlabAddRequestList"
+            styleClass="p-datatable-sm p-datatable-striped"
+            [tableStyle]="{ 'min-width': '100%' }"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="font-semibold">ID</th>
+                <th class="font-semibold">Min Amount</th>
+                <th class="font-semibold">Max Amount</th>
+                <th class="font-semibold">Fixed Charge</th>
+                <th class="font-semibold">Percentage Charge</th>
+                <th class="font-semibold">Charge Selector</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-charge>
+              <tr>
+                <td>{{ charge.id }}</td>
+                <td>{{ charge.minAmount }}</td>
+                <td>{{ charge.maxAmount }}</td>
+                <td>{{ charge.fixedChargeValue }}</td>
+                <td>{{ charge.percentageCharge }}</td>
+                <td>{{ charge.chargeSelector }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+
+        <!-- Updated Charges -->
+        <div *ngIf="payload.chargeSlabUpdateRequestList?.length > 0" class="flex flex-col gap-3 p-2">
+          <h5 class="text-base font-semibold m-0 text-blue-600"><i class="pi pi-pencil mr-2"></i>Updated Charges</h5>
+          <p-table
+            [value]="payload.chargeSlabUpdateRequestList"
+            styleClass="p-datatable-sm p-datatable-striped"
+            [tableStyle]="{ 'min-width': '100%' }"
+          >
+            <ng-template pTemplate="header">
+              <tr>
+                <th class="font-semibold">Min Amount</th>
+                <th class="font-semibold">Max Amount</th>
+                <th class="font-semibold">Fixed Charge</th>
+                <th class="font-semibold">Percentage Charge</th>
+                <th class="font-semibold">Charge Selector</th>
+              </tr>
+            </ng-template>
+            <ng-template pTemplate="body" let-charge>
+              <tr>
+                <td>{{ charge.minAmount }}</td>
+                <td>{{ charge.maxAmount }}</td>
+                <td>{{ charge.fixedChargeValue }}</td>
+                <td>{{ charge.percentageCharge }}</td>
+                <td>{{ charge.chargeSelector }}</td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+
+        <!-- Deleted Charges -->
+        <div *ngIf="payload.chargeSlabDeleteList?.length > 0" class="flex flex-col gap-3">
+          <h5 class="text-base font-semibold m-0 text-red-600"><i class="pi pi-trash mr-2"></i>Deleted Charge IDs</h5>
+          <div class="flex flex-wrap gap-2 p-4 bg-red-50 rounded-lg">
+            <p-tag
+              *ngFor="let id of payload.chargeSlabDeleteList; trackBy: trackByIndex"
+              [value]="id"
+              severity="danger"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Description/Remarks Section -->
+    <div class="flex flex-col gap-2" *ngIf="requestDetails?.remarksDetails">
+      <p-divider />
+      <div>
+        <p class="text-gray-500 mb-1">Description:</p>
+        <div class="text-base font-semibold border rounded p-4" [innerHTML]="requestDetails?.remarksDetails"></div>
+      </div>
+    </div>
+
+    <!-- Action Buttons Section (Sticky) -->
+    <div *ngIf="!hideButtons" class="w-full">
+      <div class="flex flex-col gap-4">
+        <div class="flex flex-col gap-2">
+          <label for="remarks" class="font-medium text-gray-700">Remarks <span class="text-red-500">*</span></label>
+          <textarea
+            pInputTextarea
+            id="remarks"
+            placeholder="Enter your remarks here..."
+            name="remarks"
+            [(ngModel)]="remarks"
+            [maxlength]="300"
+            rows="3"
+            class="w-full"
+          ></textarea>
+          <small class="text-gray-500 text-right">{{ remarks?.length || 0 }}/300</small>
+        </div>
+        <div class="flex gap-3 justify-end">
+          <p-button
+            label="Reject"
+            icon="pi pi-times"
+            severity="danger"
+            [outlined]="true"
+            [disabled]="remarks === ''"
+            (onClick)="updateStatus(requestDetails?.id, 0)"
+          />
+          <p-button
+            label="Approve"
+            icon="pi pi-check"
+            [disabled]="remarks === ''"
+            (onClick)="updateStatus(requestDetails?.id, 1)"
+          />
         </div>
       </div>
     </div>
   </div>
+</ng-template>
 
-  <!-- Description -->
-  <div class="flex flex-col gap-2" *ngIf="requestDetails?.remarksDetails">
-    <span class="font-semibold text-surface-700">Description:</span>
-    <div class="text-surface-900" [innerHTML]="requestDetails?.remarksDetails"></div>
-  </div>
-
-  <!-- Action Buttons -->
-  <div *ngIf="!hideButtons" class="flex flex-col gap-6 mt-2">
-    <input pInputText placeholder="Remarks" name="remarks" type="text" [(ngModel)]="remarks" class="w-full" />
-    <div class="flex gap-2 items-end self-end">
-      <p-button
-        label="Reject"
-        icon="pi pi-times"
-        severity="danger"
-        variant="outlined"
-        [disabled]="remarks === ''"
-        (onClick)="updateStatus(requestDetails?.id, 0)"
-        styleClass="flex-1"
-      />
-      <p-button
-        label="Approve"
-        icon="pi pi-check"
-        severity="primary"
-        [disabled]="remarks === ''"
-        (onClick)="updateStatus(requestDetails?.id, 1)"
-        styleClass="flex-1"
-      />
-    </div>
-  </div>
-</div>
+<p-confirmdialog />

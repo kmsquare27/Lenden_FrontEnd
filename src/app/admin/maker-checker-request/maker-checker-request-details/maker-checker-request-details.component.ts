@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Location } from '@angular/common';
+import { Component, OnInit, Optional } from '@angular/core';
 import { Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { DynamicDialogRef, DynamicDialogConfig } from 'primeng/dynamicdialog';
 import { TempRequestService } from 'src/app/core/services/temp-request.service';
 import { AlertService } from 'src/app/shared/services/alert.service';
+import { ConfirmationDialogService } from 'src/app/shared/services/confirmation-dialog.service';
 
 @Component({
   selector: 'app-maker-checker-request-details',
@@ -21,18 +23,36 @@ export class MakerCheckerRequestDetailsComponent implements OnInit {
   isMerchantChargeConfig = false;
 
   hideButtons: boolean = false;
+  isRouteNavigation: boolean = false;
 
   constructor(
-    public dialogRef: DynamicDialogRef,
-    public dialogConfig: DynamicDialogConfig,
+    @Optional() public dialogRef: DynamicDialogRef,
+    @Optional() public dialogConfig: DynamicDialogConfig,
     public router: Router,
+    private location: Location,
     private alertService: AlertService,
-    private confirmationService: ConfirmationService,
+    private confirmationService: ConfirmationDialogService,
     private tempRequestService: TempRequestService
   ) {}
 
   ngOnInit() {
-    this.requestDetails = this.dialogConfig.data;
+    // First check history.state for route navigation data
+    const state = history.state as { details: any };
+    if (state?.details) {
+      this.requestDetails = state.details;
+      this.isRouteNavigation = true;
+    }
+
+    // If not from router state, try to get from dialog config (backwards compatibility)
+    if (!this.requestDetails && this.dialogConfig?.data) {
+      this.requestDetails = this.dialogConfig.data;
+    }
+
+    // Redirect back if no details data available
+    if (!this.requestDetails) {
+      this.router.navigate(['/admin/requests/pending']);
+      return;
+    }
 
     // Parse the displayData which contains our payload
     // this.payload = JSON.parse(this.requestDetails?.displayData);
@@ -135,29 +155,39 @@ export class MakerCheckerRequestDetailsComponent implements OnInit {
   }
 
   updateStatus(id: any, status: any) {
-    const type = status === 1 ? 'Approve' : 'Reject';
     const remarks = this.remarks;
     this.confirmationService.confirm({
-      message: `Are you sure that you want to ${type}?`,
+      message: `Are you sure that you want to ${status === 1 ? 'Approve' : 'Reject'}?`,
       header: 'Update Status',
-      icon: 'pi pi-exclamation-circle',
-      rejectButtonStyleClass: status === 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      acceptButtonStyleClass: status !== 1 ? 'confirm-dialog__accept' : 'confirm-dialog__reject',
-      accept: () => {
-        this.tempRequestService.checkRequest(id, status, remarks).subscribe({
-          next: (res: any) => {
-            this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
-            this.dialogRef.close();
-          },
-          error: (err: any) => {
-            this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
-          },
-        });
+      acceptButtonProps: {
+        label: `Yes, ${status === 1 ? 'Approve' : 'Reject'}`,
+        icon: status === 1 ? 'pi pi-check' : 'pi pi-times',
       },
-      reject: () => {
-        this.alertService.showWarningMessage();
+      accept: () => {
+        this.updateRequestStatus(id, status, remarks);
       },
     });
+  }
+
+  private updateRequestStatus(id: any, status: any, remarks: any) {
+    this.tempRequestService.checkRequest(id, status, remarks).subscribe({
+      next: (res: any) => {
+        this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
+        if (this.isRouteNavigation) {
+          this.router.navigate(['/admin/requests/pending']);
+        } else if (this.dialogRef) {
+          this.dialogRef.close();
+        }
+      },
+    });
+  }
+
+  goBack(): void {
+    if (this.isRouteNavigation) {
+      this.location.back();
+    } else if (this.dialogRef) {
+      this.dialogRef.close();
+    }
   }
 
   isNewRoleStructure(): boolean {
