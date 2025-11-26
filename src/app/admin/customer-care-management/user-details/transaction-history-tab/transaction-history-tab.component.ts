@@ -1,9 +1,8 @@
 /* eslint-disable no-unsafe-optional-chaining */
 import { Component, Input, OnInit, OnDestroy, ViewChild, ChangeDetectorRef } from '@angular/core';
 import saveAs from 'file-saver';
-import { TableLazyLoadEvent } from 'primeng/table';
 import { OverlayPanel } from 'primeng/overlaypanel';
-import { Table } from 'primeng/table';
+import { TableLazyLoadEvent, Table } from 'primeng/table';
 import { Subject, takeUntil, forkJoin, of, catchError } from 'rxjs';
 import { ChargeService } from 'src/app/admin/charges-fees/charge.service';
 import { TransactionFeatureService } from 'src/app/admin/transaction/transaction-feature/transaction-feature.service';
@@ -156,7 +155,7 @@ export class TransactionHistoryTabComponent implements OnInit, OnDestroy {
     );
   }
 
-  onFieldChange(event: string, field: keyof TransactionHistoryFilter) {
+  onFieldChange(event: any, field: keyof TransactionHistoryFilter) {
     (this.queryModel as any)[field] = event.trim();
 
     if (!(this.queryModel[field] as string)) {
