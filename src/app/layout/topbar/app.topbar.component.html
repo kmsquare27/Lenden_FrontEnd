@@ -1,7 +1,7 @@
 <div class="layout-topbar flex items-center">
   <div class="flex items-center gap-2 w-[18.57rem] -ml-4 justify-center">
     <a class="layout-topbar-logo min-w-0 py-1" [routerLink]="[homeRoute]">
-      <img src="../../assets/images/logo/Telecash_logo_small.svg" alt="logo" class="w-auto !h-[3.4rem]" />
+      <img src="../../assets/images/logo/lendenLogo.svg" alt="logo" class="w-auto !max-h-[4rem]" />
     </a>
   </div>
   <p-button
@@ -14,7 +14,7 @@
     (onClick)="layoutService.onMenuToggle()"
   />
 
-  <!-- <app-breadcrumb></app-breadcrumb> -->
+  <app-breadcrumb></app-breadcrumb>
   <p-button
     #topbarmenubutton
     icon="pi pi-ellipsis-v"
