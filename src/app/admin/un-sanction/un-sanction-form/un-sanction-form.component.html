@@ -1,13 +1,19 @@
+<!-- eslint-disable @angular-eslint/template/elements-content -->
 <div class="col-12">
   <div class="card min-h-screen">
     <section class="user-list-header flex justify-between items-center mb-2">
       <div class="user-list-header__title text-left text-xl">
         <h3>Sanction Screening Edit</h3>
       </div>
-      <button *ngIf="hasSanctionResponse()" pButton type="button" label="View Response" class="p-button-outlined p-button-sm"
-          (click)="openSanctionResponseDialog()"></button>
+      <button
+        *ngIf="hasSanctionResponse()"
+        pButton
+        type="button"
+        label="View Response"
+        class="p-button-outlined p-button-sm"
+        (click)="openSanctionResponseDialog()"
+      ></button>
     </section>
-   
 
     <div class="col-12">
       <form [formGroup]="editForm" (ngSubmit)="saveFormData()" class="form-container">
@@ -35,15 +41,27 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="currentSanctionState">Current Sanction State</label>
-            <input pInputText id="currentSanctionState" type="text" [value]="sanctionStateDescription || '-'"
-              readonly />
+            <input
+              pInputText
+              id="currentSanctionState"
+              type="text"
+              [value]="sanctionStateDescription || '-'"
+              readonly
+            />
           </div>
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100">
             <label for="sanctionState">Decision <span class="text-danger">*</span></label>
-            <p-dropdown id="sanctionState" formControlName="sanctionState" [options]="availableStateOptions"
-              optionLabel="description" optionValue="code" placeholder="Select decision" [showClear]="false"
-              [disabled]="isSanctionStateReadOnly()"></p-dropdown>
+            <p-dropdown
+              id="sanctionState"
+              formControlName="sanctionState"
+              [options]="availableStateOptions"
+              optionLabel="description"
+              optionValue="code"
+              placeholder="Select decision"
+              [showClear]="false"
+              [disabled]="isSanctionStateReadOnly()"
+            ></p-dropdown>
             <small class="p-error d-block mt-1" *ngIf="getFieldError('sanctionState')">
               {{ getFieldError('sanctionState') }}
             </small>
@@ -54,14 +72,27 @@
 
           <div class="form-group m-1 col-lg-6 col-md-12 col-sm-12 w-100" *ngIf="showRemarksOptions()">
             <label for="remarksOption">Remarks Options</label>
-            <p-dropdown id="remarksOption" formControlName="remarksOption" [options]="availableRemarksOptions"
-              optionLabel="value" optionValue="key" placeholder="Select remark option" [showClear]="true"></p-dropdown>
+            <p-dropdown
+              id="remarksOption"
+              formControlName="remarksOption"
+              [options]="availableRemarksOptions"
+              optionLabel="value"
+              optionValue="key"
+              placeholder="Select remark option"
+              [showClear]="true"
+            ></p-dropdown>
           </div>
 
           <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
             <label for="remarks">Remarks <span class="text-danger" *ngIf="hasRemarksHint()">*</span></label>
-            <textarea id="remarks" pInputTextarea formControlName="remarks" rows="4"
-              placeholder="Enter remarks (max 500 characters)" class="p-inputtextarea w-100"></textarea>
+            <textarea
+              id="remarks"
+              pInputTextarea
+              formControlName="remarks"
+              rows="4"
+              placeholder="Enter remarks (max 500 characters)"
+              class="p-inputtextarea w-100"
+            ></textarea>
             <small class="p-error d-block mt-1" *ngIf="getFieldError('remarks')">
               {{ getFieldError('remarks') }}
             </small>
@@ -79,20 +110,33 @@
       </form>
     </div>
 
-    <p-dialog [(visible)]="displaySanctionResponseDialog" [modal]="true" [style]="{ width: '900px', maxHeight: '90vh' }"
-      [header]="'Sanction Screening Response'" [draggable]="false" [resizable]="true" [maximizable]="true"
-      (onHide)="closeSanctionResponseDialog()">
+    <p-dialog
+      [(visible)]="displaySanctionResponseDialog"
+      [modal]="true"
+      [style]="{ width: '900px', maxHeight: '90vh' }"
+      [header]="'Sanction Screening Response'"
+      [draggable]="false"
+      [resizable]="true"
+      [maximizable]="true"
+      (onHide)="closeSanctionResponseDialog()"
+    >
       <div class="sanction-response-container">
         <div class="sanction-response-header">
           <h4 class="sanction-response-title">Details</h4>
-          <button pButton type="button" class="p-button-text p-button-sm"
+          <button
+            pButton
+            type="button"
+            class="p-button-text p-button-sm"
             [label]="isSanctionResponseRawView ? 'Table View' : 'Raw View'"
-            (click)="toggleSanctionResponseView()"></button>
+            (click)="toggleSanctionResponseView()"
+          ></button>
         </div>
 
         <ng-container *ngIf="!isSanctionResponseRawView; else rawViewDialog">
-          <div *ngIf="getSanctionResponseRows().length > 0; else noSanctionDataDialog"
-            class="sanction-response-table-wrapper">
+          <div
+            *ngIf="getSanctionResponseRows().length > 0; else noSanctionDataDialog"
+            class="sanction-response-table-wrapper"
+          >
             <table class="sanction-response-table">
               <thead>
                 <tr>
@@ -131,9 +175,7 @@
         </ng-template>
 
         <ng-template #noSanctionDataDialog>
-          <div class="sanction-response-empty">
-            No sanction screening data available.
-          </div>
+          <div class="sanction-response-empty">No sanction screening data available.</div>
         </ng-template>
       </div>
     </p-dialog>

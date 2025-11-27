@@ -1,17 +1,12 @@
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import {
-  AbstractControl,
-  FormControl,
-  FormGroup,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { finalize, Observable } from 'rxjs';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { NidlengthvalidationService } from 'src/app/shared/services/nidlengthvalidation.service';
 import { WhiteSpaceValidator } from 'src/app/shared/validators/white-space.validator';
+
 import {
   ISanctionRemarksOption,
   ISanctionStateOption,
@@ -54,10 +49,10 @@ const optionalValidator = (validatorFn: ValidatorFn): ValidatorFn => {
 };
 
 @Component({
-    selector: 'app-un-sanction-form',
-    templateUrl: './un-sanction-form.component.html',
-    styleUrls: ['./un-sanction-form.component.scss'],
-    standalone: false
+  selector: 'app-un-sanction-form',
+  templateUrl: './un-sanction-form.component.html',
+  styleUrls: ['./un-sanction-form.component.scss'],
+  standalone: false,
 })
 export class UnSanctionFormComponent implements OnInit, OnDestroy {
   unSanction!: IUNSanctionedUser;
@@ -79,7 +74,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
     private activatedRoute: ActivatedRoute,
     private tempRequestService: TempRequestService,
     private nidlengthvalidation: NidlengthvalidationService
-  ) { }
+  ) {}
 
   ngOnInit(): void {
     this.editForm = this.createFormGroup();
@@ -92,9 +87,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
     const nidControl = this.editForm.get('nid');
     if (nidControl) {
       const validators = nidControl.validator ? [nidControl.validator] : [];
-      validators.push(
-        optionalValidator(this.nidlengthvalidation.nidLengthValidator())
-      );
+      validators.push(optionalValidator(this.nidlengthvalidation.nidLengthValidator()));
       nidControl.setValidators(validators);
       nidControl.updateValueAndValidity();
     }
@@ -129,30 +122,18 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
 
   private updateForm(userData: IUNSanctionedUser): void {
     this.unSanction = userData;
-    this.availableStateOptions = this.getAllowedStateOptions(
-      userData.sanctionState,
-      userData.availableStateOptions
-    );
+    this.availableStateOptions = this.getAllowedStateOptions(userData.sanctionState, userData.availableStateOptions);
     this.availableRemarksOptions = userData.availableRemarksOptions || [];
     this.sanctionStateDescription = userData.sanctionStateDescription || null;
     this.initialSanctionState =
-      userData.sanctionState !== undefined && userData.sanctionState !== null
-        ? Number(userData.sanctionState)
-        : null;
-    this.sanctionScreeningResponse = this.parseSanctionScreeningResponse(
-      userData.sanctionScreeningResponse
-    );
-    this.sanctionScreeningResponseRaw = this.getSanctionScreeningResponseRaw(
-      userData.sanctionScreeningResponse
-    );
+      userData.sanctionState !== undefined && userData.sanctionState !== null ? Number(userData.sanctionState) : null;
+    this.sanctionScreeningResponse = this.parseSanctionScreeningResponse(userData.sanctionScreeningResponse);
+    this.sanctionScreeningResponseRaw = this.getSanctionScreeningResponseRaw(userData.sanctionScreeningResponse);
     this.isSanctionResponseRawView = false;
     this.displaySanctionResponseDialog = false;
 
     const remarksOptionKey = this.getRemarksOptionKey(userData.remarks);
-    const initialSanctionState = this.getInitialSanctionStateValue(
-      userData.sanctionState,
-      this.availableStateOptions
-    );
+    const initialSanctionState = this.getInitialSanctionStateValue(userData.sanctionState, this.availableStateOptions);
 
     this.editForm.reset({
       nid: userData.nid ?? '',
@@ -163,8 +144,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       remarksOption: remarksOptionKey,
     });
 
-    const sanctionStateValue =
-      this.editForm.get('sanctionState')?.value ?? null;
+    const sanctionStateValue = this.editForm.get('sanctionState')?.value ?? null;
     this.updateRemarksValidators(sanctionStateValue);
     this.editForm.updateValueAndValidity();
   }
@@ -172,10 +152,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
   private createFormGroup(): UnSanctionFormGroup {
     return new FormGroup<UnSanctionFormGroupContent>({
       nid: new FormControl('', {
-        validators: [
-          WhiteSpaceValidator.cannotContainOnlySpace,
-          optionalPatternValidator(/^[0-9]+$/),
-        ],
+        validators: [WhiteSpaceValidator.cannotContainOnlySpace, optionalPatternValidator(/^[0-9]+$/)],
       }),
       phoneNumber: new FormControl('', {
         validators: [
@@ -213,9 +190,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       phoneNumber: rawValue.phoneNumber,
       name: rawValue.name,
       sanctionState: rawValue.sanctionState,
-      sanctionStateDescription: this.getSanctionStateDescription(
-        rawValue.sanctionState
-      ),
+      sanctionStateDescription: this.getSanctionStateDescription(rawValue.sanctionState),
       remarks: rawValue.remarks,
     };
 
@@ -241,18 +216,13 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
 
   saveFormData(): void {
     if (!this.isFormValid()) {
-      this.alertService.showCommonAlertMessage(
-        'Please resolve the validation errors before submitting.'
-      );
+      this.alertService.showCommonAlertMessage('Please resolve the validation errors before submitting.');
       return;
     }
 
     const { previousData, updatedData } = this.getFormData();
     const displayData = JSON.stringify(updatedData);
-    const remarksDetails = this.tempRequestService.compareChanges(
-      previousData,
-      updatedData
-    );
+    const remarksDetails = this.tempRequestService.compareChanges(previousData, updatedData);
 
     if (!remarksDetails.startsWith('F')) {
       this.alertService.showCommonAlertMessage("You haven't made any changes");
@@ -271,25 +241,17 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
 
     this.isSaving = true;
 
-    this.subscribeToSaveResponse(
-      this.unSanctionService.update(unsanction, displayData, remarksDetails)
-    );
+    this.subscribeToSaveResponse(this.unSanctionService.update(unsanction, displayData, remarksDetails));
   }
 
   private subscribeToSaveResponse(result: Observable<HttpResponse<any>>): void {
     result.pipe(finalize(() => (this.isSaving = false))).subscribe({
       next: (res) => {
-        this.alertService.showCommonAlertMessage(
-          res.body.responseMessage,
-          res.body.responseCode
-        );
+        this.alertService.showCommonAlertMessage(res.body.responseMessage, res.body.responseCode);
         this.previousState();
       },
       error: (err) => {
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -337,9 +299,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
     if (code === null || code === undefined) {
       return '';
     }
-    const option = this.availableStateOptions.find(
-      (item) => item.code === Number(code)
-    );
+    const option = this.availableStateOptions.find((item) => item.code === Number(code));
     return option?.description || '';
   }
 
@@ -356,16 +316,12 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
         remarksControl.enable({ emitEvent: false });
         remarksControl.setValue('', { emitEvent: false });
         remarksControl.markAsPristine();
-        this.editForm
-          .get('remarksOption')
-          ?.setValue(null, { emitEvent: false });
+        this.editForm.get('remarksOption')?.setValue(null, { emitEvent: false });
       } else if (!remarksControl.value) {
         const defaultRemarks = this.getDefaultRemarksValue();
         remarksControl.setValue(defaultRemarks, { emitEvent: false });
         const defaultOption = this.getRemarksOptionKey(defaultRemarks);
-        this.editForm
-          .get('remarksOption')
-          ?.setValue(defaultOption, { emitEvent: false });
+        this.editForm.get('remarksOption')?.setValue(defaultOption, { emitEvent: false });
       }
     }
 
@@ -385,9 +341,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const option = this.availableRemarksOptions.find(
-      (item) => item.key === key
-    );
+    const option = this.availableRemarksOptions.find((item) => item.key === key);
 
     if (!option) {
       remarksControl.enable({ emitEvent: false });
@@ -407,19 +361,12 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
 
   showRemarksOptions(): boolean {
     const sanctionState = this.editForm.get('sanctionState')?.value;
-    return (
-      sanctionState === 2 &&
-      this.initialSanctionState !== 3 &&
-      (this.availableRemarksOptions?.length || 0) > 0
-    );
+    return sanctionState === 2 && this.initialSanctionState !== 3 && (this.availableRemarksOptions?.length || 0) > 0;
   }
 
   hasRemarksHint(): boolean {
     const sanctionState = this.editForm.get('sanctionState')?.value;
-    return (
-      sanctionState === 3 ||
-      (sanctionState === 2 && this.initialSanctionState === 3)
-    );
+    return sanctionState === 3 || (sanctionState === 2 && this.initialSanctionState === 3);
   }
 
   isSanctionStateReadOnly(): boolean {
@@ -447,15 +394,9 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
   private setupFormSubscriptions(): void {
     this.editForm
       .get('sanctionState')
-      ?.valueChanges.subscribe((value: number | null) =>
-        this.onSanctionStateChange(value)
-      );
+      ?.valueChanges.subscribe((value: number | null) => this.onSanctionStateChange(value));
 
-    this.editForm
-      .get('remarksOption')
-      ?.valueChanges.subscribe((key: string | null) =>
-        this.onRemarksOptionChange(key)
-      );
+    this.editForm.get('remarksOption')?.valueChanges.subscribe((key: string | null) => this.onRemarksOptionChange(key));
   }
 
   private updateRemarksValidators(sanctionState: number | null): void {
@@ -464,14 +405,10 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const validators = [WhiteSpaceValidator.cannotContainOnlySpace].filter(
-      Boolean
-    ) as ValidatorFn[];
+    const validators = [WhiteSpaceValidator.cannotContainOnlySpace].filter(Boolean) as ValidatorFn[];
     validators.push(Validators.maxLength(500));
 
-    const requiresManualRemarks =
-      sanctionState === 3 ||
-      (sanctionState === 2 && this.initialSanctionState === 3);
+    const requiresManualRemarks = sanctionState === 3 || (sanctionState === 2 && this.initialSanctionState === 3);
 
     if (requiresManualRemarks) {
       validators.push(Validators.required);
@@ -597,9 +534,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
     if (!this.availableRemarksOptions || !this.availableRemarksOptions.length) {
       return null;
     }
-    const defaultOption = this.availableRemarksOptions.find(
-      (option) => option.key !== 'OTHER'
-    );
+    const defaultOption = this.availableRemarksOptions.find((option) => option.key !== 'OTHER');
     return defaultOption?.value ?? null;
   }
 
@@ -611,37 +546,24 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       return [];
     }
 
-    const state = currentState !== null && currentState !== undefined
-      ? Number(currentState)
-      : null;
+    const state = currentState !== null && currentState !== undefined ? Number(currentState) : null;
 
-    return options.filter((option) =>
-      this.isTransitionAllowed(state, Number(option.code))
-    );
+    return options.filter((option) => this.isTransitionAllowed(state, Number(option.code)));
   }
 
   private getInitialSanctionStateValue(
     currentState: number | null | undefined,
     options: ISanctionStateOption[]
   ): number | null {
-    if (
-      currentState === null ||
-      currentState === undefined ||
-      !options?.length
-    ) {
+    if (currentState === null || currentState === undefined || !options?.length) {
       return null;
     }
 
     const numericCurrentState = Number(currentState);
-    return options.some((option) => Number(option.code) === numericCurrentState)
-      ? numericCurrentState
-      : null;
+    return options.some((option) => Number(option.code) === numericCurrentState) ? numericCurrentState : null;
   }
 
-  private isTransitionAllowed(
-    currentState: number | null,
-    targetState: number
-  ): boolean {
+  private isTransitionAllowed(currentState: number | null, targetState: number): boolean {
     switch (currentState) {
       case 1:
         return targetState === 2 || targetState === 3;
@@ -659,9 +581,7 @@ export class UnSanctionFormComponent implements OnInit, OnDestroy {
       return null;
     }
 
-    const matchedOption = this.availableRemarksOptions.find(
-      (option) => option.value === remarks
-    );
+    const matchedOption = this.availableRemarksOptions.find((option) => option.value === remarks);
     return matchedOption?.key || null;
   }
 

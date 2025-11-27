@@ -1,8 +1,9 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { ASC } from 'src/app/config/navigation.constants';
-import { UnSanctionListComponent } from './un-sanction-list/un-sanction-list.component';
+
 import { UnSanctionFormComponent } from './un-sanction-form/un-sanction-form.component';
+import { UnSanctionListComponent } from './un-sanction-list/un-sanction-list.component';
 
 const routes: Routes = [
   {
