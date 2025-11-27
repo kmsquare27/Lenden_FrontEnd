@@ -1,21 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ConfirmationService,  } from 'primeng/api'; import { TableLazyLoadEvent } from 'primeng/table';
-import { OverlayPanel } from 'primeng/overlaypanel';
+import { ConfirmationService } from 'primeng/api';
 import { ITEMS_PER_PAGE } from 'src/app/config/pagination.constants';
 import { AccountStatus } from 'src/app/shared/common/common.constant';
+import { AdvancedFilterComponent } from 'src/app/shared/components/advanced-filter/advanced-filter.component';
+import {
+  AdvancedFilterField,
+  AdvancedFilterApplyEvent,
+} from 'src/app/shared/components/advanced-filter/advanced-filter.model';
+import { DataTableConfig, DataTableEvent, DataTableLazyLoadEvent } from 'src/app/shared/models/data-table-config.model';
 import { AlertService } from 'src/app/shared/services/alert.service';
 import { CommonService } from 'src/app/shared/services/common.service';
+
 import { ICustomer, ICustomerFilter } from '../customer.model';
 import { CustomerService } from '../customer.service';
 
 @Component({
-    selector: 'app-customer-list',
-    templateUrl: './customer-list.component.html',
-    styleUrls: ['./customer-list.component.scss'],
-    standalone: false
+  selector: 'app-customer-list',
+  templateUrl: './customer-list.component.html',
+  styleUrls: ['./customer-list.component.scss'],
+  standalone: false,
 })
-export class CustomerListComponent {
+export class CustomerListComponent implements OnInit {
   protected AccountStatus = AccountStatus;
   customers: ICustomer[] | any[] = [];
   queryModel: ICustomerFilter = new ICustomerFilter(0, 10);
@@ -74,6 +80,14 @@ export class CustomerListComponent {
   applyButtonDisabled: boolean = false;
   showDateWarning: boolean = false;
 
+  tableConfig!: DataTableConfig;
+  loading = false;
+  appliedFilters: { key: string; label: string; value: any }[] = [];
+
+  @ViewChild('advancedFilter') advancedFilter!: AdvancedFilterComponent;
+  advancedFilterFields: AdvancedFilterField[] = [];
+  initialFilterValues: Record<string, any> = {};
+
   constructor(
     public router: Router,
     protected activatedRoute: ActivatedRoute,
@@ -83,7 +97,10 @@ export class CustomerListComponent {
     protected customerService: CustomerService
   ) {}
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    this.initializeTableConfig();
+    this.getList();
+  }
 
   setMinMaxDate() {
     this.maxFromDate = new Date(this.queryModel.toDate);
@@ -91,20 +108,131 @@ export class CustomerListComponent {
     this.minFromDate = new Date(this.queryModel.fromDate);
   }
 
+  private initializeTableConfig(): void {
+    this.tableConfig = {
+      tableId: 'customer-list-table',
+      columns: [
+        {
+          field: 'rowIndex',
+          header: 'SL',
+          width: '80px',
+          filterable: false,
+        },
+        {
+          field: 'userIdentity',
+          header: 'Wallet No.',
+          minWidth: '150px',
+          filterable: false,
+          truncate: true,
+          truncateLength: 20,
+          copyable: true,
+          tooltipPosition: 'top',
+        },
+        {
+          field: 'fullName',
+          header: 'Name',
+          minWidth: '180px',
+          filterable: false,
+        },
+        {
+          field: 'businessName',
+          header: 'Business Name',
+          minWidth: '180px',
+          filterable: false,
+        },
+        {
+          field: 'userType',
+          header: 'User Type',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'accountStatus',
+          header: 'Status',
+          minWidth: '170px',
+          filterable: false,
+          dataType: 'status',
+          statusConfig: {
+            map: this.accountStatus.reduce((acc, s) => {
+              acc[s.value] = { label: s.name, severity: 'secondary' };
+              return acc;
+            }, {} as any),
+            defaultSeverity: 'secondary',
+          },
+        },
+        {
+          field: 'ekycStatus',
+          header: 'eKYC',
+          minWidth: '140px',
+          filterable: false,
+          dataType: 'status',
+          statusConfig: {
+            map: {
+              1: { label: 'Basic', severity: 'warn' },
+              2: { label: 'Intermediate', severity: 'info' },
+              3: { label: 'Graduate', severity: 'success' },
+            },
+          },
+        },
+        {
+          field: 'referralCode',
+          header: 'Referral Code',
+          minWidth: '150px',
+          filterable: false,
+        },
+        {
+          field: 'onBoardingsDate',
+          header: 'Onboarding Date',
+          minWidth: '180px',
+          dataType: 'date',
+          dateDisplayMode: 'date-time',
+          timezone: 'Asia/Dhaka',
+          filterable: false,
+        },
+      ],
+      features: {
+        export: false,
+        filter: true,
+        showFilterChips: true,
+        rowHover: true,
+      },
+      actions: [
+        {
+          id: 'view',
+          label: 'View Details',
+          icon: 'pi pi-eye',
+          severity: 'secondary',
+          variant: 'text',
+          showLabel: false,
+        },
+      ],
+      dataKey: 'id',
+      lazy: true,
+      emptyMessage: 'No customers found.',
+      card: {
+        enabled: true,
+        title: 'All Users',
+      },
+    };
+  }
+
   protected getList() {
+    this.loading = true;
     this.customerService.query(this.queryModel).subscribe({
       next: (res: any) => {
+        this.loading = false;
         this.queryModel.pageNumber = res.data.currentPage;
         this.queryModel.pageSize = res.data.pageSize;
         this.totalSize = res.data.totalItems;
-        this.customers = [...res.data.data];
+        this.customers = res.data.data.map((item: any, index: number) => ({
+          ...item,
+          rowIndex: this.queryModel.pageNumber * this.queryModel.pageSize + index + 1,
+        }));
       },
       error: (err: any) => {
+        this.loading = false;
         console.log(err);
-        this.alertService.showCommonAlertMessage(
-          err.error.responseMessage,
-          err.error.responseCode
-        );
+        this.alertService.showCommonAlertMessage(err.error.responseMessage, err.error.responseCode);
       },
     });
   }
@@ -117,11 +245,57 @@ export class CustomerListComponent {
     return this.accountStatus.find((el) => el.value === value)?.name;
   }
 
-  protected loadData(event: TableLazyLoadEvent) {
-    this.queryModel = {
-      ...this.commonService.getPaginationQuery(event, this.queryModel),
-    };
-    this.getList();
+  handleTableEvent(event: DataTableEvent): void {
+    switch (event.type) {
+      case 'lazyLoad': {
+        const lazyEvent = event.event as DataTableLazyLoadEvent;
+        this.queryModel = {
+          ...this.commonService.getPaginationQuery(lazyEvent as any, this.queryModel),
+        };
+        this.getList();
+        break;
+      }
+
+      case 'filter':
+        this.toggleAdvancedFilter(event.event);
+        break;
+
+      case 'action':
+        if (event.action === 'view' && event.data) {
+          this.router.navigate(['/admin/customers', (event.data as ICustomer).id]);
+        }
+        break;
+
+      case 'rowClick':
+        if (event.data) {
+          this.router.navigate(['/admin/customers', (event.data as ICustomer).id]);
+        }
+        break;
+
+      case 'filterRemove':
+        if (event.filterKey) {
+          if (event.filterKey === 'name') this.queryModel.name = undefined;
+          if (event.filterKey === 'phoneNo') this.queryModel.phoneNo = undefined;
+          if (event.filterKey === 'status') this.queryModel.status = undefined as any;
+          if (event.filterKey === 'fromDate') {
+            this.queryModel.fromDate = undefined as any;
+            this.queryModel.toDate = undefined as any;
+          }
+          this.advancedFilter.removeFilter(event.filterKey);
+          this.queryModel.pageNumber = 0;
+          this.getList();
+        }
+        break;
+
+      case 'clearFilters':
+        this.queryModel = new ICustomerFilter(0, 10);
+        this.appliedFilters = [];
+        if (this.advancedFilter) {
+          this.advancedFilter.resetFilters();
+        }
+        this.getList();
+        break;
+    }
   }
 
   protected onInputChange() {
@@ -151,51 +325,64 @@ export class CustomerListComponent {
     }
   }
 
-  protected onFilter(op: OverlayPanel, event: Event) {
-    if (this.queryModel?.fromDate && this.queryModel?.toDate) {
-      this.queryModel.fromDate = new Date(this.queryModel.fromDate);
-      this.queryModel.toDate = new Date(this.queryModel.toDate);
-
-      this.queryModel.fromDate = this.queryModel.fromDate
-        ? this.queryModel.fromDate.toISOString().split('T')[0]
-        : '';
-      this.queryModel.toDate = this.queryModel.toDate
-        ? this.queryModel.toDate.toISOString().split('T')[0]
-        : '';
+  private toggleAdvancedFilter(event: any) {
+    if (this.advancedFilterFields.length === 0) {
+      this.advancedFilterFields = [
+        {
+          key: 'name',
+          label: 'Name',
+          type: 'text',
+          placeholder: 'Filter By Name',
+        },
+        {
+          key: 'phoneNo',
+          label: 'Wallet No.',
+          type: 'text',
+          placeholder: 'Filter By Wallet No.',
+        },
+        {
+          key: 'status',
+          label: 'Account Status',
+          type: 'select',
+          options: this.accountStatus.map((s) => ({ label: s.name, value: s.value })),
+        },
+        {
+          key: 'fromDate',
+          label: 'Onboarding Date',
+          type: 'dateRange',
+          maxDate: new Date(),
+          rangeKeys: { from: 'fromDate', to: 'toDate' },
+        },
+      ];
+      this.initialFilterValues = {
+        name: this.queryModel.name || null,
+        phoneNo: this.queryModel.phoneNo || null,
+        status: this.queryModel.status ?? null,
+        fromDate: this.queryModel.fromDate ? new Date(this.queryModel.fromDate as any) : null,
+      };
     }
-    // else if((this.queryModel.fromDate && !this.queryModel.toDate)){
-    //   this.showDateWarning = true;
-    // }
-    // else if((!this.queryModel.fromDate && this.queryModel.toDate)){
-    //   this.showDateWarning = true;
-    // }
-    // else{
-    //   this.showDateWarning = false;
-    // }
-
-    if (
-      this.queryModel.userIdentity ||
-      this.queryModel.name ||
-      this.queryModel.phoneNo ||
-      this.queryModel.customerNid ||
-      this.queryModel.status ||
-      (this.queryModel.fromDate && this.queryModel.toDate)
-    ) {
-      this.queryModel.pageNumber = 0;
-      this.queryModel.pageSize = 10;
-      this.getList();
-      op.hide();
-    }
+    this.advancedFilter?.toggle(event);
   }
 
-  protected onReset(op: OverlayPanel, event: Event) {
-    this.maxFromDate = new Date();
-    this.maxToDate = new Date();
-    this.queryModel = new ICustomerFilter(0, 10);
-    // this.applyButtonDisabled = false;
-    // this.showDateWarning = false;
-
+  onAdvancedFilterApply(event: AdvancedFilterApplyEvent) {
+    const f = event.filters;
+    const current = this.queryModel;
+    this.queryModel = new ICustomerFilter(current.pageNumber, current.pageSize);
+    this.queryModel.name = f['name'] ?? undefined;
+    this.queryModel.phoneNo = f['phoneNo'] ?? undefined;
+    this.queryModel.status = f['status'] ?? undefined;
+    this.queryModel.fromDate = f['fromDate'] ?? undefined;
+    this.queryModel.toDate = f['toDate'] ?? undefined;
+    this.queryModel.pageNumber = 0;
     this.getList();
-    op.hide();
+  }
+
+  onAdvancedFilterReset() {
+    this.queryModel = new ICustomerFilter(0, 10);
+    this.appliedFilters = [];
+    if (this.advancedFilter) {
+      this.advancedFilter.resetFilters();
+    }
+    this.getList();
   }
 }

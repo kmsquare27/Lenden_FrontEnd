@@ -17,6 +17,7 @@ import { CustomerPinResetComponent } from './customer-pin-reset/customer-pin-res
 import { CustomerRegistrationComponent } from './customer-registration/customer-registration.component';
 import { CustomerStatusFormComponent } from './customer-status-form/customer-status-form.component';
 import { PendingCustomerComponent } from './pending-customer/pending-customer.component';
+
 export const CUSTOMER_ONBOARD_ROUTES = [
   { path: '', redirectTo: 'step-1', pathMatch: 'full' },
   {
@@ -102,6 +103,10 @@ export const CUSTOMER_ROUTES = [
     path: 'feedback/list',
     component: CustomerFeedbackListComponent,
   },
+  // {
+  //   path: 'activity-log/list',
+  //   component: CustomerActivityLogComponent,
+  // },
   {
     path: 'details/:mobile',
     component: CustomerDetailsComponent,

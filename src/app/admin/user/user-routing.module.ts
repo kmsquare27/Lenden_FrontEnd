@@ -48,6 +48,10 @@ const routes: Routes = [
     path: 'profile',
     component: UserProfileComponent,
   },
+  {
+    path: 'activity-log/list',
+    component: CustomerActivityLogComponent,
+  },
   { path: '**', redirectTo: '' },
 ];
 

@@ -1,199 +1,121 @@
-<div class="card">
-  <section class="user-list-header col-12 d-flex justify-content-space mb-2">
-    <div class="user-list-header__title col-6 text-left">
-      <h3>User' Activity Log</h3>
-    </div>
-    <div class="user-list-header__action col-6 text-right">
-      <button
-        class="btn btn-outline-primary mx-2"
-        type="button"
-        (click)="op.toggle($event)"
-      >
-        <i class="pi pi-filter"></i> Filter
-      </button>
-      <button
-        class="btn btn-success mx-2"
-        type="button"
-        (click)="onDownloadRequest()"
-      >
-        <i class="pi pi-download"></i> Request Download
-      </button>
-    </div>
-  </section>
+<!-- Reusable Data Table -->
+<app-reusable-data-table
+  [config]="tableConfig"
+  [data]="activityLogs"
+  [totalRecords]="totalSize"
+  [loading]="loading"
+  [appliedFilters]="appliedFilters"
+  (tableEvent)="handleTableEvent($event)"
+></app-reusable-data-table>
 
-  <p-table
-    [value]="activityLogs"
-    [lazy]="true"
-    (onLazyLoad)="loadData($event)"
-    [paginator]="true"
-    [rows]="queryModel.pageSize"
-    [rowsPerPageOptions]="[10, 20, 30, 50, 100]"
-    [totalRecords]="totalSize"
-    [tableStyle]="{ 'min-width': '50rem' }"
-    [showCurrentPageReport]="true"
-    currentPageReportTemplate="Showing {first} to {last} of {totalRecords} entries"
-  >
-    <ng-template pTemplate="header">
-      <tr>
-        <th>SL</th>
-        <th>Wallet No.</th>
-        <th>Activity Name</th>
-        <th>Activity Status</th>
-        <th>Date</th>
-        <th class="text-center">Action</th>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="body" let-i="rowIndex" let-activityLog>
-      <tr>
-        <td>{{ i + 1 }}</td>
-        <td>{{ activityLog.userIdentity }}</td>
-        <td>{{ activityLog?.activityTypeName }}</td>
-        <td>{{ activityLog?.activityStatus }}</td>
-        <td>
-          {{ activityLog?.activityDate | date : "MMM d, y" : "Asia/Dhaka" }}
-          <small class="text-muted d-block">{{
-            activityLog?.activityDate | date : "h:mm a" : "Asia/Dhaka"
-          }}</small>
-        </td>
-        <td>
-          <div class="btn-wrapper">
-            <p-button
-              icon="pi pi-eye"
-              styleClass="p-button-rounded p-button-secondary p-button-text p-button-raised"
-              pTooltip="View Details"
-              tooltipPosition="top"
-              (click)="showRequest(activityLog)"
-            ></p-button>
-          </div>
-        </td>
-      </tr>
-    </ng-template>
-    <ng-template pTemplate="paginatorleft"> </ng-template>
-    <ng-template pTemplate="paginatorright"> </ng-template>
-  </p-table>
-</div>
+<!-- Advanced Filter Popover -->
+<app-advanced-filter
+  #advancedFilter
+  [title]="'Filter Activity Logs'"
+  [fields]="advancedFilterFields"
+  [initialValues]="initialFilterValues"
+  [enableAppliedFilterChips]="true"
+  (apply)="onAdvancedFilterApply($event)"
+  (filterReset)="onAdvancedFilterReset()"
+  (appliedFiltersChange)="appliedFilters = $event"
+></app-advanced-filter>
 
-<p-overlayPanel #op [showCloseIcon]="false" [style]="{ width: '450px' }">
-  <ng-template pTemplate>
-    <div class="col-12 form-container">
-      <div class="p-fluid p-formgrid grid col-lg-12 col-md-12 col-sm-12">
-        <div class="form-group m-1 col-lg-12 col-md-12 col-sm-12 w-100">
-          <div class="col">
-            <label htmlFor="userIdentity">{{ userIdentityLabel }}</label>
-            <input
-              pInputText
-              [placeholder]="userIdentityLabel"
-              id="userIdentity"
-              type="text"
-              [(ngModel)]="queryModel.userIdentity"
-              (ngModelChange)="queryModel.userIdentity = $event.trim()"
-            />
-          </div>
-          <div class="col">
-            <label htmlFor="accountStatus">{{ activityTypeLabel }}</label>
-            <p-dropdown
-              [options]="activityTypeList"
-              [(ngModel)]="queryModel.activityTypeCode"
-              [placeholder]="'Select ' + activityTypeLabel"
-              [filter]="true"
-              filterBy="name"
-              optionLabel="name"
-              optionValue="value"
-              [showClear]="true"
-            ></p-dropdown>
-          </div>
-          <div class="col">
-            <label htmlFor="accountStatus">{{ activityStatusLabel }}</label>
-            <p-dropdown
-              [options]="activityStatusList"
-              [(ngModel)]="queryModel.activityStatusCode"
-              [placeholder]="'Select ' + activityStatusLabel"
-              [filter]="true"
-              filterBy="name"
-              optionLabel="name"
-              optionValue="value"
-              [showClear]="true"
-            ></p-dropdown>
-          </div>
-          <div class="row">
-            <div class="col">
-              <label htmlFor="username">{{ fromDateLabel }}</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="from"
-              ></app-custom-calendar>
-            </div>
-            <div class="col">
-              <label htmlFor="username">{{ toDateLabel }}</label>
-              <app-custom-calendar
-                [queryModel]="this.queryModel"
-                calendarType="to"
-              ></app-custom-calendar>
-            </div>
-          </div>
+<!-- Export (Download Request) Dialog -->
+<p-dialog
+  [(visible)]="exportDialogVisible"
+  [modal]="true"
+  [style]="{ width: '480px', maxHeight: '90vh' }"
+  [contentStyle]="{ overflow: 'auto', maxHeight: 'calc(90vh - 120px)' }"
+  header="Request Activity Log Download"
+  [closable]="true"
+>
+  <div class="flex flex-col gap-4">
+    <div class="text-sm text-surface-600 bg-blue-50 p-3 rounded border border-blue-200">
+      <i class="pi pi-info-circle mr-2"></i>
+      <span>Date range cannot exceed {{ filterRangeInDays }} days for download requests.</span>
+    </div>
+
+    <p-fluid>
+      <div class="grid gap-4">
+        <div>
+          <label class="font-medium mb-2 block" requiredLabel>Date Range</label>
+          <p-datepicker
+            [(ngModel)]="exportDateRange"
+            selectionMode="range"
+            [maxDate]="maxToDate"
+            [showButtonBar]="true"
+            appendTo="body"
+            [iconDisplay]="'input'"
+            [showIcon]="true"
+            placeholder="Select date range"
+          />
+          <p class="mt-2 text-sm text-surface-600">Required: Choose a start and end date for the report.</p>
         </div>
 
-        <div class="form-group col-12">
-          <small class="text-muted">
-            <i class="pi pi-info-circle"></i> Note: For download requests, date range cannot exceed {{ filterRangeInDays }} days. Table filtering has no date range limit.
-          </small>
+        <div>
+          <label class="font-medium mb-2 block">{{ userIdentityLabel }} (Optional)</label>
+          <input
+            pInputText
+            [placeholder]="'Enter ' + userIdentityLabel"
+            [(ngModel)]="exportFilters.userIdentity"
+            (ngModelChange)="exportFilters.userIdentity = $event?.trim()"
+          />
         </div>
 
-        <div class="m-1 col-lg-6 col-md-12 col-sm-12 w-100 text-right">
-          <button
-            class="btn btn-outline-secondary m-1"
-            (click)="onReset(op, $event)"
-          >
-            Reset
-          </button>
-          <button class="btn btn-primary m-1" (click)="onFilter(op, $event)">
-            Apply
-          </button>
+        <div>
+          <label class="font-medium mb-2 block">{{ activityTypeLabel }} (Optional)</label>
+          <p-select
+            [options]="activityTypeList"
+            optionLabel="name"
+            optionValue="value"
+            size="small"
+            [placeholder]="'Select ' + activityTypeLabel"
+            [filter]="true"
+            [(ngModel)]="exportFilters.activityTypeCode"
+            [showClear]="true"
+            appendTo="body"
+          />
+        </div>
+
+        <div>
+          <label class="font-medium mb-2 block">{{ activityStatusLabel }} (Optional)</label>
+          <p-select
+            [options]="activityStatusList"
+            optionLabel="name"
+            optionValue="value"
+            size="small"
+            [placeholder]="'Select ' + activityStatusLabel"
+            [filter]="true"
+            [(ngModel)]="exportFilters.activityStatusCode"
+            [showClear]="true"
+            appendTo="body"
+          />
         </div>
       </div>
-    </div>
-  </ng-template>
-</p-overlayPanel>
+    </p-fluid>
 
-<!-- Download Confirmation Modal -->
-<p-dialog
-  header="Confirm Download Request"
-  [modal]="true"
-  [(visible)]="showDownloadConfirmModal"
-  [style]="{ width: '400px' }"
->
-  <div class="confirmation-content">
-    <p><i class="pi pi-info-circle" style="font-size: 2rem; color: #2196F3;"></i></p>
-    <p class="mt-3">
-      Report download will be requested for the following date or date range:
-    </p>
-    <p class="font-bold text-center mt-2" style="font-size: 1.1rem;">
-      {{ downloadDateRangeText }}
-    </p>
-    <p class="text-muted mt-3" style="font-size: 0.9rem;">
-      You will be notified once the report is ready for download.
-    </p>
+    <div class="flex justify-end gap-2 mt-2">
+      <p-button
+        label="Reset"
+        icon="pi pi-refresh"
+        (onClick)="resetExportFilters()"
+        [text]="true"
+        severity="secondary"
+        size="small"
+      ></p-button>
+      <p-button
+        label="Export"
+        icon="pi pi-download"
+        (onClick)="confirmExport()"
+        [disabled]="!exportDateRange || exportDateRange.length !== 2"
+        severity="primary"
+        size="small"
+      ></p-button>
+    </div>
   </div>
-  <ng-template pTemplate="footer">
-    <button
-      pButton
-      type="button"
-      label="Cancel"
-      icon="pi pi-times"
-      class="p-button-text"
-      (click)="cancelDownload()"
-    ></button>
-    <button
-      pButton
-      type="button"
-      label="Confirm"
-      icon="pi pi-check"
-      class="p-button-success"
-      (click)="confirmDownload()"
-    ></button>
-  </ng-template>
 </p-dialog>
 
+<!-- Request Details Dialog -->
 <p-dialog
   header="Request Details"
   [modal]="true"
@@ -202,102 +124,105 @@
   [style]="{ width: '35rem' }"
 >
   <!-- MetaData Section -->
-  <span><strong>MetaData</strong></span>
-  <div *ngIf="metadata">
-    <div *ngIf="stringMetadata" class="btn-detail">
-      <p>{{ metadata }}</p>
-    </div>
-    <div *ngIf="!stringMetadata">
-      <div class="btn-detail">
-        <button class="btn btn-link" type="button" (click)="toggleViewMeta()">
-          {{ isRawDataMeta ? "Table View" : "Raw View" }}
-        </button>
+  <div class="mb-4">
+    <span class="font-semibold">MetaData</span>
+    <div *ngIf="metadata">
+      <div *ngIf="stringMetadata" class="mt-2">
+        <p>{{ metadata }}</p>
       </div>
-      <pre *ngIf="isRawDataMeta">{{ metadata | json }}</pre>
-      <table *ngIf="!isRawDataMeta" class="table table-bordered">
-        <tbody>
-          <tr *ngFor="let meta of metadataTableData">
-            <td>{{ meta.key }}</td>
-            <td style="max-width: 300px; word-wrap: break-word">
-              {{ meta.value }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div *ngIf="!stringMetadata">
+        <div class="mt-2">
+          <p-button
+            [label]="isRawDataMeta ? 'Table View' : 'Raw View'"
+            [text]="true"
+            severity="secondary"
+            size="small"
+            (onClick)="toggleViewMeta()"
+          />
+        </div>
+        <pre *ngIf="isRawDataMeta" class="bg-surface-50 p-3 rounded mt-2 overflow-auto">{{ metadata | json }}</pre>
+        <p-table *ngIf="!isRawDataMeta" [value]="metadataTableData" class="mt-2">
+          <ng-template pTemplate="body" let-meta>
+            <tr>
+              <td class="font-medium">{{ meta.key }}</td>
+              <td style="max-width: 300px; word-wrap: break-word">
+                {{ meta.value }}
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
     </div>
-  </div>
-  <div *ngIf="!metadata" class="btn-detail">
-    <p class="text-muted">No metadata available</p>
+    <div *ngIf="!metadata" class="mt-2">
+      <p class="text-surface-500">No metadata available</p>
+    </div>
   </div>
 
   <!-- Request Section -->
-  <span><strong>Request</strong></span>
-  <div *ngIf="stringRequest" class="btn-detail">
-    <p>{{ request }}</p>
-  </div>
-  <div *ngIf="!stringRequest">
-    <div class="btn-detail">
-      <button class="btn btn-link" type="button" (click)="toggleViewReq()">
-        {{ isRawDataReq ? "Table View" : "Raw View" }}
-      </button>
+  <div class="mb-4">
+    <span class="font-semibold">Request</span>
+    <div *ngIf="stringRequest" class="mt-2">
+      <p>{{ request }}</p>
     </div>
-    <pre *ngIf="isRawDataReq">{{ request | json }}</pre>
-    <table *ngIf="!isRawDataReq" class="table table-bordered">
-      <tbody>
-        <tr *ngFor="let detail of requestTableData">
-          <td>{{ detail.key }}</td>
-          <td style="max-width: 300px; word-wrap: break-word">
-            {{ detail.value }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div *ngIf="!stringRequest">
+      <div class="mt-2">
+        <p-button
+          [label]="isRawDataReq ? 'Table View' : 'Raw View'"
+          [text]="true"
+          severity="secondary"
+          size="small"
+          (onClick)="toggleViewReq()"
+        />
+      </div>
+      <pre *ngIf="isRawDataReq" class="bg-surface-50 p-3 rounded mt-2 overflow-auto">{{ request | json }}</pre>
+      <p-table *ngIf="!isRawDataReq" [value]="requestTableData" class="mt-2">
+        <ng-template pTemplate="body" let-detail>
+          <tr>
+            <td class="font-medium">{{ detail.key }}</td>
+            <td style="max-width: 300px; word-wrap: break-word">
+              {{ detail.value }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
   </div>
 
   <!-- Response Section -->
-  <span><strong>Response</strong></span>
-  <div *ngIf="stringResponse" class="btn-detail">
-    <p>{{ response }}</p>
-  </div>
-  <div *ngIf="!stringResponse">
-    <div class="btn-detail">
-      <button class="btn btn-link" type="button" (click)="toggleViewRes()">
-        {{ isRawDataRes ? "Table View" : "Raw View" }}
-      </button>
+  <div class="mb-4">
+    <span class="font-semibold">Response</span>
+    <div *ngIf="stringResponse" class="mt-2">
+      <p>{{ response }}</p>
     </div>
-    <pre *ngIf="isRawDataRes">{{ response | json }}</pre>
-    <table *ngIf="!isRawDataRes" class="table table-bordered">
-      <tbody>
-        <tr *ngFor="let res of responseTableData">
-          <td>{{ res.key }}</td>
-          <td style="max-width: 300px; word-wrap: break-word">
-            {{ res.value }}
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div *ngIf="!stringResponse">
+      <div class="mt-2">
+        <p-button
+          [label]="isRawDataRes ? 'Table View' : 'Raw View'"
+          [text]="true"
+          severity="secondary"
+          size="small"
+          (onClick)="toggleViewRes()"
+        />
+      </div>
+      <pre *ngIf="isRawDataRes" class="bg-surface-50 p-3 rounded mt-2 overflow-auto">{{ response | json }}</pre>
+      <p-table *ngIf="!isRawDataRes" [value]="responseTableData" class="mt-2">
+        <ng-template pTemplate="body" let-res>
+          <tr>
+            <td class="font-medium">{{ res.key }}</td>
+            <td style="max-width: 300px; word-wrap: break-word">
+              {{ res.value }}
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
   </div>
 
   <!-- Error Section -->
-  <span><strong>Error</strong></span>
-  <div class="btn-detail">
-    <p>{{ error }}</p>
+  <div class="mb-4">
+    <span class="font-semibold">Error</span>
+    <div class="mt-2">
+      <p>{{ error }}</p>
+    </div>
   </div>
 </p-dialog>
-
-<!-- <p-dialog header="Response Data" [modal]="true" [(visible)]="responseVisible" (onHide)="toggleRes()" [style]="{ width: '35rem' }">
-  <div class="btn-detail">
-    <button class="btn btn-link" type="button" (click)="toggleViewRes()">
-      {{isRawDataRes ? 'Table View' : 'Raw View'}}
-    </button>
-  </div>
-  <pre *ngIf="isRawDataRes">{{response | json}}</pre>
-  <table *ngIf="!isRawDataRes" class="table table-bordered">
-    <tbody>
-        <tr *ngFor="let res of responseTableData">
-        <td>{{ res.key }}</td>
-        <td style="max-width: 300px; word-wrap: break-word;">{{ res.value }}</td>
-        </tr>
-    </tbody>
-  </table>
-</p-dialog> -->
